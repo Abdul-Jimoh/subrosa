@@ -2,7 +2,15 @@ import { initializeApp } from "firebase/app";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, Schema } from "firebase/ai";
 
-const env = import.meta.env;
+// Pick public config keys one by one: aliasing `import.meta.env` makes Vite inline every VITE_ variable,
+// including the App Check debug token, into production bundles.
+const env = {
+  VITE_FB_API_KEY: import.meta.env.VITE_FB_API_KEY as string | undefined,
+  VITE_FB_AUTH_DOMAIN: import.meta.env.VITE_FB_AUTH_DOMAIN as string | undefined,
+  VITE_FB_PROJECT_ID: import.meta.env.VITE_FB_PROJECT_ID as string | undefined,
+  VITE_FB_APP_ID: import.meta.env.VITE_FB_APP_ID as string | undefined,
+  VITE_RECAPTCHA_ENTERPRISE_KEY: import.meta.env.VITE_RECAPTCHA_ENTERPRISE_KEY as string | undefined,
+};
 // The SDK's own default (firebase 13.4.0); inCloudParams requires an explicit model.
 const CLOUD_MODEL = "gemini-3.5-flash-lite";
 const logEl = document.getElementById("log")!;
@@ -41,16 +49,23 @@ const DETECT_PROMPT =
   "List every personal identifier in the note below as JSON spans with the exact text and a type.\n\nNote: " +
   SAMPLE;
 
-// The debug token must be set before App Check initialises. `true` makes the SDK mint one and print it.
-if (location.hostname === "localhost") {
+// Debug mode is tied to the dev server, not the hostname. Vite replaces `import.meta.env.DEV` with `false` in
+// production builds, so this branch and the token it reads are dropped from the bundle entirely.
+// The token must be set before App Check initialises; `true` makes the SDK mint one and print it.
+const appCheckDebug = import.meta.env.DEV;
+if (import.meta.env.DEV) {
   (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: string | boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN =
-    env.VITE_APPCHECK_DEBUG_TOKEN || true;
+    import.meta.env.VITE_APPCHECK_DEBUG_TOKEN || true;
 }
 
 const configured = Boolean(env.VITE_FB_API_KEY && env.VITE_FB_PROJECT_ID && env.VITE_FB_APP_ID);
 let ai: ReturnType<typeof getAI> | undefined;
 
 if (configured) {
+  const siteKey = env.VITE_RECAPTCHA_ENTERPRISE_KEY;
+  if (!appCheckDebug && !siteKey) {
+    throw new Error("VITE_RECAPTCHA_ENTERPRISE_KEY is required outside the dev server (App Check)");
+  }
   const app = initializeApp({
     apiKey: env.VITE_FB_API_KEY,
     authDomain: env.VITE_FB_AUTH_DOMAIN,
@@ -58,12 +73,12 @@ if (configured) {
     appId: env.VITE_FB_APP_ID,
   });
   initializeAppCheck(app, {
-    // On localhost the debug provider takes over; the key only matters on the hosted origin.
-    provider: new ReCaptchaEnterpriseProvider(env.VITE_RECAPTCHA_ENTERPRISE_KEY || "unused-on-localhost"),
+    // In dev the debug provider takes over, so the site key is unused there.
+    provider: new ReCaptchaEnterpriseProvider(siteKey || "unused-in-dev"),
     isTokenAutoRefreshEnabled: true,
   });
   ai = getAI(app, { backend: new GoogleAIBackend() });
-  log(`Firebase initialised for project ${env.VITE_FB_PROJECT_ID}; App Check debug mode: ${location.hostname === "localhost"}`);
+  log(`Firebase initialised for project ${env.VITE_FB_PROJECT_ID}; App Check debug mode: ${appCheckDebug}`);
 } else {
   log("No Firebase config in .env.local: only step 1 (raw Prompt API) will work.", "bad");
 }
