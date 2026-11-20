@@ -1,0 +1,142 @@
+import { initializeApp } from "firebase/app";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
+import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, Schema } from "firebase/ai";
+
+const env = import.meta.env;
+// The SDK's own default (firebase 13.4.0); inCloudParams requires an explicit model.
+const CLOUD_MODEL = "gemini-3.5-flash-lite";
+const logEl = document.getElementById("log")!;
+
+function log(msg: string, cls = ""): void {
+  const line = document.createElement("div");
+  if (cls) line.className = cls;
+  line.textContent = `[${new Date().toISOString().slice(11, 19)}] ${msg}`;
+  logEl.appendChild(line);
+  console.log(msg);
+}
+
+function errText(e: unknown): string {
+  if (e instanceof Error) return `${e.name}: ${e.message}`;
+  return String(e);
+}
+
+// Synthetic sentence; every identifier is invented.
+const SAMPLE =
+  "Pt Jane Roe, MRN 00482913, seen 03/14/2026 at Lakeview Clinic. Call 555-201-7788 with results.";
+
+const spanSchema = Schema.object({
+  properties: {
+    spans: Schema.array({
+      items: Schema.object({
+        properties: {
+          text: Schema.string(),
+          type: Schema.enumString({ enum: ["NAME", "DATE", "MRN", "PHONE", "LOCATION", "OTHER"] }),
+        },
+      }),
+    }),
+  },
+});
+
+const DETECT_PROMPT =
+  "List every personal identifier in the note below as JSON spans with the exact text and a type.\n\nNote: " +
+  SAMPLE;
+
+// The debug token must be set before App Check initialises. `true` makes the SDK mint one and print it.
+if (location.hostname === "localhost") {
+  (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: string | boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN =
+    env.VITE_APPCHECK_DEBUG_TOKEN || true;
+}
+
+const configured = Boolean(env.VITE_FB_API_KEY && env.VITE_FB_PROJECT_ID && env.VITE_FB_APP_ID);
+let ai: ReturnType<typeof getAI> | undefined;
+
+if (configured) {
+  const app = initializeApp({
+    apiKey: env.VITE_FB_API_KEY,
+    authDomain: env.VITE_FB_AUTH_DOMAIN,
+    projectId: env.VITE_FB_PROJECT_ID,
+    appId: env.VITE_FB_APP_ID,
+  });
+  initializeAppCheck(app, {
+    // On localhost the debug provider takes over; the key only matters on the hosted origin.
+    provider: new ReCaptchaEnterpriseProvider(env.VITE_RECAPTCHA_ENTERPRISE_KEY || "unused-on-localhost"),
+    isTokenAutoRefreshEnabled: true,
+  });
+  ai = getAI(app, { backend: new GoogleAIBackend() });
+  log(`Firebase initialised for project ${env.VITE_FB_PROJECT_ID}; App Check debug mode: ${location.hostname === "localhost"}`);
+} else {
+  log("No Firebase config in .env.local: only step 1 (raw Prompt API) will work.", "bad");
+}
+
+function model(mode: InferenceMode, json: boolean) {
+  if (!ai) throw new Error("Firebase not configured");
+  return getGenerativeModel(ai, {
+    mode,
+    onDeviceParams: json ? { promptOptions: { responseConstraint: spanSchema } } : undefined,
+    inCloudParams: {
+      model: CLOUD_MODEL,
+      generationConfig: json ? { responseMimeType: "application/json", responseSchema: spanSchema } : undefined,
+    },
+  });
+}
+
+async function run(label: string, mode: InferenceMode, json: boolean): Promise<void> {
+  log(`${label}: sending…`);
+  const t0 = performance.now();
+  try {
+    const result = await model(mode, json).generateContent(json ? DETECT_PROMPT : "Reply with the single word: ready");
+    const ms = Math.round(performance.now() - t0);
+    const r = result.response as typeof result.response & { inferenceSource?: string };
+    log(`${label}: ok in ${ms} ms, inferenceSource=${r.inferenceSource ?? "(field missing)"}`, "ok");
+    log(r.text());
+  } catch (e) {
+    log(`${label}: FAILED after ${Math.round(performance.now() - t0)} ms: ${errText(e)}`, "bad");
+  }
+}
+
+type LM = {
+  availability(opts?: unknown): Promise<string>;
+  params?: () => Promise<unknown>;
+};
+
+document.getElementById("raw")!.onclick = async () => {
+  const lm = (self as unknown as { LanguageModel?: LM }).LanguageModel;
+  log(`UA: ${navigator.userAgent}`);
+  log(`'LanguageModel' in self: ${Boolean(lm)}; secure context: ${isSecureContext}`, lm ? "ok" : "bad");
+  if (!lm) return;
+  try {
+    const a = await lm.availability({
+      expectedInputs: [{ type: "text", languages: ["en"] }],
+      expectedOutputs: [{ type: "text", languages: ["en"] }],
+    });
+    log(`LanguageModel.availability(): ${a}`, a === "available" ? "ok" : "");
+  } catch (e) {
+    log(`availability() threw: ${errText(e)}`, "bad");
+  }
+};
+
+document.getElementById("init")!.onclick = async () => {
+  try {
+    const m = model(InferenceMode.ONLY_ON_DEVICE, false) as unknown as {
+      initializeDeviceModel?: (cb: (v: number) => void) => Promise<unknown>;
+    };
+    if (!m.initializeDeviceModel) {
+      log("initializeDeviceModel() is not on this SDK version's model", "bad");
+      return;
+    }
+    log("initializeDeviceModel(): started");
+    let last = -1;
+    await m.initializeDeviceModel((v) => {
+      const pct = Math.floor(v * 100);
+      if (pct !== last) { last = pct; log(`download ${pct}%`); }
+    });
+    log("initializeDeviceModel(): resolved", "ok");
+  } catch (e) {
+    log(`initializeDeviceModel() failed: ${errText(e)}`, "bad");
+  }
+};
+
+document.getElementById("device")!.onclick = () => run("ONLY_ON_DEVICE+JSON", InferenceMode.ONLY_ON_DEVICE, true);
+document.getElementById("cloud")!.onclick = () => run("ONLY_IN_CLOUD", InferenceMode.ONLY_IN_CLOUD, false);
+document.getElementById("prefer")!.onclick = () => run("PREFER_ON_DEVICE", InferenceMode.PREFER_ON_DEVICE, false);
+document.getElementById("clear")!.onclick = () => { logEl.textContent = ""; };

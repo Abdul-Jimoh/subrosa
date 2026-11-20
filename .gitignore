@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.claude/
+# planning stays private: only these markdown files are public
+*.md
+!README.md
+!AGENTS.md

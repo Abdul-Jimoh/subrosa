@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Subrosa platform check</title>
+    <style>
+      body { font: 14px/1.5 ui-monospace, Menlo, monospace; margin: 24px; max-width: 960px; background: #fff; color: #111; }
+      button { font: inherit; margin: 4px 8px 4px 0; padding: 6px 10px; cursor: pointer; }
+      pre { background: #f4f4f4; padding: 12px; white-space: pre-wrap; word-break: break-word; }
+      .ok { color: #0a6b2d; } .bad { color: #a8071a; }
+    </style>
+  </head>
+  <body>
+    <h1>Subrosa phase 0: platform check</h1>
+    <p>Diagnostics only. The sample sentence is synthetic.</p>
+    <div>
+      <button id="raw">1. Raw Prompt API availability</button>
+      <button id="init">2. Init device model (download)</button>
+      <button id="device">3. ONLY_ON_DEVICE + JSON schema</button>
+      <button id="cloud">4. ONLY_IN_CLOUD</button>
+      <button id="prefer">5. PREFER_ON_DEVICE</button>
+      <button id="clear">Clear log</button>
+    </div>
+    <pre id="log"></pre>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
