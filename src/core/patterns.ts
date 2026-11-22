@@ -44,8 +44,10 @@ const NAME_TOKEN = "[A-Z][a-zA-Z'’-]+";
 /** A middle initial: "Q." or a lone "Q", never the first letter of the next word. */
 const INITIAL = "[A-Z](?:\\.|(?![a-zA-Z'’-]))";
 /** Name parts are joined by exactly one space: forms align fields with runs of spaces ("Jane Roe      MRN: …"). */
-const PERSON = `(?:${NAME_TOKEN}, )?${NAME_TOKEN}(?: ${INITIAL})?(?: ${NAME_TOKEN}){0,2}`;
 const TITLE = "(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Rev)\\.?";
+/** A title alone is never a name: "Attending: Dr. [NAME_2]" must not yield "Dr". */
+const NOT_TITLE = "(?!(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Rev)(?![a-zA-Z]))";
+const PERSON = `${NOT_TITLE}(?:${NAME_TOKEN}, )?${NAME_TOKEN}(?: ${INITIAL})?(?: ${NAME_TOKEN}){0,2}`;
 const ID_VALUE = "(?<v>[A-Za-z0-9][A-Za-z0-9-]{3,})";
 const SEP = "\\s*[:#]?\\s*";
 

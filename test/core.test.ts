@@ -135,6 +135,13 @@ describe("redact and rehydrate", () => {
 });
 
 describe("findLeaks", () => {
+  it("does not flag a title left in front of a placeholder", () => {
+    const note = "Attending: Dr. Alma Quist   PCP: Dr. Tomas Ferreira";
+    const r = redact(note, detectSync(note, []));
+    expect(r.text).toBe("Attending: Dr. [NAME_1]   PCP: Dr. [NAME_2]");
+    expect(findLeaks(r.text, r.entities)).toEqual([]);
+  });
+
   it("flags a known identifier and a structured one left in the text", () => {
     const r = redact("Jane Roe seen.", [{ start: 0, end: 8, type: "NAME", sources: ["model"] }]);
     const leaks = findLeaks("[NAME_1] and jane  roe, call 555-201-7788", r.entities);

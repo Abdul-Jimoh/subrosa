@@ -64,8 +64,13 @@ function render(note: string, d: Detection) {
   );
 }
 
+const setBusy = (busy: boolean) =>
+  document.querySelectorAll("button").forEach((b) => ((b as HTMLButtonElement).disabled = busy));
+
 async function run(useModel: boolean) {
   const note = noteEl.value;
+  setBusy(true);
+  if (useModel) status("on-device model running (buttons are disabled until it finishes)…");
   try {
     const d = await detect(note, {
       model: useModel ? getDetector().detectChunk : undefined,
@@ -75,6 +80,8 @@ async function run(useModel: boolean) {
     return d;
   } catch (e) {
     status(`failed: ${(e as Error).name}: ${(e as Error).message}`, "bad");
+  } finally {
+    setBusy(false);
   }
 }
 
