@@ -155,3 +155,51 @@ document.getElementById("device")!.onclick = () => run("ONLY_ON_DEVICE+JSON", In
 document.getElementById("cloud")!.onclick = () => run("ONLY_IN_CLOUD", InferenceMode.ONLY_IN_CLOUD, false);
 document.getElementById("prefer")!.onclick = () => run("PREFER_ON_DEVICE", InferenceMode.PREFER_ON_DEVICE, false);
 document.getElementById("clear")!.onclick = () => { logEl.textContent = ""; };
+
+type RawSession = {
+  prompt(input: string, opts?: unknown): Promise<string>;
+  clone(): Promise<RawSession>;
+  destroy(): void;
+};
+type RawLM = { create(opts?: unknown): Promise<RawSession> };
+
+async function timed<T>(label: string, fn: () => Promise<T>): Promise<T> {
+  const t0 = performance.now();
+  const out = await fn();
+  log(`  ${label}: ${Math.round(performance.now() - t0)} ms`);
+  return out;
+}
+
+// Separates model load, session creation and generation, to find where the ~18 s per call goes.
+document.getElementById("warm")!.onclick = async () => {
+  const opts = {
+    expectedInputs: [{ type: "text", languages: ["en"] }],
+    expectedOutputs: [{ type: "text", languages: ["en"] }],
+  };
+  try {
+    const lm = (self as unknown as { LanguageModel?: RawLM }).LanguageModel;
+    if (lm) {
+      log("A. Raw Prompt API");
+      const s1 = await timed("create() #1", () => lm.create(opts));
+      await timed("prompt 'ready' on s1", () => s1.prompt("Reply with the single word: ready"));
+      await timed("prompt 'ready' on s1 again", () => s1.prompt("Reply with the single word: ready"));
+      const s2 = await timed("create() #2 (model warm)", () => lm.create(opts));
+      await timed("prompt detect+JSON on s2", () => s2.prompt(DETECT_PROMPT, { responseConstraint: spanSchema }));
+      const s3 = await timed("s2.clone()", () => s2.clone());
+      await timed("prompt detect+JSON on clone", () => s3.prompt(DETECT_PROMPT, { responseConstraint: spanSchema }));
+      // s1 stays alive until the end so the model is not unloaded between steps.
+      s3.destroy(); s2.destroy(); s1.destroy();
+    }
+    if (ai) {
+      log("B. Firebase AI Logic, one reused GenerativeModel (ONLY_ON_DEVICE + JSON)");
+      const m = model(InferenceMode.ONLY_ON_DEVICE, true);
+      for (let i = 1; i <= 3; i++) {
+        const r = await timed(`generateContent #${i}`, () => m.generateContent(DETECT_PROMPT));
+        log(`    inferenceSource=${(r.response as { inferenceSource?: string }).inferenceSource}`);
+      }
+    }
+    log("latency run done", "ok");
+  } catch (e) {
+    log(`latency run failed: ${errText(e)}`, "bad");
+  }
+};
