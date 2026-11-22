@@ -29,6 +29,7 @@ export function findLeaks(redacted: string, entities: Entity[]): Leak[] {
       if (!body) continue;
       const re = new RegExp(`(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])`, "giu");
       for (const m of redacted.matchAll(re)) {
+        if (insidePlaceholder.has(m.index)) continue;
         leaks.push({ text: m[0], start: m.index, end: m.index + m[0].length, reason: "known-identifier" });
       }
     }

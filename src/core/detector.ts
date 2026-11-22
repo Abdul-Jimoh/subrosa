@@ -7,7 +7,6 @@ import { chunkText } from "./chunk";
 import { locateFindings } from "./locate";
 import { mergeSpans } from "./merge";
 import { detectPatterns } from "./patterns";
-import { redact } from "./placeholders";
 import type { ModelFinding, Span } from "./types";
 
 /** Returns findings for one chunk of a note. Implemented with Firebase AI Logic in ONLY_ON_DEVICE mode. */
@@ -43,10 +42,10 @@ export async function detect(note: string, opts: DetectOptions = {}): Promise<De
   const patternSpans = detectPatterns(note);
   const patternsMs = performance.now() - t0;
   const patternMerged = mergeSpans(patternSpans);
-  // The model sees the note with structured identifiers already masked: a shorter reply (generation is the slow
-  // part on device) and it can't re-emit numbers the patterns already have. Findings are located in the original.
-  const masked = opts.model ? redact(note, patternMerged).text : "";
-  const chunks = opts.model ? chunkText(masked, opts.maxChunkChars) : [];
+  // The model gets the original text. Masking structured identifiers with [PHONE_1]-style tags first was tried
+  // (2026-11-22): Gemini Nano echoed the tag and type names back as findings and missed real names. The reply is
+  // kept short instead by asking only for the types patterns can't find (see prompt.ts).
+  const chunks = opts.model ? chunkText(note, opts.maxChunkChars) : [];
   opts.onProgress?.({ spans: patternMerged, chunksDone: 0, chunkCount: chunks.length });
 
   const findings: ModelFinding[] = [];

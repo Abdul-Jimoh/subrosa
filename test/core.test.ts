@@ -5,7 +5,7 @@ import { detect } from "../src/core/detector";
 import { cleanFindingText, locateFindings } from "../src/core/locate";
 import { mergeSpans } from "../src/core/merge";
 import { redact, rehydrate } from "../src/core/placeholders";
-import { FindingParseError, parseFindings } from "../src/core/prompt";
+import { FindingParseError, isLabelEcho, parseFindings } from "../src/core/prompt";
 import type { ModelFinding, Span } from "../src/core/types";
 import { findLeaks } from "../src/core/verify";
 
@@ -135,6 +135,13 @@ describe("redact and rehydrate", () => {
 });
 
 describe("findLeaks", () => {
+  it("does not flag a known identifier that only appears inside a placeholder's label", () => {
+    const leaks = findLeaks("Medicare [ID_1] [HEALTH_PLAN_1]", [
+      { placeholder: "[ID_1]", type: "ID", surfaces: ["ID"], canonical: "ID" },
+    ]);
+    expect(leaks).toEqual([]);
+  });
+
   it("does not flag a title left in front of a placeholder", () => {
     const note = "Attending: Dr. Alma Quist   PCP: Dr. Tomas Ferreira";
     const r = redact(note, detectSync(note, []));
@@ -174,6 +181,17 @@ describe("parseFindings", () => {
     ]);
   });
 
+  it("drops labels the model echoes back instead of identifiers (seen live on 2026-11-22)", () => {
+    const raw = JSON.stringify({
+      findings: [
+        { text: "NAME", type: "NAME" }, { text: "LOCATION", type: "LOCATION" }, { text: "ID", type: "ID" },
+        { text: "PHONE_1", type: "ID" }, { text: "[HEALTH_PLAN_1]", type: "ID" }, { text: "Mira Roe", type: "NAME" },
+      ],
+    });
+    expect(parseFindings(raw)).toEqual([{ text: "Mira Roe", type: "NAME" }]);
+    expect(isLabelEcho("Lakeview Clinic")).toBe(false);
+  });
+
   it("throws on a reply that is not the expected JSON", () => {
     expect(() => parseFindings("Sure! Here are the identifiers")).toThrow(FindingParseError);
     expect(() => parseFindings('{"items": []}')).toThrow(FindingParseError);
@@ -202,20 +220,10 @@ describe("detect", () => {
     expect(values(NOTE, d.spans)).toContain("555-201-7788");
   });
 
-  it("shows the model the note with structured identifiers already masked", async () => {
+  it("shows the model the original note, unmasked (masking tags confused Gemini Nano in live runs)", async () => {
     const seen: string[] = [];
-    const d = await detect(NOTE, {
-      model: async (chunk) => {
-        seen.push(chunk);
-        return [{ text: "Mira", type: "NAME" }, { text: "[PHONE_1]", type: "ID" }];
-      },
-    });
-    const all = seen.join("");
-    for (const raw of ["00482913", "03/14/2026", "555-201-7788"]) expect(all).not.toContain(raw);
-    expect(all).toContain("[MRN_1]");
-    expect(all).toContain("Lakeview Clinic");
-    // The echoed tag is parsed out by parseFindings in production; here it simply never locates.
-    expect(d.findings).toHaveLength(2);
+    await detect(NOTE, { model: async (chunk) => (seen.push(chunk), []) });
+    expect(seen.join("")).toBe(NOTE);
   });
 
   it("runs the pattern layer alone when there is no model (safe mode)", async () => {

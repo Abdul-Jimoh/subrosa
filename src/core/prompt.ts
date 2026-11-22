@@ -5,9 +5,9 @@
 import { isPhiType, type ModelFinding, type PhiType } from "./types";
 
 /**
- * The model only looks for what patterns can't: names, places and other free-text identifiers. Structured
- * identifiers (dates, numbers, contacts) are masked by the pattern layer before the model sees the note, which
- * keeps its reply short. On-device generation speed is the bottleneck (about 28 s for a full list on an 8 GB M1).
+ * The model only looks for what patterns can't: names, places and other free-text identifiers. Patterns handle the
+ * structured ones. Asking for less keeps the reply short, and on-device generation speed is the bottleneck (about
+ * 28 s for a full all-types list on an 8 GB M1).
  */
 export const MODEL_TYPES = ["NAME", "LOCATION", "ID"] as const satisfies readonly PhiType[];
 
@@ -29,19 +29,23 @@ export const DETECTION_SCHEMA = {
   required: ["findings"],
 } as const;
 
-export function detectionPrompt(maskedChunk: string): string {
+/**
+ * A worked example instead of a list of type definitions: with definitions, Gemini Nano copied the type names
+ * themselves ("NAME", "LOCATION") into its answer. Numbers and dates are left to the pattern layer.
+ */
+export function detectionPrompt(chunk: string): string {
   return [
-    "You find personal identifiers in clinical notes so they can be removed before the note is shared.",
-    "Dates, numbers, phone numbers and emails are already replaced by tags like [DATE_1]. Ignore the tags.",
-    "List the remaining identifiers, copied exactly as written:",
-    "NAME: every person's name: patient, relatives, clinicians. Full names, first names alone, surnames alone.",
-    "LOCATION: hospitals, clinics, employers, schools, streets, neighbourhoods, cities and counties.",
-    "ID: any other code or nickname that could identify a person.",
-    "Do not list diagnoses, medications, doses, lab values, job titles, or generic words like 'patient'.",
-    "If there are none, return an empty list.",
+    "Find every person's name and every place name in a clinical note, so they can be removed.",
+    "Names: patients, relatives, clinicians, including a first name or surname on its own.",
+    "Places: hospitals, clinics, employers, schools, streets, towns, cities and counties.",
+    "Copy each one exactly as it appears in the note. Skip numbers, dates, phone numbers and emails.",
+    "",
+    'Example note: "Seen with her husband Tom Baker at St. Mary\'s Hospital in Dayton. Tom says she fell."',
+    'Example answer: {"findings":[{"text":"Tom Baker","type":"NAME"},{"text":"St. Mary\'s Hospital","type":"LOCATION"},' +
+      '{"text":"Dayton","type":"LOCATION"},{"text":"Tom","type":"NAME"}]}',
     "",
     "Note:",
-    maskedChunk,
+    chunk,
   ].join("\n");
 }
 
@@ -51,6 +55,16 @@ const ALIASES: Record<string, PhiType> = {
   HOSPITAL: "LOCATION", ORGANIZATION: "LOCATION", FACILITY: "LOCATION", PHONE_NUMBER: "PHONE",
   MEDICAL_RECORD_NUMBER: "MRN", INSURANCE: "HEALTH_PLAN",
 };
+
+/**
+ * Small models echo labels back as findings: a type name ("NAME", "ID"), a placeholder ("[PHONE_1]") or a bare
+ * placeholder label ("PHONE_1"). None of these identify anyone, and "ID" would otherwise match "Medicare ID".
+ */
+export function isLabelEcho(text: string): boolean {
+  const t = text.trim().replace(/^\[|\]$/g, "").toUpperCase();
+  const base = t.replace(/_\d+$/, "");
+  return isPhiType(base) || base in ALIASES;
+}
 
 export class FindingParseError extends Error {
   override name = "FindingParseError";
@@ -71,8 +85,7 @@ export function parseFindings(raw: string): ModelFinding[] {
     const text = (item as { text?: unknown })?.text;
     const rawType = String((item as { type?: unknown })?.type ?? "").toUpperCase().replace(/\s+/g, "_");
     if (typeof text !== "string" || !text.trim()) continue;
-    // The model sometimes echoes the masking tags back; they identify nothing.
-    if (/\[[A-Z]+(?:_[A-Z]+)*_\d+\]/.test(text)) continue;
+    if (isLabelEcho(text)) continue;
     const type = isPhiType(rawType) ? rawType : ALIASES[rawType] ?? "ID";
     out.push({ text, type });
   }
