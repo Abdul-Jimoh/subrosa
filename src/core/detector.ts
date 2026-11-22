@@ -15,7 +15,8 @@ export type ChunkDetector = (chunk: string) => Promise<ModelFinding[]>;
 export type ModelStatus =
   | "complete" // every chunk went through the on-device model
   | "partial" // some chunks failed; those parts are covered by the pattern layer only
-  | "not-used"; // no on-device model: pattern layer only (safe mode)
+  | "failed" // a model was given but every chunk failed: pattern layer only, and the caller must say so
+  | "not-used"; // no model was given: pattern layer only, by design (safe mode)
 
 export interface Detection {
   spans: Span[];
@@ -78,7 +79,7 @@ export async function detect(note: string, opts: DetectOptions = {}): Promise<De
     : chunkErrors.length === 0
       ? "complete"
       : chunkErrors.length === chunks.length
-        ? "not-used"
+        ? "failed"
         : "partial";
   return {
     spans: mergeSpans([...patternSpans, ...located.spans]),

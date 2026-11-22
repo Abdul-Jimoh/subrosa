@@ -1,7 +1,11 @@
 /**
- * On-device identifier detection through Firebase AI Logic. ONLY_ON_DEVICE is the point: if Chrome's local model
- * is missing, the SDK throws instead of falling back to the cloud, because sending a raw note to the cloud would
- * be the very leak Subrosa exists to prevent.
+ * On-device identifier detection through Firebase AI Logic in ONLY_ON_DEVICE mode.
+ *
+ * ONLY_ON_DEVICE alone is not enough. When the browser has no `LanguageModel` global (Firefox, Safari, older
+ * Chrome), firebase 13.4.0 creates no device adapter and quietly calls the cloud model instead
+ * (`callCloudOrDevice`: `if (!chromeAdapter) return inCloudCall()`). For Subrosa that would send the raw note to
+ * the cloud. So every call is gated on Chrome itself reporting the model "available" BEFORE the SDK is called. The
+ * `inferenceSource` check after the call stays as a second line of defence.
  */
 import { getGenerativeModel, InferenceMode, InferenceSource, type AI, type GenerativeModel } from "firebase/ai";
 import type { ChunkDetector } from "../core/detector";
@@ -16,15 +20,22 @@ const LANGUAGE_OPTIONS = {
 
 type LanguageModelGlobal = { availability(opts: unknown): Promise<string> };
 
-/** Asks Chrome directly, before any SDK call, whether a local model can run here. Never throws. */
+/** Asks Chrome directly whether a local model can run here. Never throws. */
 export async function deviceAvailability(): Promise<DeviceAvailability> {
   const lm = (globalThis as { LanguageModel?: LanguageModelGlobal }).LanguageModel;
-  if (!lm) return "unavailable";
+  if (!lm || typeof lm.availability !== "function") return "unavailable";
   try {
     const a = await lm.availability(LANGUAGE_OPTIONS);
     return a === "available" || a === "downloadable" || a === "downloading" ? a : "unavailable";
   } catch {
     return "unavailable";
+  }
+}
+
+export class DeviceModelUnavailableError extends Error {
+  override name = "DeviceModelUnavailableError";
+  constructor(readonly availability: DeviceAvailability) {
+    super(`on-device model is ${availability}; the note was not sent anywhere`);
   }
 }
 
@@ -35,22 +46,29 @@ export interface OnDeviceDetector {
 }
 
 export function createOnDeviceDetector(ai: AI): OnDeviceDetector {
-  // One GenerativeModel for the life of the page: the SDK keeps its previous session alive inside the instance,
-  // which keeps Chrome's model loaded between calls. A new instance per call reloads the model every time.
-  const model: GenerativeModel = getGenerativeModel(ai, {
-    mode: InferenceMode.ONLY_ON_DEVICE,
-    onDeviceParams: {
-      createOptions: LANGUAGE_OPTIONS,
-      promptOptions: { responseConstraint: DETECTION_SCHEMA },
-    },
-  });
+  // Created lazily and only after the availability gate, and then kept for the life of the page: the SDK keeps
+  // its previous session inside the instance, which keeps Chrome's model loaded between calls.
+  let model: GenerativeModel | undefined;
+  const getModel = () =>
+    (model ??= getGenerativeModel(ai, {
+      mode: InferenceMode.ONLY_ON_DEVICE,
+      onDeviceParams: {
+        createOptions: LANGUAGE_OPTIONS,
+        promptOptions: { responseConstraint: DETECTION_SCHEMA },
+      },
+    }));
 
   return {
-    init: (onProgress) => model.initializeDeviceModel(onProgress),
+    async init(onProgress) {
+      // "downloadable" and "downloading" are fine here: init is what fetches the model.
+      const a = await deviceAvailability();
+      if (a === "unavailable") throw new DeviceModelUnavailableError(a);
+      await getModel().initializeDeviceModel(onProgress);
+    },
     async detectChunk(chunk) {
-      const result = await model.generateContent(detectionPrompt(chunk));
-      // Defence in depth: ONLY_ON_DEVICE should make this impossible, but a raw note must never be processed in
-      // the cloud, so a cloud-sourced reply is treated as a failure rather than used.
+      const a = await deviceAvailability();
+      if (a !== "available") throw new DeviceModelUnavailableError(a);
+      const result = await getModel().generateContent(detectionPrompt(chunk));
       const source = (result.response as { inferenceSource?: string }).inferenceSource;
       if (source !== InferenceSource.ON_DEVICE) {
         throw new Error(`detection ran with inferenceSource=${source ?? "unknown"}, expected on_device`);

@@ -226,6 +226,12 @@ describe("detect", () => {
     expect(seen.join("")).toBe(NOTE);
   });
 
+  it("reports 'failed', not safe mode, when a model was given and every chunk failed", async () => {
+    const d = await detect(NOTE, { model: async () => { throw new Error("down"); } });
+    expect(d.modelStatus).toBe("failed");
+    expect(values(NOTE, d.spans)).toContain("555-201-7788");
+  });
+
   it("runs the pattern layer alone when there is no model (safe mode)", async () => {
     const d = await detect(NOTE);
     expect(d.modelStatus).toBe("not-used");

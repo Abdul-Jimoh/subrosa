@@ -38,7 +38,9 @@ const DD = "(?:0?[1-9]|[12]\\d|3[01])";
 const STATE =
   "(?:A[LKZR]|C[AOT]|D[EC]|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|" +
   "V[TA]|W[AVIY]|PR|GU|VI)";
-const PHONE_CORE = "(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)\\s?|\\d{3}[\\s.-])\\d{3}[\\s.-]\\d{4}";
+/** US number with an optional extension, which identifies a person as much as the number does. */
+const PHONE_CORE =
+  "(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)\\s?|\\d{3}[\\s.-])\\d{3}[\\s.-]\\d{4}(?:\\s*(?:x|ext\\.?|extension)\\s*\\d{1,6})?";
 /** A capitalised name token; spaces only (never newlines) so a name can't run into the next line's label. */
 const NAME_TOKEN = "[A-Z][a-zA-Z'’-]+";
 /** A middle initial: "Q." or a lone "Q", never the first letter of the next word. */
@@ -48,7 +50,9 @@ const TITLE = "(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Rev)\\.?";
 /** A title alone is never a name: "Attending: Dr. [NAME_2]" must not yield "Dr". */
 const NOT_TITLE = "(?!(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Rev)(?![a-zA-Z]))";
 const PERSON = `${NOT_TITLE}(?:${NAME_TOKEN}, )?${NAME_TOKEN}(?: ${INITIAL})?(?: ${NAME_TOKEN}){0,2}`;
-const ID_VALUE = "(?<v>[A-Za-z0-9][A-Za-z0-9-]{3,})";
+/** A labelled number: "00482913", "A-48213", "0048-2913/A", and digit groups split by single spaces ("123 456 789"). */
+const ID_VALUE = "(?<v>[A-Za-z0-9](?:[A-Za-z0-9./-]{0,40}[A-Za-z0-9])?(?: \\d{2,6}){0,4})";
+const idValid = (v: string) => /\d/.test(v) && v.replace(/[\s./-]/g, "").length >= 4;
 const SEP = "\\s*[:#]?\\s*";
 
 function ssnValid(v: string): boolean {
@@ -87,15 +91,41 @@ function vinValid(v: string): boolean {
 
 const RULES: Rule[] = [
   // Contact and network identifiers
-  { name: "email", type: "EMAIL", re: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/dg },
-  { name: "url", type: "URL", re: /\b(?:https?:\/\/|www\.)[^\s<>()"']*[^\s<>()"'.,;:!?]/dgi },
+  { name: "email", type: "EMAIL", re: /\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.[A-Za-z]{2,24}\b/dg },
+  { name: "url", type: "URL", re: /\b(?:https?:\/\/|www\.)[^\s<>()"']{0,2048}[^\s<>()"'.,;:!?]/dgi },
   {
     name: "ipv4",
     type: "IP",
     re: /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/dg,
   },
   { name: "ipv6", type: "IP", re: /\b(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b/dg },
-  { name: "phone", type: "PHONE", re: new RegExp(`(?<![\\w-])${PHONE_CORE}(?![\\w-])`, "dg") },
+  {
+    // Compressed form ("2001:db8::1"). The "::" keeps clock times like 12:30:45 out.
+    name: "ipv6-compressed",
+    type: "IP",
+    re: /\b(?:[0-9a-fA-F]{1,4}:){1,6}:(?:[0-9a-fA-F]{1,4}(?::[0-9a-fA-F]{1,4}){0,5})?(?![:\w])/dg,
+  },
+  {
+    // A web address without a scheme, only when it has a path ("example.org/p/123"); a bare domain names a site,
+    // not a person.
+    name: "url-no-scheme",
+    type: "URL",
+    re: /\b(?:[a-z0-9-]{1,63}\.){1,8}(?:com|org|net|edu|gov|io|us|health|care|info|me|co)\/[^\s<>()"']{0,2048}[^\s<>()"'.,;:!?]/dgi,
+  },
+  { name: "phone", type: "PHONE", re: new RegExp(`(?<![\\d-])${PHONE_CORE}(?![\\w-])`, "dg") },
+  {
+    // 7-digit local numbers only after a phone word: unlabelled, "555-1234" could be anything.
+    name: "phone-local-labelled",
+    type: "PHONE",
+    re: new RegExp(`\\b(?:${ci("call", "phone", "tel", "telephone", "cell", "mobile", "pager", "ph")})\\.?\\s*[:#]?\\s*(?:${ci("at")}\\s+)?(?<v>\\d{3}[-.]\\d{4})(?!\\d)`, "dg"),
+  },
+  {
+    // International: "+44 20 7946 0958". At least 8 digits after the country code.
+    name: "phone-intl",
+    type: "PHONE",
+    re: /(?<![\w+])\+(?!1[\s.-]?\d{3}[\s.-]\d{3}[\s.-]\d{4})\d{1,3}(?:[\s.-]?\d{1,5}){2,5}(?!\d)/dg,
+    validate: (v) => v.replace(/\D/g, "").length >= 9,
+  },
   {
     name: "fax",
     type: "FAX",
@@ -103,7 +133,7 @@ const RULES: Rule[] = [
   },
 
   // Government and administrative numbers
-  { name: "ssn", type: "SSN", re: /\b(?<v>\d{3}-\d{2}-\d{4})\b/dg, validate: ssnValid },
+  { name: "ssn", type: "SSN", re: /(?<![\d-])(?<v>\d{3}-\d{2}-\d{4})(?![\d-])/dg, validate: ssnValid },
   {
     name: "ssn-labelled",
     type: "SSN",
@@ -114,25 +144,25 @@ const RULES: Rule[] = [
     name: "mrn-labelled",
     type: "MRN",
     re: new RegExp(`\\b(?:${ci("MRN", "MR#", "MR no", "medical record number", "medical record no", "medical record #", "medical record", "chart number", "chart no", "chart #")})\\.?${SEP}${ID_VALUE}\\b`, "dg"),
-    validate: hasDigit,
+    validate: idValid,
   },
   {
     name: "health-plan-labelled",
     type: "HEALTH_PLAN",
     re: new RegExp(`\\b(?:${ci("member ID", "subscriber ID", "policy number", "policy no", "policy #", "policy ID", "insurance ID", "insurance no", "insurance #", "medicaid ID", "medicaid no", "medicaid #", "medicaid", "medicare ID", "medicare no", "medicare #", "medicare", "MBI", "group number", "group no", "group #", "plan ID")})\\.?${SEP}${ID_VALUE}\\b`, "dg"),
-    validate: hasDigit,
+    validate: idValid,
   },
   {
     name: "account-labelled",
     type: "ACCOUNT",
     re: new RegExp(`\\b(?:${ci("account number", "account no", "account #", "account", "acct no", "acct #", "acct", "billing ID", "billing #")})\\.?${SEP}${ID_VALUE}\\b`, "dg"),
-    validate: hasDigit,
+    validate: idValid,
   },
   {
     name: "license-labelled",
     type: "LICENSE",
     re: new RegExp(`\\b(?:${ci("driver's license", "drivers license", "driver license", "license number", "license no", "license #", "license", "licence", "certificate number", "certificate no", "certificate", "DEA", "NPI", "DL")})\\.?${SEP}${ID_VALUE}\\b`, "dg"),
-    validate: hasDigit,
+    validate: idValid,
   },
   { name: "dea", type: "LICENSE", re: /\b(?<v>[ABCDEFGHJKLMPRSTUX][A-Z9]\d{7})\b/dg, validate: deaValid },
   { name: "vin", type: "VEHICLE", re: /\b(?<v>[A-HJ-NPR-Z0-9]{17})\b/dg, validate: vinValid },
@@ -159,6 +189,10 @@ const RULES: Rule[] = [
   { name: "date-month-day", type: "DATE", re: new RegExp(`\\b${MONTH}\\s+${DAY}(?:,?\\s+\\d{4})?\\b`, "dg") },
   { name: "date-day-month", type: "DATE", re: new RegExp(`\\b${DAY}\\s+(?:of\\s+)?${MONTH}(?:,?\\s+\\d{4})?(?![A-Za-z])`, "dg") },
   { name: "date-month-year", type: "DATE", re: new RegExp(`\\b${MONTH}\\s+\\d{4}\\b`, "dg") },
+  { name: "date-ymd-slash", type: "DATE", re: new RegExp(`\\b\\d{4}[/.]${MM}[/.]${DD}\\b`, "dg") },
+  // 14-Mar-2024 and Mar-14-2024: common in lab and pharmacy printouts.
+  { name: "date-d-mon-y", type: "DATE", re: new RegExp(`\\b${DD}[-/ ]${MONTH}[-/ ](?:\\d{4}|\\d{2})\\b`, "dg") },
+  { name: "date-mon-d-y", type: "DATE", re: new RegExp(`\\b${MONTH}[-/]${DD}[-/](?:\\d{4}|\\d{2})\\b`, "dg") },
   {
     // m/d without a year is only a date with context ("seen 3/14"); otherwise it could be a dose or a ratio.
     name: "date-md-context",
@@ -193,8 +227,15 @@ const RULES: Rule[] = [
   },
 
   // Any other unique identifying number: long digit runs, or uppercase codes with five or more digits
-  { name: "id-long-digits", type: "ID", re: /\b(?<v>[A-Z0-9]*\d{7,}[A-Z0-9]*)\b/dg },
-  { name: "id-alnum", type: "ID", re: /\b(?<v>(?=[A-Z0-9]*[A-Z])(?=(?:[A-Z]*\d){5})[A-Z0-9]{6,})\b/dg },
+  // Both match whole tokens and test them afterwards: a regex like [A-Z0-9]*\d{7,}[A-Z0-9]* backtracks cubically
+  // on long digit runs and froze the tab (verifier, 2026-11-22: 36 s on 4,000 digits).
+  { name: "id-long-digits", type: "ID", re: /\b(?<v>[A-Z0-9]{7,})\b/dg, validate: (v) => /\d{7}/.test(v) },
+  {
+    name: "id-alnum",
+    type: "ID",
+    re: /\b(?<v>[A-Z0-9]{6,})\b/dg,
+    validate: (v) => /[A-Z]/.test(v) && (v.match(/\d/g)?.length ?? 0) >= 5,
+  },
 ];
 
 export const PATTERN_RULE_NAMES = RULES.map((r) => r.name);

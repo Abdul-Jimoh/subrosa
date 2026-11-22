@@ -59,6 +59,39 @@ describe("pattern layer: detects", () => {
   });
 });
 
+describe("pattern layer: gaps found by the phase 1 verifier", () => {
+  const cases: Array<[string, string, PhiType]> = [
+    ["MRN: 123 456 789 on file", "123 456 789", "MRN"],
+    ["MRN: 12.345.678 on file", "12.345.678", "MRN"],
+    ["MRN 0048-2913/A on file", "0048-2913/A", "MRN"],
+    ["DOB 2024/03/14 noted", "2024/03/14", "DATE"],
+    ["seen 14-Mar-2024 in clinic", "14-Mar-2024", "DATE"],
+    ["seen Mar-14-2024 in clinic", "Mar-14-2024", "DATE"],
+    ["Call 555-201-7788 x4471 today", "555-201-7788 x4471", "PHONE"],
+    ["Call 555-201-7788 ext. 22 today", "555-201-7788 ext. 22", "PHONE"],
+    ["Call 555-1234 after 5", "555-1234", "PHONE"],
+    ["UK contact +44 20 7946 0958 noted", "+44 20 7946 0958", "PHONE"],
+    ["phone(555)201-7788", "(555)201-7788", "PHONE"],
+    ["IPv6 2001:db8::1 logged", "2001:db8::1", "IP"],
+    ["visit example.org/p/123 for notes", "example.org/p/123", "URL"],
+    ["SSN: 123-45-6789x", "123-45-6789", "SSN"],
+  ];
+  it.each(cases)("%s", (text, value, type) => {
+    expect(found(text)).toContainEqual([value, type]);
+  });
+
+  it("leaves clock times and bare domains alone", () => {
+    expect(found("Arrived 12:30:45, see example.org")).toEqual([]);
+  });
+
+  it("stays fast on long digit runs and adversarial strings (was 36 s on 4,000 digits)", () => {
+    const inputs = ["1".repeat(20000) + "x", "a".repeat(8000) + "@", "1.".repeat(4000), "A1".repeat(5000)];
+    const t0 = performance.now();
+    for (const s of inputs) detectPatterns(s);
+    expect(performance.now() - t0).toBeLessThan(1000);
+  });
+});
+
 describe("pattern layer: leaves alone", () => {
   const clean = [
     "BP 120/80, HR 72, temp 98.6 F",
