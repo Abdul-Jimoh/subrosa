@@ -54,6 +54,7 @@ function render(note: string, d: Detection) {
   const leaks = findLeaks(r.text, r.entities);
   $("leaks").textContent = leaks.length === 0 ? "No leaks found." : JSON.stringify(leaks, null, 2);
   $("leaks").className = leaks.length === 0 ? "ok" : "bad";
+  if (d.findings.length) status(`model findings: ${JSON.stringify(d.findings)}`);
   status(
     `modelStatus=${d.modelStatus} chunks=${d.chunkCount} spans=${d.spans.length} entities=${r.entities.length} ` +
       `patterns=${d.timings.patternsMs.toFixed(1)}ms model=${Math.round(d.timings.modelMs)}ms` +

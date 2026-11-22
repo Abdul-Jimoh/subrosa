@@ -195,11 +195,28 @@ describe("detect", () => {
     expect(values(NOTE, d.spans)).toContain("555-201-7788");
   });
 
+  it("shows the model the note with structured identifiers already masked", async () => {
+    const seen: string[] = [];
+    const d = await detect(NOTE, {
+      model: async (chunk) => {
+        seen.push(chunk);
+        return [{ text: "Mira", type: "NAME" }, { text: "[PHONE_1]", type: "ID" }];
+      },
+    });
+    const all = seen.join("");
+    for (const raw of ["00482913", "03/14/2026", "555-201-7788"]) expect(all).not.toContain(raw);
+    expect(all).toContain("[MRN_1]");
+    expect(all).toContain("Lakeview Clinic");
+    // The echoed tag is parsed out by parseFindings in production; here it simply never locates.
+    expect(d.findings).toHaveLength(2);
+  });
+
   it("runs the pattern layer alone when there is no model (safe mode)", async () => {
     const d = await detect(NOTE);
     expect(d.modelStatus).toBe("not-used");
     expect(d.chunkCount).toBe(0);
-    expect(values(NOTE, d.spans)).toEqual(["00482913", "03/14/2026", "Roe", "555-201-7788"]);
+    // "Ms. Roe" is found by the title rule, then spread to every other "Roe" in the note.
+    expect(values(NOTE, d.spans)).toEqual(["Roe", "00482913", "03/14/2026", "Roe", "555-201-7788", "Roe", "ROE"]);
   });
 
   it("reports progress after the pattern layer and after each chunk", async () => {

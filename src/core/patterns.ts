@@ -43,7 +43,9 @@ const PHONE_CORE = "(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)\\s?|\\d{3}[\\s.-])\\d{3}[\
 const NAME_TOKEN = "[A-Z][a-zA-Z'’-]+";
 /** A middle initial: "Q." or a lone "Q", never the first letter of the next word. */
 const INITIAL = "[A-Z](?:\\.|(?![a-zA-Z'’-]))";
-const PERSON = `(?:${NAME_TOKEN},[ \\t]+)?${NAME_TOKEN}(?:[ \\t]+${INITIAL})?(?:[ \\t]+${NAME_TOKEN}){0,2}`;
+/** Name parts are joined by exactly one space: forms align fields with runs of spaces ("Jane Roe      MRN: …"). */
+const PERSON = `(?:${NAME_TOKEN}, )?${NAME_TOKEN}(?: ${INITIAL})?(?: ${NAME_TOKEN}){0,2}`;
+const TITLE = "(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Rev)\\.?";
 const ID_VALUE = "(?<v>[A-Za-z0-9][A-Za-z0-9-]{3,})";
 const SEP = "\\s*[:#]?\\s*";
 
@@ -181,11 +183,11 @@ const RULES: Rule[] = [
   },
 
   // Names anchored on a title or a label; the model finds the rest
-  { name: "name-title", type: "NAME", re: new RegExp(`\\b(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Rev)\\.?[ \\t]+(?<v>${NAME_TOKEN}(?:[ \\t]+[A-Z]\\.)?(?:[ \\t]+${NAME_TOKEN})?)`, "dg") },
+  { name: "name-title", type: "NAME", re: new RegExp(`\\b${TITLE} (?<v>${NAME_TOKEN}(?: ${INITIAL})?(?: ${NAME_TOKEN})?)`, "dg") },
   {
     name: "name-labelled",
     type: "NAME",
-    re: new RegExp(`\\b(?:${ci("patient name", "patient", "pt name", "name", "guardian", "mother", "father", "spouse", "husband", "wife", "daughter", "son", "sister", "brother", "next of kin", "NOK", "emergency contact", "contact", "caregiver", "attending", "PCP", "primary care physician", "referring physician", "referring provider", "provider", "physician", "surgeon", "signed by", "dictated by", "electronically signed by", "cc")})[ \\t]*[:-][ \\t]*(?<v>${PERSON})`, "dg"),
+    re: new RegExp(`\\b(?:${ci("patient name", "patient", "pt name", "name", "guardian", "mother", "father", "spouse", "husband", "wife", "daughter", "son", "sister", "brother", "next of kin", "NOK", "emergency contact", "contact", "caregiver", "attending", "PCP", "primary care physician", "referring physician", "referring provider", "provider", "physician", "surgeon", "signed by", "dictated by", "electronically signed by", "cc")})[ \\t]*[:-][ \\t]*(?:${TITLE} )?(?<v>${PERSON})`, "dg"),
   },
 
   // Any other unique identifying number: long digit runs, or uppercase codes with five or more digits

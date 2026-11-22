@@ -2,7 +2,14 @@
  * The on-device detection prompt, its JSON schema, and a strict parser for the reply. Kept free of any SDK so
  * it can be unit-tested and evaluated without a browser.
  */
-import { isPhiType, PHI_TYPES, type ModelFinding, type PhiType } from "./types";
+import { isPhiType, type ModelFinding, type PhiType } from "./types";
+
+/**
+ * The model only looks for what patterns can't: names, places and other free-text identifiers. Structured
+ * identifiers (dates, numbers, contacts) are masked by the pattern layer before the model sees the note, which
+ * keeps its reply short. On-device generation speed is the bottleneck (about 28 s for a full list on an 8 GB M1).
+ */
+export const MODEL_TYPES = ["NAME", "LOCATION", "ID"] as const satisfies readonly PhiType[];
 
 export const DETECTION_SCHEMA = {
   type: "object",
@@ -13,7 +20,7 @@ export const DETECTION_SCHEMA = {
         type: "object",
         properties: {
           text: { type: "string" },
-          type: { type: "string", enum: [...PHI_TYPES] },
+          type: { type: "string", enum: [...MODEL_TYPES] },
         },
         required: ["text", "type"],
       },
@@ -22,24 +29,19 @@ export const DETECTION_SCHEMA = {
   required: ["findings"],
 } as const;
 
-export function detectionPrompt(chunk: string): string {
+export function detectionPrompt(maskedChunk: string): string {
   return [
     "You find personal identifiers in clinical notes so they can be removed before the note is shared.",
-    "List every identifier in the note below. Copy each one exactly as written, character for character.",
-    "Types:",
-    "NAME: any person's name (patient, family, clinician), including first names alone and surnames alone.",
-    "LOCATION: street addresses, cities, counties, ZIP codes, and names of hospitals, clinics or employers.",
-    "DATE: any date or part of a date more specific than a year (e.g. 03/14, March 14, 3/14/2026).",
-    "AGE: ages over 89 only.",
-    "PHONE, FAX, EMAIL, SSN, URL, IP: as written.",
-    "MRN: medical record numbers. HEALTH_PLAN: insurance member or policy numbers. ACCOUNT: account numbers.",
-    "LICENSE: licence or certificate numbers. VEHICLE: plates or VINs. DEVICE: serial numbers of devices.",
-    "ID: any other number or code that could identify a person.",
-    "Do not list diagnoses, medications, doses, lab values, years on their own, or generic words like 'patient'.",
+    "Dates, numbers, phone numbers and emails are already replaced by tags like [DATE_1]. Ignore the tags.",
+    "List the remaining identifiers, copied exactly as written:",
+    "NAME: every person's name: patient, relatives, clinicians. Full names, first names alone, surnames alone.",
+    "LOCATION: hospitals, clinics, employers, schools, streets, neighbourhoods, cities and counties.",
+    "ID: any other code or nickname that could identify a person.",
+    "Do not list diagnoses, medications, doses, lab values, job titles, or generic words like 'patient'.",
     "If there are none, return an empty list.",
     "",
     "Note:",
-    chunk,
+    maskedChunk,
   ].join("\n");
 }
 
@@ -69,6 +71,8 @@ export function parseFindings(raw: string): ModelFinding[] {
     const text = (item as { text?: unknown })?.text;
     const rawType = String((item as { type?: unknown })?.type ?? "").toUpperCase().replace(/\s+/g, "_");
     if (typeof text !== "string" || !text.trim()) continue;
+    // The model sometimes echoes the masking tags back; they identify nothing.
+    if (/\[[A-Z]+(?:_[A-Z]+)*_\d+\]/.test(text)) continue;
     const type = isPhiType(rawType) ? rawType : ALIASES[rawType] ?? "ID";
     out.push({ text, type });
   }

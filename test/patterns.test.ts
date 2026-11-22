@@ -96,6 +96,16 @@ describe("pattern layer: validators", () => {
   it("prefers FAX over PHONE for the same number", () => {
     expect(found("Fax no. 555-201-9900")).toEqual([["555-201-9900", "FAX"]]);
   });
+  it("keeps the title out of a labelled name, and stops at column padding", () => {
+    expect(found("Attending: Dr. Alma Quist   PCP: Dr. Tomas Ferreira")).toEqual([
+      ["Alma Quist", "NAME"],
+      ["Tomas Ferreira", "NAME"],
+    ]);
+    expect(found("Patient: Jane Q. Roe        MRN: 00482913")).toEqual([
+      ["Jane Q. Roe", "NAME"],
+      ["00482913", "MRN"],
+    ]);
+  });
   it("does not run a labelled name onto the next line", () => {
     expect(found("Patient: Jane Roe\nDOB: 01/02/1950")).toEqual([
       ["Jane Roe", "NAME"],

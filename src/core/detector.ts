@@ -7,6 +7,7 @@ import { chunkText } from "./chunk";
 import { locateFindings } from "./locate";
 import { mergeSpans } from "./merge";
 import { detectPatterns } from "./patterns";
+import { redact } from "./placeholders";
 import type { ModelFinding, Span } from "./types";
 
 /** Returns findings for one chunk of a note. Implemented with Firebase AI Logic in ONLY_ON_DEVICE mode. */
@@ -22,6 +23,8 @@ export interface Detection {
   modelStatus: ModelStatus;
   chunkCount: number;
   chunkErrors: Array<{ index: number; message: string }>;
+  /** Everything the model returned, before locating: for diagnostics and the evaluation. */
+  findings: ModelFinding[];
   /** Model findings that don't appear in the note. */
   unlocated: ModelFinding[];
   timings: { patternsMs: number; modelMs: number };
@@ -39,8 +42,12 @@ export async function detect(note: string, opts: DetectOptions = {}): Promise<De
   const t0 = performance.now();
   const patternSpans = detectPatterns(note);
   const patternsMs = performance.now() - t0;
-  const chunks = opts.model ? chunkText(note, opts.maxChunkChars) : [];
-  opts.onProgress?.({ spans: mergeSpans(patternSpans), chunksDone: 0, chunkCount: chunks.length });
+  const patternMerged = mergeSpans(patternSpans);
+  // The model sees the note with structured identifiers already masked: a shorter reply (generation is the slow
+  // part on device) and it can't re-emit numbers the patterns already have. Findings are located in the original.
+  const masked = opts.model ? redact(note, patternMerged).text : "";
+  const chunks = opts.model ? chunkText(masked, opts.maxChunkChars) : [];
+  opts.onProgress?.({ spans: patternMerged, chunksDone: 0, chunkCount: chunks.length });
 
   const findings: ModelFinding[] = [];
   const chunkErrors: Detection["chunkErrors"] = [];
@@ -61,7 +68,12 @@ export async function detect(note: string, opts: DetectOptions = {}): Promise<De
   }
   const modelMs = performance.now() - t1;
 
-  const located = locateFindings(note, findings);
+  // Names found by patterns ("Ms. Roe") spread to every other use of the name, exactly like model findings, so
+  // safe mode also catches the "Roe" in "her daughter Mira Roe".
+  const patternNames: ModelFinding[] = patternMerged
+    .filter((s) => s.type === "NAME")
+    .map((s) => ({ text: note.slice(s.start, s.end), type: "NAME" }));
+  const located = locateFindings(note, [...patternNames, ...findings]);
   const modelStatus: ModelStatus = !opts.model
     ? "not-used"
     : chunkErrors.length === 0
@@ -74,6 +86,7 @@ export async function detect(note: string, opts: DetectOptions = {}): Promise<De
     modelStatus,
     chunkCount: chunks.length,
     chunkErrors,
+    findings,
     unlocated: located.unlocated,
     timings: { patternsMs, modelMs },
   };
