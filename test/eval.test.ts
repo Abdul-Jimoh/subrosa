@@ -52,6 +52,30 @@ describe("scoreCase", () => {
   });
 });
 
+describe("leak rule", () => {
+  const cover = (c: ReturnType<typeof parseAnnotated>, idx: number[]) =>
+    idx.map((i) => span(c.gold[i]!.start, c.gold[i]!.end, c.gold[i]!.type));
+
+  it("counts a surviving surname elsewhere in the note as a leak of the full name", () => {
+    const c = parseAnnotated("s", "{{NAME|Jane Roe}} admitted; {{NAME|Roe}} stable.");
+    const r = scoreCase(c, cover(c, [0]));
+    expect(r.gold.map((g) => g.leaked)).toEqual([true, true]);
+  });
+
+  it("does not count an ordinary word that also appears in the note's plain text", () => {
+    const c = parseAnnotated("p", "Message via the portal: {{URL|https://portal.example.org/m/1}}. Nurse {{NAME|Rose Hill}} saw the rose rash.");
+    const r = scoreCase(c, cover(c, [0, 1]));
+    expect(r.gold.map((g) => g.leaked)).toEqual([false, false]);
+  });
+
+  it("counts any unmasked character as a leak, even if no whole word survives", () => {
+    const c = parseAnnotated("t", "Pt {{NAME|Mehmet Yıldırım}} seen.");
+    const g = c.gold[0]!;
+    const r = scoreCase(c, [span(g.start, g.end - 4, "NAME")]);
+    expect(r.gold[0]).toMatchObject({ coverage: "partial", leaked: true });
+  });
+});
+
 describe("aggregate", () => {
   it("computes recall, precision and leak rate across cases", () => {
     const a = parseAnnotated("a", "{{NAME|Jane Roe}} at {{PHONE|555-201-7788}}");

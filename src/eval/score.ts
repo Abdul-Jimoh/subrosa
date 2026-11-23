@@ -28,7 +28,7 @@ export interface GoldResult extends GoldSpan {
   coverage: Coverage;
   /** A detected span of the same type overlaps it. */
   typeMatch: boolean;
-  /** The identifier's text, or a 3+ character word from it, appears in the redacted payload. */
+  /** Part of it was left unmasked, or its text (or, for a name, a word of it) appears in the payload. See leaks(). */
   leaked: boolean;
 }
 
@@ -84,27 +84,40 @@ function payloadWithoutPlaceholders(redacted: string): string {
   return redacted.replace(/\[[A-Z_]+_\d+\]/g, " ");
 }
 
-function leaks(value: string, payload: string): boolean {
-  const lower = payload.toLowerCase();
-  if (lower.includes(value.toLowerCase())) return true;
-  // A partial leak counts: "Roe" surviving from "Jane Q. Roe" identifies the patient.
+const wordRe = (w: string) =>
+  new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu");
+
+/**
+ * An identifier has leaked when any part of it was left unmasked, when its full text appears anywhere in the
+ * payload (another mention was missed), or, for names, when one of its words of 3+ letters survives elsewhere:
+ * "Roe" left from "Jane Q. Roe" still identifies the patient. Words that also occur in the note's ordinary text
+ * (outside every gold span) are not counted, so "Rose" the colour can't make "Rose Cruz" a leak.
+ */
+function leaks(value: string, type: PhiType, cov: Coverage, payload: string, plainText: string): boolean {
+  if (cov !== "masked") return true;
+  if (payload.toLowerCase().includes(value.toLowerCase())) return true;
+  if (type !== "NAME") return false;
   return value
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((w) => w.length >= 3)
-    .some((w) => new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu").test(payload));
+    .split(/[^\p{L}\p{N}'’-]+/u)
+    .filter((w) => w.length >= 3 && /\p{L}/u.test(w) && !wordRe(w).test(plainText))
+    .some((w) => wordRe(w).test(payload));
 }
 
 export function scoreCase(c: EvalCase, spans: Span[]): { gold: GoldResult[]; falsePositives: FalsePositive[]; tp: number } {
   const payload = payloadWithoutPlaceholders(redact(c.text, spans).text);
+  // The note with every gold identifier blanked out: the words a reader would see anyway.
+  let plainText = c.text;
+  for (const g of c.gold) plainText = plainText.slice(0, g.start) + " ".repeat(g.end - g.start) + plainText.slice(g.end);
   const gold = c.gold.map((g): GoldResult => {
     const value = c.text.slice(g.start, g.end);
+    const cov = coverage(c.text, g, spans);
     return {
       ...g,
       caseId: c.id,
       value,
-      coverage: coverage(c.text, g, spans),
+      coverage: cov,
       typeMatch: spans.some((s) => s.type === g.type && s.start < g.end && g.start < s.end),
-      leaked: leaks(value, payload),
+      leaked: leaks(value, g.type, cov, payload, plainText),
     };
   });
   const falsePositives: FalsePositive[] = [];

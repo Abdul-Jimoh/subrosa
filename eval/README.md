@@ -50,8 +50,10 @@ brand names, and ethnicity or nationality.
 
 See `src/eval/score.ts`. In brief:
 
-- **Leak:** the identifier's text, or any 3+ character word of it, still appears in the redacted text that would be
-  sent to the cloud.
+- **Leak:** any part of the identifier was left unmasked; or its full text still appears somewhere in the redacted
+  text that would be sent to the cloud (another mention was missed); or, for a name, a word of 3+ letters from it
+  survives elsewhere ("Roe" left over from "Jane Q. Roe"). Words that also appear in the note's ordinary text are
+  ignored for that last check.
 - **Recall:** every non-space character of the identifier is inside a detected span. A wrong type still counts as
   masked; type agreement is reported separately.
 - **Precision:** the share of detected spans that overlap a gold identifier. Every false positive is listed in the

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Subrosa evaluation</title>
+    <style>
+      body { font: 14px/1.5 ui-monospace, Menlo, monospace; margin: 24px; max-width: 1100px; background: #fff; color: #111; }
+      button { font: inherit; margin: 6px 8px 6px 0; padding: 6px 10px; cursor: pointer; }
+      pre { background: #f4f4f4; padding: 12px; white-space: pre-wrap; word-break: break-word; }
+      .bad { color: #a8071a; } .ok { color: #0a6b2d; }
+    </style>
+  </head>
+  <body>
+    <h1>Detection evaluation, on-device (dev only)</h1>
+    <p>Runs the 14 test notes in <code>eval/cases</code> through Gemini Nano (ONLY_ON_DEVICE) plus the pattern
+      layer, scores them, and saves <code>eval/results/on-device.json</code>. All identifiers in the notes are
+      synthetic. Nothing is sent to the cloud: detection is gated on Chrome reporting the model available.</p>
+    <div>
+      <button id="run">Run evaluation</button>
+      <button id="download" disabled>Download JSON</button>
+    </div>
+    <pre id="status"></pre>
+    <h3>Summary</h3><pre id="summary"></pre>
+    <script type="module" src="./eval-runner.ts"></script>
+  </body>
+</html>

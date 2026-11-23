@@ -11,7 +11,8 @@
     "dev": "vite --port 5173 --strictPort",
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "eval": "tsx eval/run-patterns.ts"
   },
   "dependencies": {
     "firebase": "13.4.0"
