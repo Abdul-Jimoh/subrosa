@@ -67,3 +67,32 @@ describe("aggregate", () => {
     expect(m.byType.PHONE).toMatchObject({ total: 1, missed: 1, recall: 0 });
   });
 });
+
+describe("the test set in eval/cases", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const { loadCases } = await import("../src/eval/cases");
+  const dir = new URL("../eval/cases/", import.meta.url);
+  const files = Object.fromEntries(
+    readdirSync(dir)
+      .filter((f) => f.endsWith(".note"))
+      .map((f) => [f, readFileSync(new URL(f, dir), "utf8")]),
+  );
+  const cases = loadCases(files);
+
+  it("parses every note, each citing a CC BY source", () => {
+    expect(cases.length).toBe(14);
+    for (const c of cases) {
+      expect(c.meta.licence).toBe("CC BY 4.0");
+      expect(c.meta.source).toMatch(/^PMC\d+ · .+ doi:10\.\S+$/);
+      expect(c.gold.length).toBeGreaterThan(2);
+    }
+  });
+
+  it("has no overlapping gold spans and no annotation markup left in the text", () => {
+    for (const c of cases) {
+      const sorted = [...c.gold].sort((a, b) => a.start - b.start);
+      for (let i = 1; i < sorted.length; i++) expect(sorted[i]!.start).toBeGreaterThanOrEqual(sorted[i - 1]!.end);
+      expect(c.text).not.toMatch(/\{\{|\}\}/);
+    }
+  });
+});

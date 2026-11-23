@@ -1,0 +1,20 @@
+# source: PMC13593041 · Lin, Hsiao, Chan et al. (2025) "Hemorrhagic cardiac tamponade complicating myocardial infarction in a hemodialysis patient with essential thrombocythemia: A case report". Medicine. doi:10.1097/MD.0000000000044898
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as an ED admission note; all identifiers are synthetic
+# style: EHR admission note with a labelled header
+---
+EMERGENCY DEPARTMENT ADMISSION NOTE
+Patient: {{NAME|Margaret A. Kowalczyk}}      MRN: {{MRN|40027715}}      DOB: {{DATE|02/11/1954}}
+Arrival: {{DATE|10/03/2025}} 14:20      Attending: Dr. {{NAME|Samuel Okonkwo}}
+PCP: {{NAME|Helen Brandt}}, {{LOCATION|Westfield Family Practice}}
+
+HPI: 71-year-old woman with a 1-week history of progressively worsening dyspnea and chest tightness. PMH: hypertension, hypothyroidism, ESRD secondary to diabetic kidney disease on regular hemodialysis for 10 years (Mon/Wed/Fri at {{LOCATION|Riverside Dialysis Unit}}). CAD, on clopidogrel because of peptic ulcer disease. Meds: telmisartan, amlodipine, bisoprolol, sitagliptin, insulin, levothyroxine. Family history unremarkable for thrombotic or bleeding disorders.
+
+Essential thrombocythemia diagnosed three years ago (bone marrow, MPL W515L; JAK2 and CALR negative) on hydroxyurea, platelets around 500 x 10^9/L. One month before admission she had an NSTEMI treated with PCI and drug-eluting stents to the left main and LAD; aspirin was added.
+
+Daughter {{NAME|Ania}} brought her in and is the contact: {{PHONE|(312) 555-0142}}.
+
+Exam: fatigued but arousable. T 35.5 C, P 69, BP 118/56, RR 15, SpO2 96% on 3 L nasal cannula. Distant heart sounds, cold extremities.
+Labs: platelets 720 x 10^9/L, coagulation normal. ECG low-voltage QRS without ischemia. CXR water-bottle heart. CT chest: massive pericardial effusion. Echo: effusion >2 cm, diastolic RV collapse, plethoric IVC, consistent with tamponade.
+
+Plan: ultrasound-guided pericardiocentesis (800 mL hemorrhagic fluid). Hold aspirin. Cardiology (Dr. {{NAME|Priya Raman}}) following. Dialysis unit informed by fax to {{FAX|(312) 555-0143}}.

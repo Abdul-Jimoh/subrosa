@@ -1,0 +1,20 @@
+# source: PMC13593081 · Bian, Xu (2025) "A case report on the treatment of autoimmune hemolytic anemia after CBT by daratumumab in a mucopolysaccharidosis type III patient". Medicine. doi:10.1097/MD.0000000000044874
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as a paediatric haematology admission note; all identifiers are synthetic
+# style: paediatric admission note with parent contacts
+---
+PAEDIATRIC HAEMATOLOGY ADMISSION
+Name: {{NAME|Leo Fairbanks-Nwosu}}    Age: 5 y    DOB {{DATE|2020-01-17}}    Hosp no. {{MRN|PH-88213}}
+Insurance member ID: {{HEALTH_PLAN|BCX 0447 1902 33}}
+Mother: {{NAME|Chidinma Nwosu}} ({{EMAIL|chidi.nwosu@example.com}}), father {{NAME|Mark Fairbanks}}, mobile {{PHONE|617-555-0119}}
+Home: {{LOCATION|28 Orchard Hill Rd}}, {{LOCATION|Quincy}}
+
+Background: MPS type III; umbilical cord blood stem cell transplant ({{DATE|Jan 9}}) with 3.05 x 10^7 nucleated cells/kg, blood group B Rh(+). GVHD prophylaxis with methotrexate and cyclosporine A; no GVHD. Neutrophils engrafted day +27.
+
+Presenting problem: AIHA from day 144 post-transplant, with nausea, vomiting, pallor, positive DAT, raised indirect bilirubin and reticulocytosis. Weight 13.0 kg.
+Exam: conscious and oriented, anaemic, no jaundice, no lymphadenopathy, large head. Chest clear. Heart regular, no murmurs. Abdomen soft, non-tender. No pathological reflexes.
+Admission bloods: Hb 26 g/L, retics 60.1 x 10^9/L, LDH 876 U/L, indirect bilirubin 53.3 umol/L, ferritin 3630 pmol/L, DAT positive. CMV confirmed.
+
+Course: transfusions, plasma exchange, steroids, IVIG (30 g in total) and rituximab with little change in Hb, bilirubin or LDH. Daratumumab started; after the fifth dose on day +211 he went almost a week without transfusion. On day 276, at the fourth visit, Hb, bilirubin and LDH were normal.
+
+Discussed with {{NAME|Chidinma}} at the bedside. Follow-up with Dr. {{NAME|Ines Albrecht}} in two weeks.

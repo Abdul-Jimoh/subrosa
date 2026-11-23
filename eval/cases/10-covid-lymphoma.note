@@ -1,0 +1,15 @@
+# source: PMC13313513 · Bouhamdani, Bouhamdani, Léger et al. (2025) "Successful treatment of prolonged COVID-19 with remdesivir and nirmatrelvir/ritonavir in a patient with a history of diffuse large B-cell lymphoma: a case report". Journal of the Egyptian National Cancer Institute. doi:10.1186/s43046-025-00291-1
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as a discharge summary; the dates are from the source; all other identifiers are synthetic
+# style: discharge summary with many dates in prose
+---
+DISCHARGE SUMMARY – {{LOCATION|Hôpital Sainte-Anne-de-Kent}}
+{{NAME|Gérald Thibodeau}}, 81 M. Health card {{HEALTH_PLAN|118 402 637}}. Family physician: Dr. {{NAME|Nadine Cormier}}.
+
+Oncology history: stage IVB DLBCL diagnosed {{DATE|March of 2020}}; R-CHOP with intrathecal methotrexate, in remission until {{DATE|February of 2022}}. Cervical relapse treated with R-GEMOX until {{DATE|September}} of the same year without response, then 5 courses of radiotherapy while awaiting CAR T cells, given {{DATE|December 2022}}. Still in remission; had been getting back to physical activity.
+
+COVID course: home antigen test positive {{DATE|September 8th}}. Seen in ED {{DATE|September 14th 2023}} with fatigue, cough and poor appetite; fully vaccinated; past the 5-day antiviral window with normal saturation, so no antiviral. Back on {{DATE|October 18th}}, nearly bedridden; saturation adequate; NP PCR (E gene) Ct 22.6. Remdesivir for 10 days; Ct 21 but feeling better, discharged.
+
+Readmitted {{DATE|November 16th}} with lethargy, significant weight loss and persistent cough: E. coli bacteremia, treated; PCR Ct 25. Remdesivir plus nirmatrelvir/ritonavir for 10 days. Cough resolved within 48 h; PCR negative on day 8.
+
+Discharged home to {{LOCATION|Bouctouche}} with his wife {{NAME|Yvette}}. Follow-up in hematology clinic; call {{PHONE|506-555-0186}} with questions.

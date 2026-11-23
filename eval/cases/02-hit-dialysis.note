@@ -1,0 +1,15 @@
+# source: PMC13592939 · Zhang, Zhou, Wu et al. (2025) "Type II heparin-induced thrombocytopenia in a maintenance hemodialysis patient: A case report and literature review". Medicine. doi:10.1097/MD.0000000000044821
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as a nephrology progress note; the dates are from the source; all other identifiers are synthetic
+# style: progress note, identifiers mostly unlabelled
+---
+Nephrology progress note, {{LOCATION|Jiangbei District Hospital}} renal ward
+Pt {{NAME|Wang Xiuying}}, 69F, inpatient no. {{MRN|ZY2022-004571}}, dry weight 60 kg. T2DM, HTN.
+
+Presented {{DATE|May 30, 2022}} with worsening bilateral leg edema and rising creatinine. Urea 33.18 mmol/L, creatinine 920 umol/L, WBC 5.43, plt 193, Hb 70 g/L. Renal US: both kidneys atrophic, consistent with CKD. Started hemodialysis with LMWH anticoagulation on {{DATE|May 31, 2022}}. Left radiocephalic AVF created on day 7.
+
+{{DATE|June 10, 2022}} (day 10 after heparin exposure): Hb 93, plt 107. AVF in the left forearm thrombosed; Dr. {{NAME|Liu Jian}} removed the thrombus with a Fogarty catheter and reconstructed the fistula. Dialyzer and circuit kept clotting, so LMWH was raised to 4100 IU from {{DATE|June 13, 2022}}. Self-limiting chest discomfort on {{DATE|June 15}} and again {{DATE|June 17}}.
+
+{{DATE|June 20, 2022}}: about 10 minutes into dialysis, profuse sweating, chest tightness, dyspnea and hoarseness. T 36.7, HR 90, RR 30, BP 157/78, SpO2 86%. Treated as acute allergic reaction: dexamethasone 5 mg IV, O2 by nasal cannula, dialysis stopped, circuit replaced and flushed with 1500 mL saline. Two minutes later HR 82, RR 18, BP 145/77, SpO2 97%. Platelets now 50. Re-dialysed about an hour later without anticoagulant.
+
+Husband {{NAME|Chen Guoqiang}} updated by phone ({{PHONE|+86 138 5550 2741}}). Son works at {{LOCATION|Changjiang Logistics}} and will visit Sunday.

@@ -1,0 +1,16 @@
+# source: PMC13314241 · Awad, Elbadawy, Boury et al. (2022) "Simple headache revealed a rare lymphoma: Waldenstrom macroglobulinemia with unique markers: a case report and review of the literature". Journal of the Egyptian National Cancer Institute. doi:10.1186/s43046-022-00107-6
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as an oncology consult; the month and year of presentation are from the source; all other identifiers are synthetic
+# style: consult note with an email thread pasted at the end
+---
+Hematology/oncology consult
+Mrs. {{NAME|Samira Haddad}}, 67, presented {{DATE|June 2016}} with headache and blurred vision. HTN, hyperlipidemia on statin. Afebrile, HR 64, BP 161/91. Headache intermittent for a month, constant for three days, band-like, bilateral, worse with light and movement, with dizziness, light-headedness and nausea. No vomiting or diarrhea. Seen by ophthalmology (Dr {{NAME|Youssef}}) and was booked for cataract extraction with IOL. Tylenol 1000 mg IV, Toradol 30 mg, prednisone 60 mg daily. Two C-sections. Sister with breast and pancreatic cancer.
+
+Raised serum protein; SPEP with IFE: M spike, IgM kappa. Treated for hyperviscosity with improvement; plasmapheresis brought IgM from 3900 to 900. BM biopsy: micronodular lymphoid infiltrate, CD20+ CD5-, CD138 10%, positive for CD20, CD79a, PAX-5, negative CD10. 46,XX; FISH del(1p); p53 negative. Consistent with lymphoplasmacytic lymphoma (WM). Splenomegaly only on imaging; PET-CT negative.
+
+Seven months of bortezomib, dexamethasone and rituximab: M spike undetectable (2.7 g/dL at admission), IgM 76 mg/dL, splenomegaly resolved, no further headaches or visual symptoms. Treatment took a toll: depression, anxiety, hopelessness; started psychotherapy.
+
+-----Original message-----
+From: {{EMAIL|n.haddad.family@example.net}}
+To: oncology scheduling
+My mother {{NAME|Samira}} needs to move her Tuesday infusion. Our pharmacy is {{LOCATION|Cedar Pharmacy on Warren Ave}}, fax {{FAX|313-555-0152}}. Thanks, {{NAME|Nour}}

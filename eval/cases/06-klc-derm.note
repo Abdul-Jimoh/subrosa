@@ -1,0 +1,17 @@
+# source: PMC13471055 · Joerg, Rothrock, Schwartz et al. (2026) "Use of ustekinumab for the treatment of pediatric keratosis lichenoides chronica: A novel therapeutic approach". JAAD Case Reports. doi:10.1016/j.jdcr.2025.09.007
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as a clinic note; all identifiers are synthetic
+# style: outpatient clinic note with a portal message
+---
+Pediatric dermatology clinic – {{DATE|Sept 4, 2025}}
+{{NAME|Valentina Cruz}} (14 y/o F), accompanied by mother {{NAME|Rosa Cruz}}. Acct {{ACCOUNT|558-20193-7}}.
+
+CC: itchy lesions on face, trunk and both arms and legs. Per family, facial lesions began shortly after birth and spread to trunk and limbs a few years later. Intermittent flares of arms and legs, no clear trigger. Denies other symptoms apart from pruritus. PMH microcephaly and developmental delay. Attends {{LOCATION|Lincoln Park Middle School}}.
+
+Exam: hyperpigmented, hyperkeratotic plaques with serpiginous scale in a reticular pattern on face, trunk and limbs. Scalp, breasts, abdomen, groin, palms and soles spared. No nail pitting or subungual hyperkeratosis.
+
+DDx psoriasis vs severe atopic dermatitis. Shave biopsy, left posterior shoulder: lichenoid reaction, hyperkeratosis, parakeratosis, acanthosis, neutrophilic microabscesses in the stratum corneum, colloid bodies, dyskeratotic keratinocytes. Dx keratosis lichenoides chronica.
+
+Course: triamcinolone 0.1% and hydrocortisone 2.5% creams x 3 months, then tacrolimus 0.1% to face x 3 months, plus NB-UVB x 3 months, with limited response. Started ustekinumab 45 mg SC (day 0, week 4, then every 12 weeks). Baseline CBC, CMP, TB screen, hepatitis B and C, and HIV negative. Clear after the fourth injection; post-inflammatory hyperpigmentation persists on the face.
+
+Missed several visits; lesions back about 6 months after the last dose. Mom asked us to message through the portal: {{URL|https://portal.example.org/msg/88412}}. Home phone {{PHONE|773-555-0161}}.

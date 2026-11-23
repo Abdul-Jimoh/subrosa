@@ -1,0 +1,15 @@
+# source: PMC13266685 · Koksal, Aydin (2025) "Pneumocephalus and Pneumorrhachis Following Titanium Rib Implant: A Case Report and Literature Review". Current Medical Imaging. doi:10.2174/0115734056375842250109093802
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as an ED note; all identifiers are synthetic
+# style: ED note with a national ID number and an implant record
+---
+ED note – {{LOCATION|Ankara Yenimahalle State Hospital}}
+Patient: {{NAME|Mehmet Yıldırım}}, 64 M. TC Kimlik No: {{ID|38215570942}}. Nephew {{NAME|Emre}} at bedside, phone {{PHONE|+90 532 555 01 64}}.
+
+One week of persistent headache and vomiting without fever. COPD; epidermoid lung cancer stage 2b; left lower lobectomy with chest wall reconstruction using a titanium rib implant 40 days ago (lot {{DEVICE|TR-2209-4471}}), done by Dr. {{NAME|Aydın Koç}}. Recovered well apart from occasional emesis. Vomiting returned a week ago, followed by a headache that worsened daily; today the worst headache of his life with vomiting. No trauma. Ex-heavy smoker, quit 10 years ago. Uncle died of lung cancer.
+
+Exam: BP 123/68, HR 68, T 36, SpO2 94%. GCS 15, alert, oriented, no focal deficit. No neck stiffness. Horizontal nystagmus.
+Labs: WBC 13,500, CRP 3.352 mg/dL.
+Head CT: bilateral pneumocephalus. Cervical and thoracic CT, delayed 3 h because he was reluctant: pneumorrhachis from clivus to thoracic spine; titanium implant breaching the epidural space.
+
+Plan: ceftriaxone 2 g IV daily, paracetamol 1000 mg and ondansetron 8 mg IV PRN, head up 30 degrees, early removal of the implant with dural repair. Discharged on postoperative day 15 without complications.

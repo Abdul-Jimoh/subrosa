@@ -1,0 +1,16 @@
+# source: PMC13295317 · Nwafor, Thohan, Harge et al. (2025) "Spreading Depolarization (SD): A Potential Underlying Mechanism in Functional Neurological Disorder (FND)". BMJ Case Reports. doi:10.1136/bcr-2025-266260
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as a neurosurgery handoff; all identifiers are synthetic
+# style: handoff note, lowercase name, research upload details
+---
+neurosurgery handoff – bed 12
+pt: {{NAME|dolores fitzgerald-ames}}, late 60s F, CAD.
+
+2022: two admissions for atypical neuro symptoms, one week after COVID and a UTI, then again a week later. CT/MRI no acute stroke; CTA moderate left cervical stenosis (<60%) and distal occlusion of the left supraclinoid ICA. Symptoms inconsistent: right-sided weakness, trembling when walking, stuttering, couldn't use her phone, transient mutism, fluctuating facial droop. Felt atypical for TIA. DAPT, later DOAC plus aspirin. EEG negative. Referred to psychiatry for CBT for suspected FND.
+
+Asymptomatic for two years, then generalized weakness and right leg incoordination three days after a second COVID infection. MRI: bilateral deep punctate infarcts, more on the left corona radiata. Angio: left ICA occlusion, right intracranial ICA stenosis ~80%. Discharged on aspirin and DOAC.
+BOLD MRI with breath-hold: severe steal from the left hemisphere, worsening deep white matter strokes. Admitted; right ICA angioplasty with minimal gain, then STA-MCA bypass with an ECoG strip for post-op monitoring.
+
+Post-op: intact at first; ~8 h later speech disturbance, right lower facial weakness, dysarthria, generalized weakness; names some objects but not others. CTA: no stroke, bypass patent. Fluctuating over several days; communicates well by sign language. Concern for recurrent FND.
+
+Husband {{NAME|Walt}} visits evenings; her mother is {{AGE|94}} and in a nursing home, so she worries about her. ECoG data upload from station {{IP|198.51.100.23}}; research coordinator {{NAME|Dana Liu}} ({{EMAIL|dliu@example.edu}}). Pt phone {{PHONE|(404) 555-0107}}.

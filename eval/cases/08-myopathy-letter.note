@@ -1,0 +1,22 @@
+# source: PMC13142881 · Heugenhauser, Pauli, Stockhammer et al. (2025) "Paraneoplastic anti-SRP antibody positive immune-mediated necrotizing myopathy in a young female associated with lymphoma". Journal of Neuromuscular Diseases. doi:10.1177/22143602251327002
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as a referral letter; the month and year of referral are from the source; all other identifiers are synthetic
+# style: referral letter
+---
+Rheumatology Outpatients, {{LOCATION|Klinikum Südtirol-Nord}}
+{{LOCATION|Mühlgasse 14}}, {{LOCATION|6020 Innsbruck}}
+
+Dear Dr. {{NAME|Hofbauer}},
+
+Re: {{NAME|Lena Pichler}}, date of birth {{DATE|3 May 1996}}
+
+Thank you for seeing this 26-year-old woman, first referred to us in {{DATE|March 2022}} with subacute muscle weakness and myalgia for over two months. Her main complaints were difficulty standing up from sitting and painful arm elevation, with MRC grade 4/5 weakness. Apart from obesity (BMI 35.3) her history is unremarkable and she takes no medication.
+
+CK was 8210 U/l, with raised LDH, aldolase, troponin T (1713 ng/l) and myoglobin; troponin I, NT-proBNP, electrolytes and CRP were normal. SRP antibodies were strongly positive with a low ANA titre. On examination she had symmetrical proximal (legs more than arms) and axial weakness, no facial, bulbar or respiratory involvement, no atrophy or scapular winging. EMG showed myopathic potentials in deltoid and vastus lateralis. We diagnosed anti-SRP positive IMNM and started prednisolone 100 mg/d.
+
+CT chest, echocardiography and cardiac MRI showed no pulmonary or cardiac involvement, but an enlarged right axillary lymph node. Two weeks later she was weaker, CK 5764 U/l, so IVIG 2 g/kg over five days was added. Viral serology was negative and breast ultrasound unremarkable. FDG-PET showed uptake only in the right axillary node; excision showed ALK+, CD30+ anaplastic large-cell lymphoma. She has been transferred to haemato-oncology for six cycles of brentuximab with CHP.
+
+She can be reached on {{PHONE|0664 555 0137}} or {{EMAIL|lena.pichler96@example.at}}.
+
+Yours sincerely,
+Dr. {{NAME|Markus Eder}}

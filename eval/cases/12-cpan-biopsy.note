@@ -1,0 +1,19 @@
+# source: PMC13320396 · Asim, Mason, Tareen et al. (2026) "A case of cutaneous polyarteritis nodosa treated with baricitinib". JAAD Case Reports. doi:10.1016/j.jdcr.2025.11.013
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as a dermatology visit with a pathology requisition; all identifiers are synthetic
+# style: visit note plus requisition fields
+---
+DERMATOLOGY VISIT
+58-year-old woman with osteoarthritis and cutaneous and systemic sarcoidosis involving the joints. One year of worsening muscle pain and fatigue, one episode of high fever. Three months of tender dark nodules on the limbs, worse with activity and by the end of each day. Acetaminophen and ibuprofen of little help.
+
+Exam: tender violaceous to brown papules and plaques on head, neck, trunk and limbs, a few mm to about 1 cm. DDx cutaneous sarcoidosis given her history.
+Autoimmune workup negative (ANA, Sm/RNP, SS-A/SS-B, dsDNA, ribosomal P, Scl-70, RF/CCP, ANCA, anticardiolipin, beta-2 glycoprotein 1); complement normal. Punch biopsy, left elbow nodule: medium-sized arteriole with fibrinoid necrosis in the reticular dermis, neutrophils in and around the wall, focal organizing clot; no noncaseating granulomas. PAS and Fite negative.
+Assessment: cutaneous PAN rather than sarcoidosis; systemic workup and abdominal and renal ultrasound normal.
+
+PATHOLOGY REQUISITION
+Patient name: {{NAME|KIM, SOO-JIN}}
+DOB: {{DATE|11/30/1966}}
+Accession #: {{ID|S25-041187}}
+Ordering provider: {{NAME|Rachel Tan}}, MD   NPI {{LICENSE|1588664729}}
+Collected: {{DATE|11/12/25}}
+Return results to {{EMAIL|derm-results@example.org}}

@@ -1,0 +1,17 @@
+# source: PMC13503415 · Busau, Ahmic, Swatek et al. (2025) "Intrapulmonary intra-arterial malposition of a port catheter—an exceptionally rare complication". Wiener Medizinische Wochenschrift. doi:10.1007/s10354-025-01115-6
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as a surgical transfer and operation note; all identifiers are synthetic
+# style: European operation note
+---
+Thoracic surgery – urgent transfer
+Patient: {{NAME|Brigitte Hollerer}}, born {{DATE|14.08.1959}}, SV-Nr. {{HEALTH_PLAN|1234 140859}}
+Referred by: {{LOCATION|Landesklinikum Weinviertel}} (Dr. {{NAME|F. Gruber}}, tel. {{PHONE|+43 2572 555 0193}})
+
+66-year-old woman (162 cm, 65 kg) who had a right-sided port implanted for chemotherapy after breast cancer surgery. Technical difficulty made the procedure last 4 h; two intraoperative images were taken. The postoperative chest X-ray already showed the port catheter in the lung. Contrast CT of the chest confirmed an intrapulmonary position, with the catheter inside an apical segmental artery of the right upper lobe. No active bleeding, pneumothorax or hemothorax at that time.
+Device: port system, serial no. {{DEVICE|PX-58831-K2}}.
+
+On arrival, stable: GCS 15/15, T 36.6 C, BP 105/60, HR 81, RR 16, SpO2 99%, pH 7.39, Hb 11.7 g/dL, Hct 32.7%, creatinine 0.57 mg/dL.
+
+Operation: urgent revision. Double-lumen intubation, left lateral position, right anterolateral mini-thoracotomy, 500 mL hemothorax evacuated. Right hilum dissected; segmental artery 1b identified. Catheter withdrawn from the artery, which was divided with clip and ligature. Catheter removed from the parenchyma, channel closed with parenchymal sutures.
+
+Surgeon: {{NAME|A. Swoboda}}. Daughter {{NAME|Katrin}} informed after surgery.
