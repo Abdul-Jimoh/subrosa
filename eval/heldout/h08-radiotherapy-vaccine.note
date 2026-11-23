@@ -1,0 +1,14 @@
+# source: PMC9376123 · Takahashi, Takeda, Suzuki et al. (2022) "A case of COVID-19 vaccination during radiotherapy for breast cancer". Journal of the Egyptian National Cancer Institute. doi:10.1186/s43046-022-00134-3
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as a radiotherapy treatment summary; all identifiers are synthetic
+# style: radiotherapy treatment summary, Japanese name order
+---
+Radiation oncology – treatment summary
+{{NAME|SATO Keiko}} (patient ID {{MRN|RT-0047731}}), 60 F. Referred by Dr. {{NAME|Nakamura}}, {{LOCATION|Setagaya Breast Clinic}}. Tel {{PHONE|03-5555-0142}}.
+
+Right breast DCIS (TisN0M0, close margin, ER+, PgR+, HER2-, Ki-67 21%) after partial mastectomy 4 weeks before referral. PMH: shoulder pain, stomach ulcer, osteoporosis, BPPV. Allergy: mackerel.
+Plan: whole right breast 2 Gy x 25 with 6 MV X-rays, then tumour bed boost 2 Gy x 5. Body maximum dose 106.7%.
+
+COVID-19 vaccine (tozinameran) in the left upper arm on RT day 3 and day 19. Slight arm pain and headache after the first dose. Re-planning CT on day 12 after the setup position was changed to ease shoulder pain. Headache from day 14; grade 1 radiation dermatitis from day 15. After the second dose, fatigue from the next day, systolic BP 190 and grade 3 vertigo; admitted to a local hospital and diagnosed with Meniere's disease. RT suspended for 4 days. Attended in a wheelchair from day 22; boost changed to 2.5 Gy x 4 to reduce visits, 6 MeV electrons without bolus. Completed treatment despite ongoing vertigo; mild erythema of the right breast, no medication needed.
+
+Her daughter {{NAME|Yui}} accompanies her; home address {{LOCATION|2-14-7 Kitazawa}}, {{LOCATION|Setagaya-ku}}. Next review {{DATE|Dec 2}}.

@@ -92,19 +92,26 @@ describe("aggregate", () => {
   });
 });
 
-describe("the test set in eval/cases", async () => {
+describe("the test sets in eval/cases and eval/heldout", async () => {
   const { readdirSync, readFileSync } = await import("node:fs");
   const { loadCases } = await import("../src/eval/cases");
-  const dir = new URL("../eval/cases/", import.meta.url);
-  const files = Object.fromEntries(
-    readdirSync(dir)
-      .filter((f) => f.endsWith(".note"))
-      .map((f) => [f, readFileSync(new URL(f, dir), "utf8")]),
-  );
-  const cases = loadCases(files);
+  const load = (sub: string) => {
+    const dir = new URL(`../eval/${sub}/`, import.meta.url);
+    return loadCases(
+      Object.fromEntries(
+        readdirSync(dir)
+          .filter((f) => f.endsWith(".note"))
+          .map((f) => [f, readFileSync(new URL(f, dir), "utf8")]),
+      ),
+    );
+  };
+  const dev = load("cases");
+  const heldout = load("heldout");
+  const cases = [...dev, ...heldout];
 
   it("parses every note, each citing a CC BY source", () => {
-    expect(cases.length).toBe(14);
+    expect(dev.length).toBe(14);
+    expect(heldout.length).toBe(8);
     for (const c of cases) {
       expect(c.meta.licence).toBe("CC BY 4.0");
       expect(c.meta.source).toMatch(/^PMC\d+ · .+ doi:10\.\S+$/);

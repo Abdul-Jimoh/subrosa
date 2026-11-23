@@ -7,6 +7,9 @@ import type { NoteCase } from "./cases";
 import { aggregate, scoreCase, type Metrics } from "./score";
 
 export type EvalMode = "patterns-only" | "on-device";
+/** dev: the 14 notes the detector was tuned on after its first run. heldout: written later, never tuned on. */
+export type EvalSplit = "dev" | "heldout";
+export const EVAL_SPLITS: readonly EvalSplit[] = ["dev", "heldout"];
 
 export interface CaseRun {
   id: string;
@@ -19,6 +22,7 @@ export interface CaseRun {
 
 export interface EvalResult {
   mode: EvalMode;
+  split: EvalSplit;
   ranAt: string;
   environment: string;
   metrics: Omit<Metrics, "goldResults" | "falsePositives">;
@@ -31,7 +35,7 @@ export interface EvalResult {
 export async function runEval(
   cases: NoteCase[],
   detectCase: (text: string) => Promise<Detection>,
-  info: { mode: EvalMode; environment: string; onCase?: (done: number, total: number, id: string) => void },
+  info: { mode: EvalMode; split: EvalSplit; environment: string; onCase?: (done: number, total: number, id: string) => void },
 ): Promise<EvalResult> {
   const scored = [];
   const runs: CaseRun[] = [];
@@ -52,6 +56,7 @@ export async function runEval(
   const { goldResults, falsePositives, ...metrics } = aggregate(scored);
   return {
     mode: info.mode,
+    split: info.split,
     ranAt: new Date().toISOString(),
     environment: info.environment,
     metrics,
@@ -88,7 +93,7 @@ function timingLine(r: EvalResult): string {
 export function summarize(r: EvalResult): string {
   const m = r.metrics;
   const lines = [
-    `Subrosa detection evaluation · ${r.mode} · ${r.ranAt} · ${r.environment}`,
+    `Subrosa detection evaluation · ${r.split} set · ${r.mode} · ${r.ranAt} · ${r.environment}`,
     `${m.cases} notes, ${m.gold} identifiers`,
     `Leaked to the cloud payload: ${m.leakedIdentifiers}/${m.gold} identifiers (${pct(m.leakRate)}), in ${m.casesWithLeaks} of ${m.cases} notes`,
     `Recall (fully masked): ${pct(m.recall)}    Precision (span-level): ${pct(m.precision)} (${m.truePositiveSpans}/${m.detected})`,

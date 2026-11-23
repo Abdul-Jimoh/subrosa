@@ -1,0 +1,15 @@
+# source: PMC13223475 · Yao, Li, He et al. (2025) "Navigating the Diagnostic Maze: A Case Report and Narrative Review of Reversible Cerebral Vasoconstriction Syndrome". Current Medical Imaging. doi:10.2174/0115734056366051250604054327
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as a neurology admission note; the dates are from the source; all other identifiers are synthetic
+# style: neurology admission with dates in prose
+---
+Neurology admission
+Pt: {{NAME|Zhao Lifen}}, F, 52. Admission no. {{MRN|20230729-0316}}. Transferred from {{LOCATION|Xiangtan County People's Hospital}}.
+
+Admitted {{DATE|July 29th, 2023}} with 10 days of recurrent severe headache. Migraine for over 30 years, but this pain is far worse and different. First episode {{DATE|July 19th, 2023}} without trigger: explosive, fluctuating headache with nausea, no vomiting, dizziness or weakness. Ibuprofen helped at first, but the next morning she had another unbearable headache while passing urine and went to the local hospital. CT, MRI and MRA head: scattered ischemic lesions, lacunar infarcts, right temporal pole arachnoid cyst, nothing acute.
+
+Treated there as persistent migraine with ibuprofen and morphine, little relief. LP on {{DATE|July 24th}}: opening pressure 125 mmH2O, otherwise normal. Head and neck CTA: right ICA aneurysm at C6 and moderate-to-severe stenosis of the right vertebral artery V4 segment. Mannitol added for possible aneurysmal SAH. Headaches continued, so she was sent to us.
+
+Low mood, poor appetite and sleep since onset. Headaches when urinating, so a urinary catheter was placed. Bowels normal.
+
+Son {{NAME|Wei}} (works in {{LOCATION|Changsha}}) is the contact, {{PHONE|139 5550 3318}}. Attending: Prof. {{NAME|He Jun}}.

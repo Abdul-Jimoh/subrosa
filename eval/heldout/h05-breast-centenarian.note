@@ -1,0 +1,26 @@
+# source: PMC13318469 · Gregory, Parks, Srajagopal et al. (2026) "A rare case of extramedullary plasmacytoma in the breast – an incidental finding in a 100-year-old following a fall". Annals of The Royal College of Surgeons of England. doi:10.1308/rcsann.2025.0068
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as a breast clinic letter; the age is from the source; all other identifiers are synthetic
+# style: UK clinic letter to a GP
+---
+Breast Unit, {{LOCATION|Royal Calder Infirmary}}
+
+Dr {{NAME|S. Whitfield}}
+{{LOCATION|Moorside Surgery}}, {{LOCATION|Halifax}} {{LOCATION|HX1 2QT}}
+
+{{DATE|14th March 2025}}
+
+Dear Dr {{NAME|Whitfield}},
+
+Mrs {{NAME|Edith Barraclough}}, born {{DATE|02.02.1925}}, NHS number {{HEALTH_PLAN|448 102 7763}}
+
+I saw this {{AGE|100}}-year-old lady today. A right breast lump was found incidentally on a trauma CT after a fall. CT thorax, abdomen and pelvis also showed several soft tissue densities, including an omental density and bilateral adrenal masses (48 mm right, 19 mm left), thought to be neurofibromatosis or unusual metastatic breast cancer.
+
+On examination there was a palpable 30 x 27 mm malignant-feeling mass at 3 o'clock in the right central breast, with no skin change or nipple discharge. Right axilla, left breast and axilla normal. She had not noticed the lump but reports weight loss over the last year and a poorer appetite. No breast or relevant family history. PMH: hypertension, CKD stage 4, diet-controlled type 2 diabetes, diabetic retinopathy, cataract surgery, osteoarthritis, oesophagitis. Non-smoker, no regular medication. She came in a wheelchair, is independent with ADLs, AMT 10/10, WHO performance status 3.
+
+Ultrasound showed a 33.7 mm lobulated solid mass, which was core biopsied. Too frail for mammography. Recent bloods normal apart from eGFR 21; no hypercalcaemia.
+
+She lives with her granddaughter {{NAME|Joanne}}, who came with her today.
+
+Yours sincerely,
+Miss {{NAME|Priya Raghunathan}}, Consultant Breast Surgeon

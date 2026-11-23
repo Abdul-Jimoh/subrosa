@@ -1,0 +1,16 @@
+# source: PMC13223440 · Hsu, Lee, Hsu et al. (2025) "A Case Report of Cor Triatriatum Sinister (CTS) in an Asymptomatic Adult with Chronic Adhesive Pericarditis". Current Medical Imaging. doi:10.2174/0115734056383803250523070650
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as a health-check cardiology report; all identifiers are synthetic
+# style: Taiwanese health-check report
+---
+Health examination centre – cardiology report
+Chart No. {{MRN|0928-4471}}   Name: {{NAME|Lin Chih-Ming}}   ID: {{ID|F128834590}}   Tel: {{PHONE|(02) 2555-0187}}
+Exam date {{DATE|2025/02/18}}. Reading physician {{NAME|Hsu Wen-Pei}}.
+
+60-year-old asymptomatic man with no known medical history, here for a comprehensive health check. No family history of cardiovascular or genetic disease; no psychosocial or psychiatric issues.
+
+CXR: straightened left heart border suggesting left atrial enlargement; no pulmonary vascular engorgement. CXR and CT: multiple curvilinear calcifications along the posterior AV groove and right ventricle, extending into the RVOT and main pulmonary artery, consistent with chronic adhesive pericarditis. No history of heart disease, no heart failure symptoms.
+TTE: incidental accessory septum in the left atrium with a large opening; no turbulent flow or mitral regurgitation. Coronary CTA: fenestrated septum dividing the LA into two chambers, cor triatriatum sinister; two fenestrations on virtual endoscopy. No LA or appendage thrombus. No ASD or VSD. All four pulmonary veins drain into the proximal chamber. Mitral commissures normal.
+EKG: atrial fibrillation, mean ventricular rate 68 (41~150), no ST or T changes. Agatston score zero; normal coronary anatomy. CHA2DS2-VASc 1.
+
+Plan: cardiology OPD follow-up at {{LOCATION|Zhongshan Branch}} with Dr. {{NAME|Lee}}; his wife {{NAME|Chen Mei-Hua}} asked for the report by email ({{EMAIL|meihua.chen@example.tw}}).

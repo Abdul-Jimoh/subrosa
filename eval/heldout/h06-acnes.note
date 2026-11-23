@@ -1,0 +1,15 @@
+# source: PMC12634402 · Graff, Platt, Ponich et al. (2025) "Anterior Cutaneous Nerve Entrapment Syndrome After Fotona Laser Skin Tightening Treatment: A Case Report". Plastic Surgery. doi:10.1177/22925503251392570
+# licence: CC BY 4.0
+# changes: case section excerpted and reworded as a plastic surgery referral; the city is from the source; all other identifiers are synthetic
+# style: referral form with free text
+---
+REFERRAL – PLASTIC SURGERY
+Patient: {{NAME|Danielle Ouellette}}   AB PHN: {{HEALTH_PLAN|98765-4321}}   DOB: {{DATE|Sep 9 1971}}
+Address: {{LOCATION|1402 Kensington Rd NW}}, {{LOCATION|Calgary}}, AB {{LOCATION|T2N 3P9}}
+Referring: Dr. {{NAME|Amir Haddad}} (anesthesia, pain clinic)   Fax back: {{FAX|403-555-0191}}
+
+54-year-old woman with persistent right-sided abdominal wall pain that began after two 15-minute sessions of abdominal laser skin tightening at a beauty salon in {{LOCATION|Calgary}}. Sharp, burning pain from the abdomen to the anterior ribs and flank, worse with pressure and activity. Started right after the second treatment and worsened over weeks. No change in skin laxity; small superficial burn near the umbilicus after the second session. PMH: remote open appendectomy, 2 vaginal deliveries, breast augmentation. Otherwise healthy, non-smoker, no other body contouring.
+
+MRI thoracic and lumbar spine, CT abdomen and pelvis and CXR unremarkable. First abdominal US normal; a second US of the abdominal wall showed a superficial asymmetric area of compressible lipomatous tissue in the RUQ at the site of pain. Nerve and TAP blocks gave temporary relief; during one block the anesthetist saw a hyperechoic area in the rectus, possibly an entrapment point. Referred for possible ACNES.
+
+Pt prefers contact by email: {{EMAIL|d.ouellette@example.ca}}

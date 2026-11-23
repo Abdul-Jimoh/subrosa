@@ -1,6 +1,16 @@
-# Detection test set
+# Detection test sets
 
-14 clinical notes used to measure how well Subrosa finds identifiers before anything goes to the cloud.
+Clinical notes used to measure how well Subrosa finds identifiers before anything goes to the cloud. There are two
+sets:
+
+| Set | Folder | Notes | Identifiers | Role |
+|---|---|---|---|---|
+| dev | `cases/` | 14 | 138 | Frozen before the first run (commit 628f533). The detector was then tuned while looking at its misses, so its later numbers are optimistic. |
+| held-out | `heldout/` | 8 | 84 | Written after tuning, from different case reports, and committed before the tuned detector ran on it. Its numbers are the honest ones. |
+
+`npm run eval` scores both sets with the pattern layer only (what safe mode uses). `dev/eval.html`, opened in Chrome
+on the dev server, scores them with Gemini Nano on the device plus the pattern layer. Results are written to
+`results/<set>-<mode>.json`. `results/dev-*-baseline.json` are the untuned first runs on the dev set.
 
 ## Where the text comes from
 
@@ -59,10 +69,29 @@ See `src/eval/score.ts`. In brief:
 - **Precision:** the share of detected spans that overlap a gold identifier. Every false positive is listed in the
   results so it can be checked by hand.
 
+## Changes made after the dev set was frozen
+
+All of these were made after reading the first run's misses on the dev set (commit 97c79a0):
+
+- Pattern layer:
+  - more MRN and health-plan labels (hospital no., inpatient no., health card, SV-Nr, NHS number)
+  - "plate" alone
+  - a relation word followed by a name ("husband Walt")
+  - an age over 89 after a person ("her mother is 94")
+  - streets without a number, and street-then-number addresses
+  - "fax to"
+  - non-English letters in name rules
+  - facility, school and practice names
+  - "Month of YYYY"
+  - labelled accession, specimen and lot numbers
+  - names starting with an initial, and "Re:" in letters
+- Model findings: a filter now drops findings that identify no one (departments, lab tests, scans, regimens,
+  diagnosis abbreviations, credentials, weekdays, measurements, ages of 89 or under). The prompt now asks the model
+  to skip those as well.
+
 ## Limits
 
-- 14 notes is a small set. The per-type counts are small, so treat per-type recall as indicative.
-- One person (the builder, who also wrote the detector) wrote the notes and annotations. The set was committed
-  before the detector was first run on it, and any change to the detector after that run is listed with the
-  results.
+- 22 notes is a small set. The per-type counts are small, so treat per-type recall as indicative.
+- One person (the builder, who also wrote the detector) wrote the notes and annotations. The held-out set was
+  written with knowledge of the detector's rules, though not tuned against.
 - Case reports read more formally than real notes, even after rewording.

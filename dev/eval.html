@@ -13,8 +13,8 @@
   </head>
   <body>
     <h1>Detection evaluation, on-device (dev only)</h1>
-    <p>Runs the 14 test notes in <code>eval/cases</code> through Gemini Nano (ONLY_ON_DEVICE) plus the pattern
-      layer, scores them, and saves <code>eval/results/on-device.json</code>. All identifiers in the notes are
+    <p>Runs both test sets (<code>eval/cases</code>, the dev set, and <code>eval/heldout</code>) through Gemini Nano
+      (ONLY_ON_DEVICE) plus the pattern layer, scores them, and saves <code>eval/results/&lt;set&gt;-on-device.json</code>. All identifiers in the notes are
       synthetic. Nothing is sent to the cloud: detection is gated on Chrome reporting the model available.</p>
     <div>
       <button id="run">Run evaluation</button>
