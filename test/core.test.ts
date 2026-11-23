@@ -236,8 +236,11 @@ describe("detect", () => {
     const d = await detect(NOTE);
     expect(d.modelStatus).toBe("not-used");
     expect(d.chunkCount).toBe(0);
-    // "Ms. Roe" is found by the title rule, then spread to every other "Roe" in the note.
-    expect(values(NOTE, d.spans)).toEqual(["Roe", "00482913", "03/14/2026", "Roe", "555-201-7788", "Roe", "ROE"]);
+    // "Ms. Roe" is found by the title rule, "son John Roe" by the relation rule and "Lakeview Clinic" by the
+    // facility rule; "Roe" then spreads.
+    expect(values(NOTE, d.spans)).toEqual([
+      "Roe", "00482913", "03/14/2026", "Lakeview Clinic", "Roe", "555-201-7788", "John Roe", "ROE",
+    ]);
   });
 
   it("reports progress after the pattern layer and after each chunk", async () => {
@@ -253,3 +256,24 @@ import { detectPatterns } from "../src/core/patterns";
 function detectSync(note: string, findings: ModelFinding[]): Span[] {
   return mergeSpans([...detectPatterns(note), ...locateFindings(note, findings).spans]);
 }
+
+describe("isNonIdentifier (model findings that identify no one)", async () => {
+  const { isNonIdentifier } = await import("../src/core/vocab");
+  // From the first on-device evaluation run (2026-11-23): all were hidden although none identifies anyone.
+  it.each([
+    ["Cardiology", "LOCATION"], ["renal ward", "LOCATION"], ["nursing home", "LOCATION"], ["hematology clinic", "NAME"],
+    ["haemato-oncology", "LOCATION"], ["CK", "LOCATION"], ["troponin T", "LOCATION"], ["FDG-PET", "LOCATION"],
+    ["ALK+", "LOCATION"], ["CD30+", "LOCATION"], ["R-CHOP", "NAME"], ["CAD", "NAME"], ["MD", "ID"], ["IVIG", "LOCATION"],
+    ["brentuximab", "LOCATION"], ["deltoid", "LOCATION"], ["800 mL hemorrhagic fluid", "LOCATION"], ["10 years", "LOCATION"],
+    ["69F", "ID"], ["81", "ID"], ["60s", "ID"], ["Sunday", "ID"],
+  ] as const)("drops %s", (text, type) => {
+    expect(isNonIdentifier(text, type)).toBe(true);
+  });
+  it.each([
+    ["DDUH", "LOCATION"], ["Riverside Dialysis Unit", "LOCATION"], ["Mercy Ridge Medical Center", "LOCATION"],
+    ["Lincoln Park Middle School", "LOCATION"], ["dolores fitzgerald-ames", "NAME"], ["Walt", "NAME"], ["Al", "NAME"],
+    ["Bouctouche", "LOCATION"], ["S25-041187", "ID"], ["Cedar Pharmacy", "LOCATION"], ["Quincy", "LOCATION"],
+  ] as const)("keeps %s", (text, type) => {
+    expect(isNonIdentifier(text, type)).toBe(false);
+  });
+});

@@ -92,6 +92,55 @@ describe("pattern layer: gaps found by the phase 1 verifier", () => {
   });
 });
 
+describe("pattern layer: rules added after the first evaluation run", () => {
+  const cases: Array<[string, string, PhiType]> = [
+    ["Hosp no. PH-88213 on the band", "PH-88213", "MRN"],
+    ["inpatient no. ZY2022-004571", "ZY2022-004571", "MRN"],
+    ["Health card 118 402 637", "118 402 637", "HEALTH_PLAN"],
+    ["SV-Nr. 1234 140859", "1234 140859", "HEALTH_PLAN"],
+    ["drove her in (plate 8KDL217)", "8KDL217", "VEHICLE"],
+    ["lupus in her half-sister Imani.", "Imani", "NAME"],
+    ["Husband Walt visits evenings", "Walt", "NAME"],
+    ["Roommate Jordan Whitaker drove her in", "Jordan Whitaker", "NAME"],
+    ["her mother is 94 and in a nursing home", "94", "AGE"],
+    ["Our pharmacy is Cedar Pharmacy on Warren Ave, fax", "Warren Ave", "LOCATION"],
+    ["Mühlgasse 14, 6020 Innsbruck", "Mühlgasse 14, 6020 Innsbruck", "LOCATION"],
+    ["Hauptstraße 3a", "Hauptstraße 3a", "LOCATION"],
+    ["informed by fax to (312) 555-0143.", "(312) 555-0143", "FAX"],
+    ["Patient: Mehmet Yıldırım, 64 M", "Mehmet Yıldırım", "NAME"],
+    ["done by Dr. Aydın Koç.", "Aydın Koç", "NAME"],
+    ["Referred by Dr. F. Gruber today", "F. Gruber", "NAME"],
+    ["Re: Lena Pichler, date of birth", "Lena Pichler", "NAME"],
+    ["stage IVB DLBCL diagnosed March of 2020", "March of 2020", "DATE"],
+    ["Accession #: S25-041187", "S25-041187", "ID"],
+    ["titanium rib implant (lot TR-2209-4471)", "TR-2209-4471", "DEVICE"],
+    ["Transfer to the burn ICU, Mercy Ridge Medical Center", "Mercy Ridge Medical Center", "LOCATION"],
+    ["She attends Lincoln Park Middle School.", "Lincoln Park Middle School", "LOCATION"],
+    ["UDI (01)00844588003288(17)250101 noted", "(01)00844588003288(17)250101", "DEVICE"],
+    ["DISCHARGE SUMMARY – Hôpital Sainte-Anne-de-Kent", "Hôpital Sainte-Anne-de-Kent", "LOCATION"],
+    ["Referred by Landesklinikum Weinviertel (Dr. X)", "Landesklinikum Weinviertel", "LOCATION"],
+  ];
+  it.each(cases)("%s", (text, value, type) => {
+    expect(found(text)).toContainEqual([value, type]);
+  });
+
+  const clean = [
+    "Mother MI at 60, father HTN",
+    "Hip plate and screws; plate removed 2019",
+    "her son works nights",
+    "the patient is 94% saturated",
+    "HR is 94 bpm, he is 94/60 lying",
+    "lives on the second floor at home",
+    "Ringer lactate 500 mL",
+    "Transferred to our Hospital; the General Hospital ward",
+    "Admitted to hospital via the clinic",
+    "Lot of pain; batch of results",
+  ];
+  it.each(clean)("leaves alone: %s", (text) => {
+    expect(found(text)).toEqual([]);
+  });
+});
+
 describe("pattern layer: leaves alone", () => {
   const clean = [
     "BP 120/80, HR 72, temp 98.6 F",

@@ -1,53 +1,53 @@
 {
   "mode": "patterns-only",
-  "ranAt": "2026-11-23T12:52:11.252Z",
+  "ranAt": "2026-11-23T17:25:28.583Z",
   "environment": "Node v26.13.1",
   "metrics": {
     "cases": 14,
     "gold": 138,
-    "detected": 81,
-    "truePositiveSpans": 81,
+    "detected": 120,
+    "truePositiveSpans": 120,
     "precision": 1,
-    "recall": 0.572463768115942,
-    "leakedIdentifiers": 59,
-    "leakRate": 0.427536231884058,
-    "casesWithLeaks": 14,
+    "recall": 0.855072463768116,
+    "leakedIdentifiers": 20,
+    "leakRate": 0.14492753623188406,
+    "casesWithLeaks": 10,
     "byType": {
       "NAME": {
         "total": 46,
-        "masked": 19,
-        "partial": 2,
-        "missed": 25,
-        "leaked": 27,
-        "typeMatch": 21,
-        "recall": 0.41304347826086957
+        "masked": 36,
+        "partial": 1,
+        "missed": 9,
+        "leaked": 10,
+        "typeMatch": 37,
+        "recall": 0.782608695652174
       },
       "LOCATION": {
         "total": 25,
-        "masked": 5,
-        "partial": 0,
-        "missed": 20,
-        "leaked": 20,
-        "typeMatch": 5,
-        "recall": 0.2
+        "masked": 17,
+        "partial": 1,
+        "missed": 7,
+        "leaked": 8,
+        "typeMatch": 18,
+        "recall": 0.68
       },
       "DATE": {
         "total": 29,
-        "masked": 26,
-        "partial": 0,
-        "missed": 3,
-        "leaked": 3,
-        "typeMatch": 26,
-        "recall": 0.896551724137931
-      },
-      "AGE": {
-        "total": 1,
-        "masked": 0,
+        "masked": 28,
         "partial": 0,
         "missed": 1,
         "leaked": 1,
-        "typeMatch": 0,
-        "recall": 0
+        "typeMatch": 28,
+        "recall": 0.9655172413793104
+      },
+      "AGE": {
+        "total": 1,
+        "masked": 1,
+        "partial": 0,
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 1,
+        "recall": 1
       },
       "PHONE": {
         "total": 11,
@@ -64,7 +64,7 @@
         "partial": 0,
         "missed": 0,
         "leaked": 0,
-        "typeMatch": 1,
+        "typeMatch": 2,
         "recall": 1
       },
       "EMAIL": {
@@ -87,21 +87,21 @@
       },
       "MRN": {
         "total": 4,
-        "masked": 2,
+        "masked": 4,
         "partial": 0,
-        "missed": 2,
-        "leaked": 2,
-        "typeMatch": 2,
-        "recall": 0.5
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 4,
+        "recall": 1
       },
       "HEALTH_PLAN": {
         "total": 4,
-        "masked": 2,
+        "masked": 4,
         "partial": 0,
-        "missed": 2,
-        "leaked": 2,
-        "typeMatch": 2,
-        "recall": 0.5
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 4,
+        "recall": 1
       },
       "ACCOUNT": {
         "total": 1,
@@ -123,21 +123,21 @@
       },
       "VEHICLE": {
         "total": 1,
-        "masked": 0,
+        "masked": 1,
         "partial": 0,
-        "missed": 1,
-        "leaked": 1,
-        "typeMatch": 0,
-        "recall": 0
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 1,
+        "recall": 1
       },
       "DEVICE": {
         "total": 2,
-        "masked": 1,
+        "masked": 2,
         "partial": 0,
-        "missed": 1,
-        "leaked": 1,
-        "typeMatch": 1,
-        "recall": 0.5
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 2,
+        "recall": 1
       },
       "URL": {
         "total": 1,
@@ -159,62 +159,20 @@
       },
       "ID": {
         "total": 3,
-        "masked": 2,
+        "masked": 3,
         "partial": 0,
-        "missed": 1,
-        "leaked": 1,
-        "typeMatch": 2,
-        "recall": 0.6666666666666666
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 3,
+        "recall": 1
       }
     }
   },
   "misses": [
     {
-      "caseId": "01-tamponade",
-      "type": "LOCATION",
-      "value": "Westfield Family Practice",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "01-tamponade",
-      "type": "LOCATION",
-      "value": "Riverside Dialysis Unit",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "01-tamponade",
-      "type": "NAME",
-      "value": "Ania",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "02-hit-dialysis",
-      "type": "LOCATION",
-      "value": "Jiangbei District Hospital",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
       "caseId": "02-hit-dialysis",
       "type": "NAME",
       "value": "Wang Xiuying",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "02-hit-dialysis",
-      "type": "MRN",
-      "value": "ZY2022-004571",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "02-hit-dialysis",
-      "type": "NAME",
-      "value": "Chen Guoqiang",
       "coverage": "missed",
       "leaked": true
     },
@@ -227,29 +185,8 @@
     },
     {
       "caseId": "03-aiha-child",
-      "type": "MRN",
-      "value": "PH-88213",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "03-aiha-child",
-      "type": "NAME",
-      "value": "Mark Fairbanks",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "03-aiha-child",
       "type": "LOCATION",
       "value": "Quincy",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "04-psoriasis-pregnancy",
-      "type": "LOCATION",
-      "value": "Mercy Ridge Medical Center",
       "coverage": "missed",
       "leaked": true
     },
@@ -268,128 +205,16 @@
       "leaked": true
     },
     {
-      "caseId": "04-psoriasis-pregnancy",
-      "type": "NAME",
-      "value": "Darnell",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "05-port-malposition",
-      "type": "HEALTH_PLAN",
-      "value": "1234 140859",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "05-port-malposition",
-      "type": "LOCATION",
-      "value": "Landesklinikum Weinviertel",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "05-port-malposition",
-      "type": "NAME",
-      "value": "F. Gruber",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "05-port-malposition",
-      "type": "NAME",
-      "value": "A. Swoboda",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "05-port-malposition",
-      "type": "NAME",
-      "value": "Katrin",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
       "caseId": "06-klc-derm",
       "type": "NAME",
       "value": "Valentina Cruz",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "06-klc-derm",
-      "type": "NAME",
-      "value": "Rosa Cruz",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "06-klc-derm",
-      "type": "LOCATION",
-      "value": "Lincoln Park Middle School",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "07-cerebellar-ed",
-      "type": "NAME",
-      "value": "Imani",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "07-cerebellar-ed",
-      "type": "NAME",
-      "value": "Jordan Whitaker",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "07-cerebellar-ed",
-      "type": "VEHICLE",
-      "value": "8KDL217",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "07-cerebellar-ed",
-      "type": "LOCATION",
-      "value": "Bayview State University",
-      "coverage": "missed",
+      "coverage": "partial",
       "leaked": true
     },
     {
       "caseId": "07-cerebellar-ed",
       "type": "NAME",
       "value": "Aaliyah M. Brooks",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "type": "LOCATION",
-      "value": "Klinikum Südtirol-Nord",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "type": "LOCATION",
-      "value": "Mühlgasse 14",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "type": "LOCATION",
-      "value": "6020 Innsbruck",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "type": "NAME",
-      "value": "Lena Pichler",
       "coverage": "missed",
       "leaked": true
     },
@@ -436,44 +261,9 @@
       "leaked": true
     },
     {
-      "caseId": "09-palate-dental",
-      "type": "NAME",
-      "value": "Ronan",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "10-covid-lymphoma",
-      "type": "LOCATION",
-      "value": "Hôpital Sainte-Anne-de-Kent",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
       "caseId": "10-covid-lymphoma",
       "type": "NAME",
       "value": "Gérald Thibodeau",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "10-covid-lymphoma",
-      "type": "HEALTH_PLAN",
-      "value": "118 402 637",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "10-covid-lymphoma",
-      "type": "DATE",
-      "value": "March of 2020",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "10-covid-lymphoma",
-      "type": "DATE",
-      "value": "February of 2022",
       "coverage": "missed",
       "leaked": true
     },
@@ -492,17 +282,10 @@
       "leaked": true
     },
     {
-      "caseId": "10-covid-lymphoma",
-      "type": "NAME",
-      "value": "Yvette",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
       "caseId": "11-waldenstrom",
       "type": "LOCATION",
       "value": "Cedar Pharmacy on Warren Ave",
-      "coverage": "missed",
+      "coverage": "partial",
       "leaked": true
     },
     {
@@ -510,48 +293,6 @@
       "type": "NAME",
       "value": "Nour",
       "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "12-cpan-biopsy",
-      "type": "ID",
-      "value": "S25-041187",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "13-pneumocephalus",
-      "type": "LOCATION",
-      "value": "Ankara Yenimahalle State Hospital",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "13-pneumocephalus",
-      "type": "NAME",
-      "value": "Mehmet Yıldırım",
-      "coverage": "partial",
-      "leaked": true
-    },
-    {
-      "caseId": "13-pneumocephalus",
-      "type": "NAME",
-      "value": "Emre",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "13-pneumocephalus",
-      "type": "DEVICE",
-      "value": "TR-2209-4471",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "13-pneumocephalus",
-      "type": "NAME",
-      "value": "Aydın Koç",
-      "coverage": "partial",
       "leaked": true
     },
     {
@@ -564,33 +305,13 @@
     {
       "caseId": "14-fnd-bypass",
       "type": "NAME",
-      "value": "Walt",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "14-fnd-bypass",
-      "type": "AGE",
-      "value": "94",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "14-fnd-bypass",
-      "type": "NAME",
       "value": "Dana Liu",
       "coverage": "missed",
       "leaked": true
     }
   ],
   "falsePositives": [],
-  "typeMismatches": [
-    {
-      "caseId": "01-tamponade",
-      "type": "FAX",
-      "value": "(312) 555-0143"
-    }
-  ],
+  "typeMismatches": [],
   "cases": [
     {
       "id": "01-tamponade",
@@ -598,7 +319,7 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 8.4,
+        "patternsMs": 12.8,
         "modelMs": 0
       },
       "chars": 1566
@@ -642,7 +363,7 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 10.4,
+        "patternsMs": 31.7,
         "modelMs": 0
       },
       "chars": 1259
@@ -653,7 +374,7 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 0.2,
+        "patternsMs": 0.3,
         "modelMs": 0
       },
       "chars": 1520
@@ -664,7 +385,7 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 0.2,
+        "patternsMs": 0.3,
         "modelMs": 0
       },
       "chars": 1427
@@ -686,7 +407,7 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 0.1,
+        "patternsMs": 0.2,
         "modelMs": 0
       },
       "chars": 1171
@@ -697,7 +418,7 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 0.1,
+        "patternsMs": 0.3,
         "modelMs": 0
       },
       "chars": 1218
@@ -708,7 +429,7 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 0.2,
+        "patternsMs": 0.3,
         "modelMs": 0
       },
       "chars": 1423
@@ -719,7 +440,7 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 0.1,
+        "patternsMs": 0.2,
         "modelMs": 0
       },
       "chars": 1171
@@ -728,18 +449,9 @@
       "id": "13-pneumocephalus",
       "modelStatus": "not-used",
       "chunkErrors": [],
-      "unlocated": [
-        {
-          "text": "Mehmet Y",
-          "type": "NAME"
-        },
-        {
-          "text": "Ayd",
-          "type": "NAME"
-        }
-      ],
+      "unlocated": [],
       "timings": {
-        "patternsMs": 0.1,
+        "patternsMs": 0.3,
         "modelMs": 0
       },
       "chars": 1193

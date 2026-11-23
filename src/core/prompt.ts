@@ -39,6 +39,7 @@ export function detectionPrompt(chunk: string): string {
     "Names: patients, relatives, clinicians, including a first name or surname on its own.",
     "Places: hospitals, clinics, employers, schools, streets, towns, cities and counties.",
     "Copy each one exactly as it appears in the note. Skip numbers, dates, phone numbers and emails.",
+    "Skip tests, drugs, diagnoses, body parts, departments, ages and durations: they identify no one.",
     "",
     'Example note: "Seen with her husband Tom Baker at St. Mary\'s Hospital in Dayton. Tom says she fell."',
     'Example answer: {"findings":[{"text":"Tom Baker","type":"NAME"},{"text":"St. Mary\'s Hospital","type":"LOCATION"},' +

@@ -4,6 +4,7 @@
  * redacted everywhere it appears, including in chunks the model handled separately.
  */
 import type { ModelFinding, Span } from "./types";
+import { isNonIdentifier } from "./vocab";
 
 /** Words a model sometimes labels as identifiers but which identify no one on their own. */
 const GENERIC = new Set([
@@ -50,7 +51,7 @@ export function locateFindings(note: string, findings: ModelFinding[]): LocateRe
 
   for (const f of findings) {
     const text = cleanFindingText(f.text, f.type);
-    if (text.length < 2 || GENERIC.has(text.toLowerCase())) continue;
+    if (text.length < 2 || GENERIC.has(text.toLowerCase()) || isNonIdentifier(text, f.type)) continue;
     const hits = occurrences(note, text, false);
     if (hits.length === 0) {
       unlocated.push(f);

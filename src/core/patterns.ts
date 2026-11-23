@@ -42,14 +42,20 @@ const STATE =
 const PHONE_CORE =
   "(?:\\+?1[\\s.-]?)?(?:\\(\\d{3}\\)\\s?|\\d{3}[\\s.-])\\d{3}[\\s.-]\\d{4}(?:\\s*(?:x|ext\\.?|extension)\\s*\\d{1,6})?";
 /** A capitalised name token; spaces only (never newlines) so a name can't run into the next line's label. */
-const NAME_TOKEN = "[A-Z][a-zA-Z'’-]+";
+const NAME_TOKEN = "\\p{Lu}[\\p{L}'’-]+";
 /** A middle initial: "Q." or a lone "Q", never the first letter of the next word. */
-const INITIAL = "[A-Z](?:\\.|(?![a-zA-Z'’-]))";
+const INITIAL = "\\p{Lu}(?:\\.|(?![\\p{L}'’-]))";
 /** Name parts are joined by exactly one space: forms align fields with runs of spaces ("Jane Roe      MRN: …"). */
 const TITLE = "(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Rev)\\.?";
 /** A title alone is never a name: "Attending: Dr. [NAME_2]" must not yield "Dr". */
-const NOT_TITLE = "(?!(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Rev)(?![a-zA-Z]))";
-const PERSON = `${NOT_TITLE}(?:${NAME_TOKEN}, )?${NAME_TOKEN}(?: ${INITIAL})?(?: ${NAME_TOKEN}){0,2}`;
+const NOT_TITLE = "(?!(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof|Rev)(?!\\p{L}))";
+/** People named by their relation to the patient: "half-sister Imani", "husband Walt", "nephew Emre". */
+const RELATIONS = [
+  "mother", "father", "sister", "brother", "daughter", "son", "wife", "husband", "partner", "spouse", "roommate",
+  "nephew", "niece", "uncle", "aunt", "cousin", "grandson", "granddaughter", "grandmother", "grandfather",
+  "friend", "neighbour", "neighbor", "fiancé", "fiance", "boyfriend", "girlfriend", "caregiver", "guardian",
+];
+const PERSON = `${NOT_TITLE}(?:${NAME_TOKEN}, )?(?:${INITIAL} )?${NAME_TOKEN}(?: ${INITIAL})?(?: ${NAME_TOKEN}){0,2}`;
 /** A labelled number: "00482913", "A-48213", "0048-2913/A", and digit groups split by single spaces ("123 456 789"). */
 const ID_VALUE = "(?<v>[A-Za-z0-9](?:[A-Za-z0-9./-]{0,40}[A-Za-z0-9])?(?: \\d{2,6}){0,4})";
 const idValid = (v: string) => /\d/.test(v) && v.replace(/[\s./-]/g, "").length >= 4;
@@ -129,7 +135,7 @@ const RULES: Rule[] = [
   {
     name: "fax",
     type: "FAX",
-    re: new RegExp(`(?:${ci("fax")})(?:\\s*(?:${ci("no.", "no", "number", "#")}))?${SEP}(?<v>${PHONE_CORE})`, "dg"),
+    re: new RegExp(`(?:${ci("fax")})(?:${ci("ed")})?(?:\\s*(?:${ci("no.", "no", "number", "#", "to")}))?${SEP}(?<v>${PHONE_CORE})`, "dg"),
   },
 
   // Government and administrative numbers
@@ -143,13 +149,13 @@ const RULES: Rule[] = [
   {
     name: "mrn-labelled",
     type: "MRN",
-    re: new RegExp(`\\b(?:${ci("MRN", "MR#", "MR no", "medical record number", "medical record no", "medical record #", "medical record", "chart number", "chart no", "chart #")})\\.?${SEP}${ID_VALUE}\\b`, "dg"),
+    re: new RegExp(`\\b(?:${ci("MRN", "MR#", "MR no", "medical record number", "medical record no", "medical record #", "medical record", "chart number", "chart no", "chart #", "hospital number", "hospital no", "hosp no", "hosp #", "inpatient no", "patient number", "patient no", "patient ID", "patient #", "unit number", "record number", "record no")})\\.?${SEP}${ID_VALUE}\\b`, "dg"),
     validate: idValid,
   },
   {
     name: "health-plan-labelled",
     type: "HEALTH_PLAN",
-    re: new RegExp(`\\b(?:${ci("member ID", "subscriber ID", "policy number", "policy no", "policy #", "policy ID", "insurance ID", "insurance no", "insurance #", "medicaid ID", "medicaid no", "medicaid #", "medicaid", "medicare ID", "medicare no", "medicare #", "medicare", "MBI", "group number", "group no", "group #", "plan ID")})\\.?${SEP}${ID_VALUE}\\b`, "dg"),
+    re: new RegExp(`\\b(?:${ci("member ID", "subscriber ID", "policy number", "policy no", "policy #", "policy ID", "insurance ID", "insurance no", "insurance #", "medicaid ID", "medicaid no", "medicaid #", "medicaid", "medicare ID", "medicare no", "medicare #", "medicare", "MBI", "group number", "group no", "group #", "plan ID", "health card number", "health card no", "health card", "health insurance number", "insurance number", "NHS number", "NHS no", "SV-Nr", "SVNR", "Versicherungsnummer", "carte vitale", "OHIP", "PHN")})\\.?${SEP}${ID_VALUE}\\b`, "dg"),
     validate: idValid,
   },
   {
@@ -164,18 +170,27 @@ const RULES: Rule[] = [
     re: new RegExp(`\\b(?:${ci("driver's license", "drivers license", "driver license", "license number", "license no", "license #", "license", "licence", "certificate number", "certificate no", "certificate", "DEA", "NPI", "DL")})\\.?${SEP}${ID_VALUE}\\b`, "dg"),
     validate: idValid,
   },
+  {
+    name: "id-labelled",
+    type: "ID",
+    re: new RegExp(`\\b(?:${ci("accession number", "accession no", "accession #", "accession", "specimen ID", "specimen no", "specimen #", "sample ID", "lab no", "lab #", "case number", "case no", "encounter number", "encounter no", "encounter ID", "visit number", "visit no", "claim number", "claim no", "claim #")})\\.?${SEP}${ID_VALUE}\\b`, "dg"),
+    validate: idValid,
+  },
   { name: "dea", type: "LICENSE", re: /\b(?<v>[ABCDEFGHJKLMPRSTUX][A-Z9]\d{7})\b/dg, validate: deaValid },
   { name: "vin", type: "VEHICLE", re: /\b(?<v>[A-HJ-NPR-Z0-9]{17})\b/dg, validate: vinValid },
   {
     name: "plate-labelled",
     type: "VEHICLE",
-    re: new RegExp(`\\b(?:${ci("license plate", "plate number", "plate no", "plate #", "plate:")})${SEP}(?<v>[A-Z0-9][A-Z0-9 -]{0,8}[A-Z0-9])\\b`, "dg"),
+    re: new RegExp(`\\b(?:${ci("license plate", "plate number", "plate no", "plate #", "plate")})\\.?${SEP}(?<v>[A-Z0-9][A-Z0-9 -]{0,8}[A-Z0-9])\\b`, "dg"),
+    validate: (v) => /\d/.test(v) && /[A-Z]/.test(v),
   },
   {
     name: "device-labelled",
     type: "DEVICE",
-    re: new RegExp(`\\b(?:${ci("serial number", "serial no", "serial #", "serial", "S/N", "SN", "device ID", "device no", "device #", "UDI", "IMEI")})\\.?${SEP}(?<v>[A-Za-z0-9(][A-Za-z0-9()/.-]{3,}[A-Za-z0-9)])`, "dg"),
-    validate: hasDigit,
+    re: new RegExp(`\\b(?:${ci("serial number", "serial no", "serial #", "serial", "S/N", "SN", "device ID", "device no", "device #", "UDI", "IMEI", "lot number", "lot no", "lot #", "lot")})\\.?${SEP}(?<v>(?:\\(\\d{2,4}\\))?[A-Za-z0-9](?:[A-Za-z0-9/.-]|\\(\\d{2,4}\\))*[A-Za-z0-9])`, "dg"),
+    // Brackets only as GS1 application identifiers inside a UDI ("(01)00844588003288(17)250101"), so a value in
+    // parentheses doesn't swallow the closing bracket.
+    validate: (v) => hasDigit(v) && v.length >= 5,
   },
 
   // Dates: every element except the year alone
@@ -188,7 +203,7 @@ const RULES: Rule[] = [
   },
   { name: "date-month-day", type: "DATE", re: new RegExp(`\\b${MONTH}\\s+${DAY}(?:,?\\s+\\d{4})?\\b`, "dg") },
   { name: "date-day-month", type: "DATE", re: new RegExp(`\\b${DAY}\\s+(?:of\\s+)?${MONTH}(?:,?\\s+\\d{4})?(?![A-Za-z])`, "dg") },
-  { name: "date-month-year", type: "DATE", re: new RegExp(`\\b${MONTH}\\s+\\d{4}\\b`, "dg") },
+  { name: "date-month-year", type: "DATE", re: new RegExp(`\\b${MONTH}\\s+(?:of\\s+)?\\d{4}\\b`, "dg") },
   { name: "date-ymd-slash", type: "DATE", re: new RegExp(`\\b\\d{4}[/.]${MM}[/.]${DD}\\b`, "dg") },
   // 14-Mar-2024 and Mar-14-2024: common in lab and pharmacy printouts.
   { name: "date-d-mon-y", type: "DATE", re: new RegExp(`\\b${DD}[-/ ]${MONTH}[-/ ](?:\\d{4}|\\d{2})\\b`, "dg") },
@@ -206,6 +221,12 @@ const RULES: Rule[] = [
     type: "AGE",
     re: /\b(?<v>9\d|1[0-2]\d)\s*-?\s*(?:year-old|years?(?:\s*old)?|yrs?|y\.?\s?o\.?|y\/o)(?!\w)/dgi,
   },
+  {
+    // "her mother is 94": an age over 89 stated after a person, not followed by a unit or a fraction.
+    name: "age-person-is",
+    type: "AGE",
+    re: new RegExp(`\\b(?:${ci(...RELATIONS, "she", "he", "patient", "pt")})\\s+(?:${ci("is", "was", "turned", "aged", "is now")})\\s+(?<v>9\\d|1[01]\\d)\\b(?![./%]\\d|\\s*(?:%|mm|bpm|kg|lbs?|cm|mg|/))`, "dg"),
+  },
   { name: "age-labelled", type: "AGE", re: new RegExp(`\\b(?:${ci("age", "aged")})\\s*:?\\s*(?<v>9\\d|1[0-2]\\d)\\b`, "dg") },
 
   // Geography smaller than a state
@@ -218,12 +239,41 @@ const RULES: Rule[] = [
     re: /\b(?<v>\d{1,6}[ \t]+(?:[NSEW]\.?[ \t]+)?(?:[A-Z][a-z]+\.?[ \t]+){1,3}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Way|Place|Pl|Terrace|Ter|Circle|Cir|Parkway|Pkwy|Highway|Hwy|Trail|Trl|Square|Sq)\b\.?(?:,?[ \t]+(?:Apt|Apartment|Unit|Suite|Ste|#)\.?[ \t]*[A-Z0-9-]+)?)/dg,
   },
 
-  // Names anchored on a title or a label; the model finds the rest
-  { name: "name-title", type: "NAME", re: new RegExp(`\\b${TITLE} (?<v>${NAME_TOKEN}(?: ${INITIAL})?(?: ${NAME_TOKEN})?)`, "dg") },
+  {
+    // A street named without a house number: "on Warren Ave". St and Dr are left out (St. Mary's, Dr. Roe).
+    name: "street-no-number",
+    type: "LOCATION",
+    re: /\b(?:on|at|off)[ \t]+(?<v>(?:[A-Z][a-z]+[ \t]){1,2}(?:Street|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Drive|Parkway|Highway))\b\.?/dg,
+  },
+  {
+    // Street name, then number, as in German, Dutch and Nordic addresses, with an optional postcode and city:
+    // "Mühlgasse 14, 6020 Innsbruck".
+    name: "street-address-eu",
+    type: "LOCATION",
+    re: /(?<![\p{L}])(?<v>\p{Lu}[\p{L}-]*(?:gasse|straße|strasse|str\.|weg|platz|allee|ring|damm|gracht|straat|laan|vej|gade|gatan|vägen|katu)[ \t]\d{1,4}[a-z]?(?:,?[ \t]+\d{4,5}[ \t]\p{Lu}[\p{L}-]+)?)(?![\p{L}\d])/dgu,
+  },
+
+  {
+    // Named facilities, schools and practices: capitalised words ending in a facility word ("Mercy Ridge Medical
+    // Center", "Lincoln Park Middle School"), or starting with one in another language ("Hôpital Sainte-Anne").
+    name: "facility",
+    type: "LOCATION",
+    re: /(?<![\p{L}])(?<v>(?:\p{Lu}[\p{L}'’.-]*[ \t]){1,4}(?:Hospital|Medical Center|Medical Centre|Health Center|Health Centre|Clinic|Infirmary|Hospice|Practice|Surgery Center|Dialysis Unit|Dialysis Center|Nursing Home|Care Home|University|College|School|Academy|Pharmacy)(?![\p{L}])|(?:Hôpital|Hospital|Klinikum|Landesklinikum|Krankenhaus|Clinique|Ospedale|Hospitál)[ \t](?:(?:de|del|di|la|le|du|des|am|an|der)[ \t])?\p{Lu}[\p{L}'’-]+(?:[ \t]\p{Lu}[\p{L}'’-]+)?)/dgu,
+    validate: (v) => !/^(?:The|A|An|Our|This|That|Their|His|Her|Your|My|Emergency|General|Community|Local|Teaching|District|Children's|Psychiatric|Private|Public|Main|Outside|Other|Same|Previous|Referring)[ \t]/.test(v) || v.split(/[ \t]/).length > 2,
+  },
+
+  // Names anchored on a title, a label or a relation; the model finds the rest
+  { name: "name-title", type: "NAME", re: new RegExp(`\\b${TITLE} (?<v>(?:${INITIAL} )?${NAME_TOKEN}(?: ${INITIAL})?(?: ${NAME_TOKEN})?)`, "dgu") },
+  {
+    // The first name token must have a lowercase letter, so "Mother MI at 60" isn't read as a name.
+    name: "name-relation",
+    type: "NAME",
+    re: new RegExp(`\\b(?:${ci(...RELATIONS)})[ \\t]+(?:${TITLE} )?(?<v>${NOT_TITLE}\\p{Lu}\\p{Ll}[\\p{L}'’-]*(?: ${INITIAL})?(?: ${NAME_TOKEN})?)`, "dgu"),
+  },
   {
     name: "name-labelled",
     type: "NAME",
-    re: new RegExp(`\\b(?:${ci("patient name", "patient", "pt name", "name", "guardian", "mother", "father", "spouse", "husband", "wife", "daughter", "son", "sister", "brother", "next of kin", "NOK", "emergency contact", "contact", "caregiver", "attending", "PCP", "primary care physician", "referring physician", "referring provider", "provider", "physician", "surgeon", "signed by", "dictated by", "electronically signed by", "cc")})[ \\t]*[:-][ \\t]*(?:${TITLE} )?(?<v>${PERSON})`, "dg"),
+    re: new RegExp(`\\b(?:${ci("patient name", "patient", "pt name", "name", "guardian", "mother", "father", "spouse", "husband", "wife", "daughter", "son", "sister", "brother", "next of kin", "NOK", "emergency contact", "contact", "caregiver", "attending", "PCP", "primary care physician", "referring physician", "referring provider", "provider", "physician", "surgeon", "signed by", "dictated by", "electronically signed by", "cc", "re")})[ \\t]*[:-][ \\t]*(?:${TITLE} )?(?<v>${PERSON})`, "dgu"),
   },
 
   // Any other unique identifying number: long digit runs, or uppercase codes with five or more digits
