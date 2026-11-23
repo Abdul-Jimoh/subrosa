@@ -1,0 +1,468 @@
+{
+  "mode": "patterns-only",
+  "split": "heldout",
+  "ranAt": "2026-11-23T17:28:21.790Z",
+  "environment": "Node v26.13.1",
+  "metrics": {
+    "cases": 8,
+    "gold": 84,
+    "detected": 50,
+    "truePositiveSpans": 50,
+    "precision": 1,
+    "recall": 0.5595238095238095,
+    "leakedIdentifiers": 37,
+    "leakRate": 0.44047619047619047,
+    "casesWithLeaks": 8,
+    "byType": {
+      "NAME": {
+        "total": 29,
+        "masked": 18,
+        "partial": 0,
+        "missed": 11,
+        "leaked": 11,
+        "typeMatch": 18,
+        "recall": 0.6206896551724138
+      },
+      "LOCATION": {
+        "total": 24,
+        "masked": 4,
+        "partial": 2,
+        "missed": 18,
+        "leaked": 20,
+        "typeMatch": 6,
+        "recall": 0.16666666666666666
+      },
+      "DATE": {
+        "total": 10,
+        "masked": 10,
+        "partial": 0,
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 10,
+        "recall": 1
+      },
+      "AGE": {
+        "total": 1,
+        "masked": 1,
+        "partial": 0,
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 1,
+        "recall": 1
+      },
+      "PHONE": {
+        "total": 5,
+        "masked": 1,
+        "partial": 0,
+        "missed": 4,
+        "leaked": 4,
+        "typeMatch": 1,
+        "recall": 0.2
+      },
+      "FAX": {
+        "total": 1,
+        "masked": 1,
+        "partial": 0,
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 0,
+        "recall": 1
+      },
+      "EMAIL": {
+        "total": 2,
+        "masked": 2,
+        "partial": 0,
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 2,
+        "recall": 1
+      },
+      "MRN": {
+        "total": 4,
+        "masked": 3,
+        "partial": 1,
+        "missed": 0,
+        "leaked": 1,
+        "typeMatch": 3,
+        "recall": 0.75
+      },
+      "HEALTH_PLAN": {
+        "total": 4,
+        "masked": 4,
+        "partial": 0,
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 4,
+        "recall": 1
+      },
+      "ID": {
+        "total": 4,
+        "masked": 3,
+        "partial": 0,
+        "missed": 1,
+        "leaked": 1,
+        "typeMatch": 3,
+        "recall": 0.75
+      }
+    }
+  },
+  "misses": [
+    {
+      "caseId": "h01-cor-triatriatum",
+      "type": "PHONE",
+      "value": "(02) 2555-0187",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h01-cor-triatriatum",
+      "type": "NAME",
+      "value": "Hsu Wen-Pei",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h01-cor-triatriatum",
+      "type": "LOCATION",
+      "value": "Zhongshan Branch",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h02-aps1-icu",
+      "type": "NAME",
+      "value": "Marisol Ferreira-Doyle",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h02-aps1-icu",
+      "type": "LOCATION",
+      "value": "Highway 401",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h02-aps1-icu",
+      "type": "LOCATION",
+      "value": "Kingston",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h02-aps1-icu",
+      "type": "NAME",
+      "value": "Priya",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h02-aps1-icu",
+      "type": "LOCATION",
+      "value": "Kingston",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h02-aps1-icu",
+      "type": "LOCATION",
+      "value": "K7L 1A9",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h03-excor-child",
+      "type": "NAME",
+      "value": "Oliver Mensah-Hart",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h03-excor-child",
+      "type": "NAME",
+      "value": "Abena Mensah",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h03-excor-child",
+      "type": "NAME",
+      "value": "Tom Hart",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h03-excor-child",
+      "type": "LOCATION",
+      "value": "Flat 3, 27 Coldharbour Lane",
+      "coverage": "partial",
+      "leaked": true
+    },
+    {
+      "caseId": "h03-excor-child",
+      "type": "LOCATION",
+      "value": "London",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h03-excor-child",
+      "type": "LOCATION",
+      "value": "SE5 9NR",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h03-excor-child",
+      "type": "PHONE",
+      "value": "07700 900461",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h03-excor-child",
+      "type": "NAME",
+      "value": "Bev",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h03-excor-child",
+      "type": "LOCATION",
+      "value": "Lambeth Children's Community Nursing Team",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h04-rcvs",
+      "type": "NAME",
+      "value": "Zhao Lifen",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h04-rcvs",
+      "type": "MRN",
+      "value": "20230729-0316",
+      "coverage": "partial",
+      "leaked": true
+    },
+    {
+      "caseId": "h04-rcvs",
+      "type": "LOCATION",
+      "value": "Changsha",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h04-rcvs",
+      "type": "PHONE",
+      "value": "139 5550 3318",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h05-breast-centenarian",
+      "type": "LOCATION",
+      "value": "Moorside Surgery",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h05-breast-centenarian",
+      "type": "LOCATION",
+      "value": "Halifax",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h05-breast-centenarian",
+      "type": "LOCATION",
+      "value": "HX1 2QT",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h06-acnes",
+      "type": "LOCATION",
+      "value": "1402 Kensington Rd NW",
+      "coverage": "partial",
+      "leaked": true
+    },
+    {
+      "caseId": "h06-acnes",
+      "type": "LOCATION",
+      "value": "Calgary",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h06-acnes",
+      "type": "LOCATION",
+      "value": "T2N 3P9",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h06-acnes",
+      "type": "LOCATION",
+      "value": "Calgary",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h07-tfcc-resident",
+      "type": "ID",
+      "value": "OH-25-0612",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h07-tfcc-resident",
+      "type": "NAME",
+      "value": "Kwame Asante",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h07-tfcc-resident",
+      "type": "NAME",
+      "value": "Huang Rui",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h07-tfcc-resident",
+      "type": "LOCATION",
+      "value": "Block C, Riverside Residence",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h08-radiotherapy-vaccine",
+      "type": "NAME",
+      "value": "SATO Keiko",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h08-radiotherapy-vaccine",
+      "type": "PHONE",
+      "value": "03-5555-0142",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h08-radiotherapy-vaccine",
+      "type": "LOCATION",
+      "value": "2-14-7 Kitazawa",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h08-radiotherapy-vaccine",
+      "type": "LOCATION",
+      "value": "Setagaya-ku",
+      "coverage": "missed",
+      "leaked": true
+    }
+  ],
+  "falsePositives": [],
+  "typeMismatches": [
+    {
+      "caseId": "h06-acnes",
+      "type": "FAX",
+      "value": "403-555-0191"
+    }
+  ],
+  "cases": [
+    {
+      "id": "h01-cor-triatriatum",
+      "modelStatus": "not-used",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 0.2,
+        "modelMs": 0
+      },
+      "chars": 1403
+    },
+    {
+      "id": "h02-aps1-icu",
+      "modelStatus": "not-used",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 0.2,
+        "modelMs": 0
+      },
+      "chars": 1392
+    },
+    {
+      "id": "h03-excor-child",
+      "modelStatus": "not-used",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 0.2,
+        "modelMs": 0
+      },
+      "chars": 1318
+    },
+    {
+      "id": "h04-rcvs",
+      "modelStatus": "not-used",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 0.2,
+        "modelMs": 0
+      },
+      "chars": 1205
+    },
+    {
+      "id": "h05-breast-centenarian",
+      "modelStatus": "not-used",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 0.3,
+        "modelMs": 0
+      },
+      "chars": 1414
+    },
+    {
+      "id": "h06-acnes",
+      "modelStatus": "not-used",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 0.2,
+        "modelMs": 0
+      },
+      "chars": 1257
+    },
+    {
+      "id": "h07-tfcc-resident",
+      "modelStatus": "not-used",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 0.3,
+        "modelMs": 0
+      },
+      "chars": 1286
+    },
+    {
+      "id": "h08-radiotherapy-vaccine",
+      "modelStatus": "not-used",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 0.2,
+        "modelMs": 0
+      },
+      "chars": 1227
+    }
+  ]
+}
