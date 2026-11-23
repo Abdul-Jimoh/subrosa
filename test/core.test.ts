@@ -266,7 +266,7 @@ describe("isNonIdentifier (model findings that identify no one)", async () => {
     ["ALK+", "LOCATION"], ["CD30+", "LOCATION"], ["R-CHOP", "NAME"], ["CAD", "NAME"], ["MD", "ID"], ["IVIG", "LOCATION"],
     ["brentuximab", "LOCATION"], ["deltoid", "LOCATION"], ["800 mL hemorrhagic fluid", "LOCATION"], ["10 years", "LOCATION"],
     ["69F", "ID"], ["81", "ID"], ["60s", "ID"], ["Sunday", "ID"], ["left deltoid", "LOCATION"], ["RUQ", "LOCATION"],
-    ["ANA", "NAME"], ["ED", "LOCATION"], ["sun", "NAME"],
+    ["ANA", "NAME"], ["ED", "LOCATION"], ["SUN", "NAME"],
   ] as const)("drops %s", (text, type) => {
     expect(isNonIdentifier(text, type)).toBe(true);
   });
@@ -276,7 +276,7 @@ describe("isNonIdentifier (model findings that identify no one)", async () => {
     ["Bouctouche", "LOCATION"], ["S25-041187", "ID"], ["Cedar Pharmacy", "LOCATION"], ["Quincy", "LOCATION"],
     // Real names that are also clinical abbreviations or weekdays (verifier, phase 2 checkpoint): dropping them leaked.
     ["Ana", "NAME"], ["Ed", "NAME"], ["Er", "NAME"], ["Pa", "NAME"], ["Dat", "NAME"], ["Sun", "NAME"], ["Ms Ana", "NAME"],
-    ["Ana Ruiz", "NAME"], ["springfield", "LOCATION"],
+    ["Ana Ruiz", "NAME"], ["springfield", "LOCATION"], ["sun", "NAME"], ["ana", "NAME"],
   ] as const)("keeps %s", (text, type) => {
     expect(isNonIdentifier(text, type)).toBe(false);
   });
@@ -288,7 +288,8 @@ describe("model names that are also clinical words reach redaction", () => {
     const { spans } = locateFindings(note, ["Ana", "Ed", "Sun"].map((text) => ({ text, type: "NAME" as const })));
     expect([...new Set(spans.map((s) => note.slice(s.start, s.end)))].sort()).toEqual(["Ana", "Ed", "Sun"]);
   });
-  it("still ignores a lowercase generic word reported as a name", () => {
-    expect(locateFindings("Seen in the ed today.", [{ text: "ed", type: "NAME" }]).spans).toEqual([]);
+  it("keeps a lowercase name that is also a generic word, but not other generic words", () => {
+    expect(locateFindings("ed drove her in.", [{ text: "ed", type: "NAME" }]).spans).toHaveLength(1);
+    expect(locateFindings("Seen by the patient.", [{ text: "patient", type: "NAME" }]).spans).toEqual([]);
   });
 });

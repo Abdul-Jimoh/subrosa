@@ -56,8 +56,8 @@ Changes made to every source:
 for this test set. Phone numbers use fictional ranges where a country has one (for example 555-01xx in North
 America). The SSN, the national ID numbers and the NPI follow the real formats, but the digits are made up.
 
-A few dates, two facility references and one city with its postcode come from the published text itself (each file
-says which). The case
+A few dates, two facility references, two cities (one with its postcode) and one age over 89 come from the published
+text itself (each file says which). The case
 reports were already de-identified by their authors, but those details are still Safe Harbor identifiers in a note,
 so they are annotated and scored like the synthetic ones.
 
@@ -127,7 +127,7 @@ Not measured on either set yet; the numbers in Results come from before these ch
 
 - The independent check at the end of phase 2 found that the filter above also dropped real names that are clinical
   abbreviations or weekdays ("Ana", "Ed", "Er", "Pa", "Sun"), so a correct model finding for them leaked. Fixed: a
-  NAME finding written like a name is now always kept. Lowercase places are kept too, unless every word in them is
+  NAME finding written like a name, or as one lowercase word, is now always kept. Lowercase places are kept too, unless every word in them is
   clinical; a short list of body parts was added to the clinical words so that "left deltoid" is still dropped.
 - On-device result files now include the model's raw findings, so later filter changes can be replayed offline.
 
@@ -137,5 +137,8 @@ Not measured on either set yet; the numbers in Results come from before these ch
 - One person (the builder, who also wrote the detector) wrote the notes and annotations. The held-out set was
   written with knowledge of the detector's rules, though not tuned against.
 - Case reports read more formally than real notes, even after rewording.
+- A model NAME finding written in capitals that is also a clinical abbreviation or a weekday ("ANA", "ED", "SUN") is
+  still dropped, because on its own it is nearly always the test, the department or the day. A capitalised surname
+  next to a first name ("Wei SUN") is still hidden through the full-name finding.
 - Each on-device result file is one run, but nothing in git proves that a run wasn't repeated with only one kept.
   Each file records when it ran.

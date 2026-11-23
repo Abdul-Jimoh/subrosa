@@ -12,13 +12,13 @@ const GENERIC = new Set([
   "clinic", "today", "yesterday", "tomorrow", "tonight", "morning", "evening", "he", "she", "they", "him", "her",
   "family", "mother", "father", "wife", "husband", "son", "daughter", "er", "ed", "icu", "or",
 ]);
-/** Words that are also real names. As a capitalised NAME finding ("Ed") they are kept. */
+/** Words that are also real names. As a NAME finding that isn't all capitals ("Ed", "ed") they are kept. */
 const ALSO_NAMES = new Set(["ed", "er"]);
 
 function isGeneric(text: string, type: PhiType): boolean {
   const lower = text.toLowerCase();
   if (!GENERIC.has(lower)) return false;
-  return !(type === "NAME" && ALSO_NAMES.has(lower) && looksLikeName(text));
+  return !(type === "NAME" && ALSO_NAMES.has(lower) && (looksLikeName(text) || text === lower));
 }
 
 /** Titles are kept in the note; only the name after them is redacted. */

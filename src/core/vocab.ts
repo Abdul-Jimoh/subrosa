@@ -58,13 +58,16 @@ export function looksLikeName(text: string): boolean {
   return tokens.length > 0 && tokens.every((w) => NAME_SHAPED.test(w));
 }
 
+/** One word with no capitals ("ana", "sun"): some notes write names in lower case. */
+const isLoneLowercaseWord = (t: string) => /^\p{Ll}[\p{Ll}'’-]+$/u.test(t);
+
 export function isNonIdentifier(text: string, type: PhiType): boolean {
   const t = text.trim();
   if (MEASURE.test(t) || SMALL_AGE.test(t)) return true;
   // A NAME finding written like a name is always kept, even when it is also a clinical abbreviation or a
   // weekday ("Ana", "Ed", "Sun"): dropping a real name leaks it, while keeping "Ana" (the lab test) only
   // costs the cloud model one word.
-  if (type === "NAME" && looksLikeName(t)) return false;
+  if (type === "NAME" && (looksLikeName(t) || isLoneLowercaseWord(t))) return false;
   if (WEEKDAY.test(t)) return true;
   const alnum = t.replace(/[^\p{L}\p{N}]/gu, "");
   if (alnum.length < 3 && (type !== "NAME" || alnum === alnum.toUpperCase())) return true;
