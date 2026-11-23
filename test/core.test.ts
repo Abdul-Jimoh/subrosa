@@ -265,7 +265,8 @@ describe("isNonIdentifier (model findings that identify no one)", async () => {
     ["haemato-oncology", "LOCATION"], ["CK", "LOCATION"], ["troponin T", "LOCATION"], ["FDG-PET", "LOCATION"],
     ["ALK+", "LOCATION"], ["CD30+", "LOCATION"], ["R-CHOP", "NAME"], ["CAD", "NAME"], ["MD", "ID"], ["IVIG", "LOCATION"],
     ["brentuximab", "LOCATION"], ["deltoid", "LOCATION"], ["800 mL hemorrhagic fluid", "LOCATION"], ["10 years", "LOCATION"],
-    ["69F", "ID"], ["81", "ID"], ["60s", "ID"], ["Sunday", "ID"],
+    ["69F", "ID"], ["81", "ID"], ["60s", "ID"], ["Sunday", "ID"], ["left deltoid", "LOCATION"], ["RUQ", "LOCATION"],
+    ["ANA", "NAME"], ["ED", "LOCATION"], ["sun", "NAME"],
   ] as const)("drops %s", (text, type) => {
     expect(isNonIdentifier(text, type)).toBe(true);
   });
@@ -273,7 +274,21 @@ describe("isNonIdentifier (model findings that identify no one)", async () => {
     ["DDUH", "LOCATION"], ["Riverside Dialysis Unit", "LOCATION"], ["Mercy Ridge Medical Center", "LOCATION"],
     ["Lincoln Park Middle School", "LOCATION"], ["dolores fitzgerald-ames", "NAME"], ["Walt", "NAME"], ["Al", "NAME"],
     ["Bouctouche", "LOCATION"], ["S25-041187", "ID"], ["Cedar Pharmacy", "LOCATION"], ["Quincy", "LOCATION"],
+    // Real names that are also clinical abbreviations or weekdays (verifier, phase 2 checkpoint): dropping them leaked.
+    ["Ana", "NAME"], ["Ed", "NAME"], ["Er", "NAME"], ["Pa", "NAME"], ["Dat", "NAME"], ["Sun", "NAME"], ["Ms Ana", "NAME"],
+    ["Ana Ruiz", "NAME"], ["springfield", "LOCATION"],
   ] as const)("keeps %s", (text, type) => {
     expect(isNonIdentifier(text, type)).toBe(false);
+  });
+});
+
+describe("model names that are also clinical words reach redaction", () => {
+  it("redacts Ana, Ed and Sun when the model reports them as names", () => {
+    const note = "Ana reports that Ed drove her in. Mr. Sun was not present.";
+    const { spans } = locateFindings(note, ["Ana", "Ed", "Sun"].map((text) => ({ text, type: "NAME" as const })));
+    expect([...new Set(spans.map((s) => note.slice(s.start, s.end)))].sort()).toEqual(["Ana", "Ed", "Sun"]);
+  });
+  it("still ignores a lowercase generic word reported as a name", () => {
+    expect(locateFindings("Seen in the ed today.", [{ text: "ed", type: "NAME" }]).spans).toEqual([]);
   });
 });

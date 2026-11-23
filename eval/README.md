@@ -27,7 +27,7 @@ file.
 | Dev before tuning, patterns only ([file](results/dev-patterns-only-baseline.json)) | 57.2% | 59 of 138 | 100% | none |
 
 The held-out rows are the honest estimate; the dev rows after tuning are optimistic. The pattern layer takes under
-1 ms per note.
+1 ms per note at the median (about 35 ms at most).
 
 What the held-out run still leaked:
 
@@ -56,7 +56,8 @@ Changes made to every source:
 for this test set. Phone numbers use fictional ranges where a country has one (for example 555-01xx in North
 America). The SSN, the national ID numbers and the NPI follow the real formats, but the digits are made up.
 
-A few dates and two facility references come from the published text itself (each file says which). The case
+A few dates, two facility references and one city with its postcode come from the published text itself (each file
+says which). The case
 reports were already de-identified by their authors, but those details are still Safe Harbor identifiers in a note,
 so they are annotated and scored like the synthetic ones.
 
@@ -108,14 +109,27 @@ All of these were made after reading the first run's misses on the dev set (comm
   - an age over 89 after a person ("her mother is 94")
   - streets without a number, and street-then-number addresses
   - "fax to"
+  - "plate" values must contain a digit and a letter; device numbers in brackets no longer swallow the closing
+    bracket, and must be at least 5 characters with a digit
   - non-English letters in name rules
   - facility, school and practice names
   - "Month of YYYY"
-  - labelled accession, specimen and lot numbers
+  - labelled accession, specimen, sample, lab, case, encounter, visit, claim and lot numbers
+  - more MRN labels (patient ID, unit number, record number)
   - names starting with an initial, and "Re:" in letters
 - Model findings: a filter now drops findings that identify no one (departments, lab tests, scans, regimens,
-  diagnosis abbreviations, credentials, weekdays, measurements, ages of 89 or under). The prompt now asks the model
-  to skip those as well.
+  diagnosis abbreviations, credentials, drug names by suffix, weekdays, measurements, ages of 89 or under, findings
+  under 3 characters, and lowercase places). The prompt now asks the model to skip those as well.
+
+## Changes made after the held-out run
+
+Not measured on either set yet; the numbers in Results come from before these changes.
+
+- The independent check at the end of phase 2 found that the filter above also dropped real names that are clinical
+  abbreviations or weekdays ("Ana", "Ed", "Er", "Pa", "Sun"), so a correct model finding for them leaked. Fixed: a
+  NAME finding written like a name is now always kept. Lowercase places are kept too, unless every word in them is
+  clinical; a short list of body parts was added to the clinical words so that "left deltoid" is still dropped.
+- On-device result files now include the model's raw findings, so later filter changes can be replayed offline.
 
 ## Limits
 
@@ -123,3 +137,5 @@ All of these were made after reading the first run's misses on the dev set (comm
 - One person (the builder, who also wrote the detector) wrote the notes and annotations. The held-out set was
   written with knowledge of the detector's rules, though not tuned against.
 - Case reports read more formally than real notes, even after rewording.
+- Each on-device result file is one run, but nothing in git proves that a run wasn't repeated with only one kept.
+  Each file records when it ran.

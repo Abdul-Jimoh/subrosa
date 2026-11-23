@@ -3,8 +3,8 @@
  * characters). This finds every occurrence of each finding in the note, so an identifier the model saw once is
  * redacted everywhere it appears, including in chunks the model handled separately.
  */
-import type { ModelFinding, Span } from "./types";
-import { isNonIdentifier } from "./vocab";
+import type { ModelFinding, PhiType, Span } from "./types";
+import { isNonIdentifier, looksLikeName } from "./vocab";
 
 /** Words a model sometimes labels as identifiers but which identify no one on their own. */
 const GENERIC = new Set([
@@ -12,6 +12,14 @@ const GENERIC = new Set([
   "clinic", "today", "yesterday", "tomorrow", "tonight", "morning", "evening", "he", "she", "they", "him", "her",
   "family", "mother", "father", "wife", "husband", "son", "daughter", "er", "ed", "icu", "or",
 ]);
+/** Words that are also real names. As a capitalised NAME finding ("Ed") they are kept. */
+const ALSO_NAMES = new Set(["ed", "er"]);
+
+function isGeneric(text: string, type: PhiType): boolean {
+  const lower = text.toLowerCase();
+  if (!GENERIC.has(lower)) return false;
+  return !(type === "NAME" && ALSO_NAMES.has(lower) && looksLikeName(text));
+}
 
 /** Titles are kept in the note; only the name after them is redacted. */
 const TITLES = new Set(["mr", "mrs", "ms", "miss", "mx", "dr", "prof", "rev"]);
@@ -51,7 +59,7 @@ export function locateFindings(note: string, findings: ModelFinding[]): LocateRe
 
   for (const f of findings) {
     const text = cleanFindingText(f.text, f.type);
-    if (text.length < 2 || GENERIC.has(text.toLowerCase()) || isNonIdentifier(text, f.type)) continue;
+    if (text.length < 2 || isGeneric(text, f.type) || isNonIdentifier(text, f.type)) continue;
     const hits = occurrences(note, text, false);
     if (hits.length === 0) {
       unlocated.push(f);
@@ -69,7 +77,7 @@ export function locateFindings(note: string, findings: ModelFinding[]): LocateRe
   // "Jane Roe" found once also covers a later "Ms. Roe". Single tokens must match capitalised exactly, which keeps
   // ordinary words safe ("rose" in "the rash rose" stays; "Rose" as a surname is redacted).
   for (const tok of nameTokens) {
-    if (GENERIC.has(tok.toLowerCase())) continue;
+    if (isGeneric(tok, "NAME")) continue;
     for (const [start, end] of occurrences(note, tok, true)) {
       spans.push({ start, end, type: "NAME", sources: ["model"] });
     }

@@ -16,6 +16,8 @@ export interface CaseRun {
   modelStatus: Detection["modelStatus"];
   chunkErrors: Detection["chunkErrors"];
   unlocated: Detection["unlocated"];
+  /** The model's raw findings, so a later change to the filter can be replayed offline without re-running Nano. */
+  findings?: Detection["findings"];
   timings: Detection["timings"];
   chars: number;
 }
@@ -48,6 +50,7 @@ export async function runEval(
       modelStatus: d.modelStatus,
       chunkErrors: d.chunkErrors,
       unlocated: d.unlocated,
+      ...(info.mode === "on-device" ? { findings: d.findings } : {}),
       timings: { patternsMs: round(d.timings.patternsMs), modelMs: round(d.timings.modelMs) },
       chars: c.text.length,
     });
