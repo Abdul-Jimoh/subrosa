@@ -12,6 +12,34 @@ sets:
 on the dev server, scores them with Gemini Nano on the device plus the pattern layer. Results are written to
 `results/<set>-<mode>.json`. `results/dev-*-baseline.json` are the untuned first runs on the dev set.
 
+## Results
+
+All on-device runs used Chrome 157 on an 8 GB Apple M1 (MacIntel, 8 cores). Each figure links to its saved result
+file.
+
+| Run | Recall (fully masked) | Leaked to the cloud payload | Precision | Model time per note (median / max) |
+|---|---|---|---|---|
+| **Held-out, on-device** ([file](results/heldout-on-device.json)) | **94.0%** | **5 of 84 (in 4 of 8 notes)** | 88.0% (81/92) | 7.9 s / 10.3 s |
+| Held-out, patterns only ([file](results/heldout-patterns-only.json)) | 56.0% | 37 of 84 | 100% (50/50) | none |
+| Dev after tuning, on-device ([file](results/dev-on-device.json)) | 99.3% | 1 of 138 | 96.5% (138/143) | 5.7 s / 24.3 s |
+| Dev after tuning, patterns only ([file](results/dev-patterns-only.json)) | 85.5% | 20 of 138 | 100% (120/120) | none |
+| Dev before tuning, on-device ([file](results/dev-on-device-baseline.json)) | 93.5% | 9 of 138 | 81.5% (132/162) | 8.2 s / 22.0 s |
+| Dev before tuning, patterns only ([file](results/dev-patterns-only-baseline.json)) | 57.2% | 59 of 138 | 100% | none |
+
+The held-out rows are the honest estimate; the dev rows after tuning are optimistic. The pattern layer takes under
+1 ms per note.
+
+What the held-out run still leaked:
+
+- an Australian phone number, "(02) 2555-0187"
+- a first name on its own, "Priya"
+- a hospital number with a dash, "20230729-0316" (partly masked)
+- a residence permit code, "OH-25-0612"
+- "Block C, Riverside Residence" (partly masked)
+
+Most of its false positives were clinical terms that the model tagged: abbreviations ("RUQ", "TAP"), "tozinameran",
+"Meniere's disease" and treatment-day counts.
+
 ## Where the text comes from
 
 Each note's clinical content comes from the case section of a published case report in the PubMed Central open-access

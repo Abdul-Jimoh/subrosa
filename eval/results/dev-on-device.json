@@ -1,35 +1,36 @@
 {
   "mode": "on-device",
-  "ranAt": "2026-11-23T17:14:58.838Z",
+  "split": "dev",
+  "ranAt": "2026-11-23T20:14:47.318Z",
   "environment": "Chrome/157.0.0.0; MacIntel; 8 cores; deviceMemory 8 GB",
   "metrics": {
     "cases": 14,
     "gold": 138,
-    "detected": 162,
-    "truePositiveSpans": 132,
-    "precision": 0.8148148148148148,
-    "recall": 0.9347826086956522,
-    "leakedIdentifiers": 9,
-    "leakRate": 0.06521739130434782,
-    "casesWithLeaks": 7,
+    "detected": 143,
+    "truePositiveSpans": 138,
+    "precision": 0.965034965034965,
+    "recall": 0.9927536231884058,
+    "leakedIdentifiers": 1,
+    "leakRate": 0.007246376811594203,
+    "casesWithLeaks": 1,
     "byType": {
       "NAME": {
         "total": 46,
-        "masked": 45,
+        "masked": 46,
         "partial": 0,
-        "missed": 1,
-        "leaked": 1,
-        "typeMatch": 45,
-        "recall": 0.9782608695652174
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 46,
+        "recall": 1
       },
       "LOCATION": {
         "total": 25,
-        "masked": 22,
-        "partial": 2,
-        "missed": 1,
-        "leaked": 3,
-        "typeMatch": 24,
-        "recall": 0.88
+        "masked": 24,
+        "partial": 1,
+        "missed": 0,
+        "leaked": 1,
+        "typeMatch": 25,
+        "recall": 0.96
       },
       "DATE": {
         "total": 29,
@@ -37,17 +38,17 @@
         "partial": 0,
         "missed": 0,
         "leaked": 0,
-        "typeMatch": 26,
+        "typeMatch": 28,
         "recall": 1
       },
       "AGE": {
         "total": 1,
-        "masked": 0,
+        "masked": 1,
         "partial": 0,
-        "missed": 1,
-        "leaked": 1,
-        "typeMatch": 0,
-        "recall": 0
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 1,
+        "recall": 1
       },
       "PHONE": {
         "total": 11,
@@ -64,7 +65,7 @@
         "partial": 0,
         "missed": 0,
         "leaked": 0,
-        "typeMatch": 1,
+        "typeMatch": 2,
         "recall": 1
       },
       "EMAIL": {
@@ -87,21 +88,21 @@
       },
       "MRN": {
         "total": 4,
-        "masked": 3,
+        "masked": 4,
         "partial": 0,
-        "missed": 1,
-        "leaked": 1,
-        "typeMatch": 2,
-        "recall": 0.75
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 4,
+        "recall": 1
       },
       "HEALTH_PLAN": {
         "total": 4,
-        "masked": 2,
+        "masked": 4,
         "partial": 0,
-        "missed": 2,
-        "leaked": 2,
-        "typeMatch": 2,
-        "recall": 0.5
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 4,
+        "recall": 1
       },
       "ACCOUNT": {
         "total": 1,
@@ -123,12 +124,12 @@
       },
       "VEHICLE": {
         "total": 1,
-        "masked": 0,
+        "masked": 1,
         "partial": 0,
-        "missed": 1,
-        "leaked": 1,
-        "typeMatch": 0,
-        "recall": 0
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 1,
+        "recall": 1
       },
       "DEVICE": {
         "total": 2,
@@ -136,7 +137,7 @@
         "partial": 0,
         "missed": 0,
         "leaked": 0,
-        "typeMatch": 1,
+        "typeMatch": 2,
         "recall": 1
       },
       "URL": {
@@ -170,292 +171,51 @@
   },
   "misses": [
     {
-      "caseId": "03-aiha-child",
-      "type": "MRN",
-      "value": "PH-88213",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "05-port-malposition",
-      "type": "HEALTH_PLAN",
-      "value": "1234 140859",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "07-cerebellar-ed",
-      "type": "NAME",
-      "value": "Imani",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "07-cerebellar-ed",
-      "type": "VEHICLE",
-      "value": "8KDL217",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "type": "LOCATION",
-      "value": "Mühlgasse 14",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "type": "LOCATION",
-      "value": "6020 Innsbruck",
-      "coverage": "partial",
-      "leaked": true
-    },
-    {
-      "caseId": "10-covid-lymphoma",
-      "type": "HEALTH_PLAN",
-      "value": "118 402 637",
-      "coverage": "missed",
-      "leaked": true
-    },
-    {
       "caseId": "11-waldenstrom",
       "type": "LOCATION",
       "value": "Cedar Pharmacy on Warren Ave",
       "coverage": "partial",
-      "leaked": true
-    },
-    {
-      "caseId": "14-fnd-bypass",
-      "type": "AGE",
-      "value": "94",
-      "coverage": "missed",
       "leaked": true
     }
   ],
   "falsePositives": [
     {
       "caseId": "01-tamponade",
-      "start": 1436,
-      "end": 1460,
+      "start": 805,
+      "end": 817,
       "type": "LOCATION",
-      "value": "800 mL hemorrhagic fluid"
+      "value": "500 x 10^9/L"
     },
     {
       "caseId": "01-tamponade",
-      "start": 1477,
-      "end": 1487,
+      "start": 877,
+      "end": 880,
       "type": "LOCATION",
-      "value": "Cardiology"
+      "value": "PCI"
     },
     {
-      "caseId": "02-hit-dialysis",
-      "start": 53,
-      "end": 63,
+      "caseId": "01-tamponade",
+      "start": 926,
+      "end": 929,
       "type": "LOCATION",
-      "value": "renal ward"
+      "value": "LAD"
     },
     {
-      "caseId": "02-hit-dialysis",
-      "start": 81,
-      "end": 84,
-      "type": "ID",
-      "value": "69F"
-    },
-    {
-      "caseId": "02-hit-dialysis",
-      "start": 1327,
-      "end": 1333,
-      "type": "ID",
-      "value": "Sunday"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 491,
-      "end": 493,
-      "type": "LOCATION",
-      "value": "CK"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 520,
-      "end": 523,
-      "type": "LOCATION",
-      "value": "LDH"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 525,
-      "end": 533,
-      "type": "LOCATION",
-      "value": "aldolase"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 535,
-      "end": 545,
-      "type": "LOCATION",
-      "value": "troponin T"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 573,
-      "end": 583,
-      "type": "LOCATION",
-      "value": "troponin I"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 630,
-      "end": 644,
-      "type": "LOCATION",
-      "value": "SRP antibodies"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 679,
-      "end": 682,
-      "type": "LOCATION",
-      "value": "ANA"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 889,
-      "end": 896,
-      "type": "LOCATION",
-      "value": "deltoid"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 901,
-      "end": 917,
-      "type": "LOCATION",
-      "value": "vastus lateralis"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 1153,
-      "end": 1155,
-      "type": "LOCATION",
-      "value": "CK"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 1169,
-      "end": 1173,
-      "type": "LOCATION",
-      "value": "IVIG"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 1271,
-      "end": 1278,
-      "type": "LOCATION",
-      "value": "FDG-PET"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 1342,
-      "end": 1346,
-      "type": "LOCATION",
-      "value": "ALK+"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 1348,
-      "end": 1353,
-      "type": "LOCATION",
-      "value": "CD30+"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 1414,
-      "end": 1430,
-      "type": "LOCATION",
-      "value": "haemato-oncology"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 1449,
-      "end": 1460,
-      "type": "LOCATION",
-      "value": "brentuximab"
-    },
-    {
-      "caseId": "08-myopathy-letter",
-      "start": 1466,
-      "end": 1469,
-      "type": "LOCATION",
-      "value": "CHP"
-    },
-    {
-      "caseId": "10-covid-lymphoma",
-      "start": 66,
-      "end": 68,
-      "type": "ID",
-      "value": "81"
-    },
-    {
-      "caseId": "10-covid-lymphoma",
-      "start": 195,
-      "end": 201,
+      "caseId": "04-psoriasis-pregnancy",
+      "start": 1612,
+      "end": 1619,
       "type": "NAME",
-      "value": "R-CHOP"
+      "value": "partner"
     },
     {
-      "caseId": "10-covid-lymphoma",
-      "start": 1165,
-      "end": 1182,
+      "caseId": "04-psoriasis-pregnancy",
+      "start": 1665,
+      "end": 1672,
       "type": "NAME",
-      "value": "hematology clinic"
-    },
-    {
-      "caseId": "12-cpan-biopsy",
-      "start": 1088,
-      "end": 1090,
-      "type": "ID",
-      "value": "MD"
-    },
-    {
-      "caseId": "13-pneumocephalus",
-      "start": 592,
-      "end": 600,
-      "type": "LOCATION",
-      "value": "10 years"
-    },
-    {
-      "caseId": "14-fnd-bypass",
-      "start": 64,
-      "end": 67,
-      "type": "ID",
-      "value": "60s"
-    },
-    {
-      "caseId": "14-fnd-bypass",
-      "start": 71,
-      "end": 74,
-      "type": "NAME",
-      "value": "CAD"
-    },
-    {
-      "caseId": "14-fnd-bypass",
-      "start": 1420,
-      "end": 1432,
-      "type": "LOCATION",
-      "value": "nursing home"
+      "value": "partner"
     }
   ],
   "typeMismatches": [
-    {
-      "caseId": "01-tamponade",
-      "type": "FAX",
-      "value": "(312) 555-0143"
-    },
-    {
-      "caseId": "02-hit-dialysis",
-      "type": "MRN",
-      "value": "ZY2022-004571"
-    },
     {
       "caseId": "08-myopathy-letter",
       "type": "PHONE",
@@ -464,22 +224,7 @@
     {
       "caseId": "10-covid-lymphoma",
       "type": "DATE",
-      "value": "March of 2020"
-    },
-    {
-      "caseId": "10-covid-lymphoma",
-      "type": "DATE",
-      "value": "February of 2022"
-    },
-    {
-      "caseId": "10-covid-lymphoma",
-      "type": "DATE",
       "value": "September"
-    },
-    {
-      "caseId": "13-pneumocephalus",
-      "type": "DEVICE",
-      "value": "TR-2209-4471"
     }
   ],
   "cases": [
@@ -490,12 +235,16 @@
       "unlocated": [
         {
           "text": "312-555-0142",
-          "type": "LOCATION"
+          "type": "ID"
+        },
+        {
+          "text": "312-555-0143",
+          "type": "ID"
         }
       ],
       "timings": {
-        "patternsMs": 11.8,
-        "modelMs": 21988
+        "patternsMs": 12.4,
+        "modelMs": 24324.5
       },
       "chars": 1566
     },
@@ -505,8 +254,8 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 0.8,
-        "modelMs": 12943
+        "patternsMs": 2,
+        "modelMs": 15134.5
       },
       "chars": 1335
     },
@@ -516,8 +265,8 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 0.8,
-        "modelMs": 5421.5
+        "patternsMs": 2.1,
+        "modelMs": 7917.7
       },
       "chars": 1373
     },
@@ -527,8 +276,8 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 0.3,
-        "modelMs": 8843.6
+        "patternsMs": 0.5,
+        "modelMs": 5217.3
       },
       "chars": 1695
     },
@@ -538,8 +287,8 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 35.3,
-        "modelMs": 8854.5
+        "patternsMs": 15,
+        "modelMs": 4469
       },
       "chars": 1259
     },
@@ -549,8 +298,8 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 0.9,
-        "modelMs": 3840.6
+        "patternsMs": 0.8,
+        "modelMs": 5095.4
       },
       "chars": 1520
     },
@@ -558,15 +307,10 @@
       "id": "07-cerebellar-ed",
       "modelStatus": "complete",
       "chunkErrors": [],
-      "unlocated": [
-        {
-          "text": "Aaliyah Brooks",
-          "type": "NAME"
-        }
-      ],
+      "unlocated": [],
       "timings": {
-        "patternsMs": 5.6,
-        "modelMs": 9728.3
+        "patternsMs": 0.9,
+        "modelMs": 5572.6
       },
       "chars": 1427
     },
@@ -576,8 +320,8 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 12.1,
-        "modelMs": 20490.1
+        "patternsMs": 0.4,
+        "modelMs": 7053.9
       },
       "chars": 1572
     },
@@ -587,8 +331,8 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 2.5,
-        "modelMs": 6047.4
+        "patternsMs": 0.7,
+        "modelMs": 5734.9
       },
       "chars": 1171
     },
@@ -598,8 +342,8 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 1.6,
-        "modelMs": 11139.7
+        "patternsMs": 1,
+        "modelMs": 8998.4
       },
       "chars": 1218
     },
@@ -607,10 +351,15 @@
       "id": "11-waldenstrom",
       "modelStatus": "complete",
       "chunkErrors": [],
-      "unlocated": [],
+      "unlocated": [
+        {
+          "text": "Tom",
+          "type": "NAME"
+        }
+      ],
       "timings": {
-        "patternsMs": 2.2,
-        "modelMs": 5196.4
+        "patternsMs": 0.4,
+        "modelMs": 6303.5
       },
       "chars": 1423
     },
@@ -620,8 +369,8 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 0.2,
-        "modelMs": 5633.4
+        "patternsMs": 0.4,
+        "modelMs": 5095.6
       },
       "chars": 1171
     },
@@ -629,19 +378,10 @@
       "id": "13-pneumocephalus",
       "modelStatus": "complete",
       "chunkErrors": [],
-      "unlocated": [
-        {
-          "text": "Mehmet Y",
-          "type": "NAME"
-        },
-        {
-          "text": "Ayd",
-          "type": "NAME"
-        }
-      ],
+      "unlocated": [],
       "timings": {
         "patternsMs": 0.7,
-        "modelMs": 6289.9
+        "modelMs": 5705.5
       },
       "chars": 1193
     },
@@ -651,8 +391,8 @@
       "chunkErrors": [],
       "unlocated": [],
       "timings": {
-        "patternsMs": 0.4,
-        "modelMs": 7493.2
+        "patternsMs": 0.6,
+        "modelMs": 5585.5
       },
       "chars": 1580
     }

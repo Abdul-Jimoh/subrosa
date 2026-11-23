@@ -1,0 +1,347 @@
+{
+  "mode": "on-device",
+  "split": "heldout",
+  "ranAt": "2026-11-23T20:15:46.720Z",
+  "environment": "Chrome/157.0.0.0; MacIntel; 8 cores; deviceMemory 8 GB",
+  "metrics": {
+    "cases": 8,
+    "gold": 84,
+    "detected": 92,
+    "truePositiveSpans": 81,
+    "precision": 0.8804347826086957,
+    "recall": 0.9404761904761905,
+    "leakedIdentifiers": 5,
+    "leakRate": 0.05952380952380952,
+    "casesWithLeaks": 4,
+    "byType": {
+      "NAME": {
+        "total": 29,
+        "masked": 28,
+        "partial": 0,
+        "missed": 1,
+        "leaked": 1,
+        "typeMatch": 28,
+        "recall": 0.9655172413793104
+      },
+      "LOCATION": {
+        "total": 24,
+        "masked": 23,
+        "partial": 1,
+        "missed": 0,
+        "leaked": 1,
+        "typeMatch": 22,
+        "recall": 0.9583333333333334
+      },
+      "DATE": {
+        "total": 10,
+        "masked": 10,
+        "partial": 0,
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 10,
+        "recall": 1
+      },
+      "AGE": {
+        "total": 1,
+        "masked": 1,
+        "partial": 0,
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 1,
+        "recall": 1
+      },
+      "PHONE": {
+        "total": 5,
+        "masked": 4,
+        "partial": 0,
+        "missed": 1,
+        "leaked": 1,
+        "typeMatch": 1,
+        "recall": 0.8
+      },
+      "FAX": {
+        "total": 1,
+        "masked": 1,
+        "partial": 0,
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 0,
+        "recall": 1
+      },
+      "EMAIL": {
+        "total": 2,
+        "masked": 2,
+        "partial": 0,
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 2,
+        "recall": 1
+      },
+      "MRN": {
+        "total": 4,
+        "masked": 3,
+        "partial": 1,
+        "missed": 0,
+        "leaked": 1,
+        "typeMatch": 3,
+        "recall": 0.75
+      },
+      "HEALTH_PLAN": {
+        "total": 4,
+        "masked": 4,
+        "partial": 0,
+        "missed": 0,
+        "leaked": 0,
+        "typeMatch": 4,
+        "recall": 1
+      },
+      "ID": {
+        "total": 4,
+        "masked": 3,
+        "partial": 0,
+        "missed": 1,
+        "leaked": 1,
+        "typeMatch": 3,
+        "recall": 0.75
+      }
+    }
+  },
+  "misses": [
+    {
+      "caseId": "h01-cor-triatriatum",
+      "type": "PHONE",
+      "value": "(02) 2555-0187",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h02-aps1-icu",
+      "type": "NAME",
+      "value": "Priya",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h04-rcvs",
+      "type": "MRN",
+      "value": "20230729-0316",
+      "coverage": "partial",
+      "leaked": true
+    },
+    {
+      "caseId": "h07-tfcc-resident",
+      "type": "ID",
+      "value": "OH-25-0612",
+      "coverage": "missed",
+      "leaked": true
+    },
+    {
+      "caseId": "h07-tfcc-resident",
+      "type": "LOCATION",
+      "value": "Block C, Riverside Residence",
+      "coverage": "partial",
+      "leaked": true
+    }
+  ],
+  "falsePositives": [
+    {
+      "caseId": "h02-aps1-icu",
+      "start": 1064,
+      "end": 1072,
+      "type": "LOCATION",
+      "value": "Trillium"
+    },
+    {
+      "caseId": "h03-excor-child",
+      "start": 1235,
+      "end": 1244,
+      "type": "NAME",
+      "value": "Community"
+    },
+    {
+      "caseId": "h06-acnes",
+      "start": 1005,
+      "end": 1008,
+      "type": "LOCATION",
+      "value": "RUQ"
+    },
+    {
+      "caseId": "h06-acnes",
+      "start": 1040,
+      "end": 1043,
+      "type": "NAME",
+      "value": "TAP"
+    },
+    {
+      "caseId": "h06-acnes",
+      "start": 1197,
+      "end": 1202,
+      "type": "NAME",
+      "value": "ACNES"
+    },
+    {
+      "caseId": "h08-radiotherapy-vaccine",
+      "start": 457,
+      "end": 473,
+      "type": "ID",
+      "value": "COVID-19 vaccine"
+    },
+    {
+      "caseId": "h08-radiotherapy-vaccine",
+      "start": 475,
+      "end": 486,
+      "type": "ID",
+      "value": "tozinameran"
+    },
+    {
+      "caseId": "h08-radiotherapy-vaccine",
+      "start": 513,
+      "end": 521,
+      "type": "ID",
+      "value": "RT day 3"
+    },
+    {
+      "caseId": "h08-radiotherapy-vaccine",
+      "start": 526,
+      "end": 532,
+      "type": "ID",
+      "value": "day 19"
+    },
+    {
+      "caseId": "h08-radiotherapy-vaccine",
+      "start": 796,
+      "end": 799,
+      "type": "ID",
+      "value": "190"
+    },
+    {
+      "caseId": "h08-radiotherapy-vaccine",
+      "start": 869,
+      "end": 886,
+      "type": "NAME",
+      "value": "Meniere's disease"
+    }
+  ],
+  "typeMismatches": [
+    {
+      "caseId": "h03-excor-child",
+      "type": "PHONE",
+      "value": "07700 900461"
+    },
+    {
+      "caseId": "h03-excor-child",
+      "type": "LOCATION",
+      "value": "Lambeth Children's Community Nursing Team"
+    },
+    {
+      "caseId": "h04-rcvs",
+      "type": "PHONE",
+      "value": "139 5550 3318"
+    },
+    {
+      "caseId": "h06-acnes",
+      "type": "LOCATION",
+      "value": "T2N 3P9"
+    },
+    {
+      "caseId": "h06-acnes",
+      "type": "FAX",
+      "value": "403-555-0191"
+    },
+    {
+      "caseId": "h08-radiotherapy-vaccine",
+      "type": "PHONE",
+      "value": "03-5555-0142"
+    }
+  ],
+  "cases": [
+    {
+      "id": "h01-cor-triatriatum",
+      "modelStatus": "complete",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 0.8,
+        "modelMs": 4515.3
+      },
+      "chars": 1403
+    },
+    {
+      "id": "h02-aps1-icu",
+      "modelStatus": "complete",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 5.6,
+        "modelMs": 8393.3
+      },
+      "chars": 1392
+    },
+    {
+      "id": "h03-excor-child",
+      "modelStatus": "complete",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 0.5,
+        "modelMs": 8406.7
+      },
+      "chars": 1318
+    },
+    {
+      "id": "h04-rcvs",
+      "modelStatus": "complete",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 0.9,
+        "modelMs": 9619.9
+      },
+      "chars": 1205
+    },
+    {
+      "id": "h05-breast-centenarian",
+      "modelStatus": "complete",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 0.5,
+        "modelMs": 6815.1
+      },
+      "chars": 1414
+    },
+    {
+      "id": "h06-acnes",
+      "modelStatus": "complete",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 4.2,
+        "modelMs": 7355.6
+      },
+      "chars": 1257
+    },
+    {
+      "id": "h07-tfcc-resident",
+      "modelStatus": "complete",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 0.9,
+        "modelMs": 3867.9
+      },
+      "chars": 1286
+    },
+    {
+      "id": "h08-radiotherapy-vaccine",
+      "modelStatus": "complete",
+      "chunkErrors": [],
+      "unlocated": [],
+      "timings": {
+        "patternsMs": 0.6,
+        "modelMs": 10284.4
+      },
+      "chars": 1227
+    }
+  ]
+}

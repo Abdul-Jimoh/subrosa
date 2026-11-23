@@ -85,7 +85,7 @@ function timingLine(r: EvalResult): string {
   const p = r.cases.map((c) => c.timings.patternsMs);
   const m = r.cases.map((c) => c.timings.modelMs);
   const chars = median(r.cases.map((c) => c.chars));
-  const base = `Time per note (median, ${Math.round(chars)} chars): patterns ${median(p)} ms`;
+  const base = `Time per note (median, ${Math.round(chars)} chars): patterns ${median(p).toFixed(2)} ms`;
   return r.mode === "on-device" ? `${base}, on-device model ${(median(m) / 1000).toFixed(1)} s (max ${(Math.max(...m) / 1000).toFixed(1)} s)` : base;
 }
 
