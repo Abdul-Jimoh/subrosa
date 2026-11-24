@@ -103,6 +103,17 @@ describe("prepareRequest", () => {
     expect(findLeaks("Ref [XQ_4821] seen.", []).map((l) => l.rule)).toContain("unissued-placeholder");
   });
 
+  it.each(["\u{1F600}\u{1F600}\u{1F600} Jane Roe_00482913 seen.", "\u{1D400}\u{1D400} Jane Roe_SSN_123_45_6789"])(
+    "keeps protecting the right characters after emoji and other non-BMP text: %s",
+    (note) => {
+      expect(() => prepareRequest({ ...base, note, noteSpans: [span(note, "Jane Roe", "NAME")] })).toThrow(RequestBlockedError);
+    },
+  );
+
+  it.each(["SSN 123‑45‑6789", "SSN 123–45–6789"])("reads unicode dashes as hyphens: %s", (note) => {
+    expect(() => prepareRequest({ ...base, note, noteSpans: [] })).toThrow(RequestBlockedError);
+  });
+
   it("requires consent to be exactly true", () => {
     expect(() => prepareRequest({ ...base, detection: "failed", safeModeConsent: "yes" as unknown as boolean })).toThrow(/confirm/);
   });

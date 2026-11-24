@@ -27,7 +27,12 @@ export function findLeaks(input: string, entities: Entity[]): Leak[] {
   // Outside the placeholders redact() issued, underscores, square and curly brackets become spaces (same length, so
   // offsets hold). "_" is a word character, so without this "[MRN_00482913]", "mrn_00482913", "{SSN_123_45_6789}"
   // or "ROE_1" would hide a value from every word-bounded check below.
-  const redacted = Array.from(input, (ch, i) => (!insidePlaceholder.has(i) && /[_[\]{}]/.test(ch) ? " " : ch)).join("");
+  // Indexed in UTF-16 units (replace's offset), like insidePlaceholder: Array.from would count code points, and each
+  // emoji before a placeholder would shift the protected window. Unicode dashes and minus become "-" so the SSN,
+  // phone and date rules read "123‑45‑6789" (non-breaking hyphens) as they would "123-45-6789".
+  const redacted = input
+    .replace(/[_[\]{}]/g, (ch, off: number) => (insidePlaceholder.has(off) ? ch : " "))
+    .replace(/[‐-―−]/g, "-");
   // Backup rule: a long number in anything shaped like a placeholder we never issued is a value, not a counter.
   for (const m of input.matchAll(/[[{]\s*[A-Za-z]+(?:_[A-Za-z]+)*_(\d{4,})\s*[\]}]/g)) {
     if (issued.has(m[0])) continue;
