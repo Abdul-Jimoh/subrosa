@@ -30,7 +30,7 @@ vi.mock("firebase/ai", () => ({
 
 const { createCloudRunner, CloudTaskError } = await import("../src/ai/cloud");
 const { Ledger } = await import("../src/core/ledger");
-const { prepareRequest } = await import("../src/core/request");
+const { prepareRequest, PLACEHOLDER_RULES } = await import("../src/core/request");
 const { DEFAULT_SETTINGS } = await import("../src/ai/settings");
 
 const NOTE = "Patient Jane Roe has chest pain.";
@@ -52,7 +52,12 @@ describe("cloud runner", () => {
     ledgerRef = ledger;
     const seen: string[] = [];
     const r = await createCloudRunner({} as never, ledger).run(prepared(), DEFAULT_SETTINGS, { onText: (t) => seen.push(t) });
+    const p = prepared();
     expect(sdk.params[0]).toMatchObject({ mode: "only_in_cloud", inCloudParams: { model: DEFAULT_SETTINGS.model } });
+    // Exactly the sealed text, and exactly what the ledger shows: nothing added on the way out.
+    expect((sdk.params[0] as { inCloudParams: { systemInstruction: string } }).inCloudParams.systemInstruction).toBe(PLACEHOLDER_RULES);
+    expect(sdk.prompts[0]).toBe(p.payload.prompt);
+    expect(ledger.list()[0]!.sent).toMatchObject({ prompt: sdk.prompts[0], systemInstruction: PLACEHOLDER_RULES });
     expect(sdk.prompts[0]).not.toContain("Jane");
     expect(sdk.ledgerAtSend).toEqual(["sending"]);
     expect(seen).toEqual(["[NAME_1] has chest pain."]);

@@ -16,11 +16,21 @@ export interface Leak {
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const PLACEHOLDER = /\[[A-Z]+(?:_[A-Z]+)*_\d+\]/g;
 
-export function findLeaks(redacted: string, entities: Entity[]): Leak[] {
+export function findLeaks(input: string, entities: Entity[]): Leak[] {
   const leaks: Leak[] = [];
+  const issued = new Set(entities.map((e) => e.placeholder));
   const insidePlaceholder = new Set<number>();
+  // Only placeholders redact() issued are skipped. Anything else shaped like one ("[MRN_00482913]") is opened up
+  // (brackets and underscores become spaces, same length) so the checks below see the value inside it.
+  const redacted = input.replace(PLACEHOLDER, (m) => (issued.has(m) ? m : m.replace(/[[\]_]/g, " ")));
   for (const m of redacted.matchAll(PLACEHOLDER)) {
     for (let i = m.index; i < m.index + m[0].length; i++) insidePlaceholder.add(i);
+  }
+  for (const m of input.matchAll(PLACEHOLDER)) {
+    if (issued.has(m[0])) continue;
+    // A long number in a placeholder we never issued is a value, not a counter.
+    const digits = /_(\d{4,})\]$/.exec(m[0]);
+    if (digits) leaks.push({ text: m[0], start: m.index, end: m.index + m[0].length, reason: "pattern", rule: "unissued-placeholder" });
   }
 
   for (const e of entities) {

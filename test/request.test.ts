@@ -83,6 +83,29 @@ describe("prepareRequest", () => {
     expect(p.payload.prompt.match(/"""/g)).toHaveLength(2);
   });
 
+  it.each([0, 1, 2, 3, 4])("blocks when detection misses identifier #%i (the gate, not redaction, catches it)", (i) => {
+    expect(() => prepareRequest({ ...base, noteSpans: noteSpans.filter((_, j) => j !== i) })).toThrow(RequestBlockedError);
+  });
+
+  it.each(["[MRN_00482913]", "[PHONE_5552017788]", "[ID_123456789]", "[JANE_ROE_1]"])(
+    "blocks identifier text dressed up as a placeholder: %s",
+    (fake) => {
+      const note = `Patient Jane Roe, ref ${fake}.`;
+      expect(() => prepareRequest({ ...base, note, noteSpans: [span(note, "Jane Roe", "NAME")] })).toThrow(RequestBlockedError);
+    },
+  );
+
+  it("requires consent to be exactly true", () => {
+    expect(() => prepareRequest({ ...base, detection: "failed", safeModeConsent: "yes" as unknown as boolean })).toThrow(/confirm/);
+  });
+
+  it("never reuses a number the note already contains in any form, so restoring leaves the note's text alone", () => {
+    const note = "Template field [Name_1] left blank. Patient Jane Roe.";
+    const p = prepareRequest({ ...base, note, noteSpans: [span(note, "Jane Roe", "NAME")] });
+    expect(p.entities[0]!.placeholder).toBe("[NAME_2]");
+    expect(completeRequest(p, "Field [Name_1]; patient [NAME_2].").rehydration.text).toBe("Field [Name_1]; patient Jane Roe.");
+  });
+
   it("does not treat a look-alike object as sealed", () => {
     const p = prepareRequest(base);
     expect(isSealed({ ...p.payload })).toBe(false);

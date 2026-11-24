@@ -22,7 +22,7 @@ export interface CloudResult extends CompletedRequest {
 }
 
 export interface CloudRunner {
-  run(prepared: PreparedRequest, settings: CloudSettings, opts?: { onText?: (rawSoFar: string) => void }): Promise<CloudResult>;
+  run(prepared: PreparedRequest, settings: CloudSettings, opts?: { onText?: (raw: string) => void }): Promise<CloudResult>;
 }
 
 export function createCloudRunner(ai: AI, ledger: Ledger): CloudRunner {

@@ -92,6 +92,9 @@ export function redact(note: string, spans: Span[]): Redaction {
   }
 
   const groups = groupEntities(note, sorted);
+  // Placeholder-like text already in the note, in any form rehydrate() would accept ("[Name_1]", "NAME 1"), so a
+  // number is never reused and restoring can't rewrite the note's own text.
+  const inNote = new Set(Array.from(note.matchAll(LOOSE), (m) => `[${(m[1] ?? m[3]!).toUpperCase().replace(/ /g, "_")}_${m[2] ?? m[4]}]`));
   const ordered = Array.from(new Set(groups.values())).sort((a, b) => a.firstStart - b.firstStart);
   const counters = new Map<PhiType, number>();
   const placeholderOf = new Map<Group, string>();
@@ -100,7 +103,7 @@ export function redact(note: string, spans: Span[]): Redaction {
     // Skip numbers whose placeholder text already appears in the note, so restoring can't touch the note's own text.
     let n = counters.get(g.type) ?? 0;
     let ph: string;
-    do ph = `[${g.type}_${++n}]`; while (note.includes(ph));
+    do ph = `[${g.type}_${++n}]`; while (inNote.has(ph));
     counters.set(g.type, n);
     placeholderOf.set(g, ph);
     const surfaces = Array.from(g.surfaces.values());
