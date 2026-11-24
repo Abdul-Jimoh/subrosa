@@ -18,16 +18,11 @@ vi.mock("firebase/ai", () => ({
   getGenerativeModel: (_ai: unknown, params: unknown) => {
     sdk.params.push(params);
     return {
-      generateContentStream: async (prompt: string) => {
+      generateContent: async (prompt: string) => {
         sdk.ledgerAtSend.push(ledgerRef?.list()[0]?.outcome ?? "none");
         sdk.prompts.push(prompt);
         if (sdk.fail) throw new Error("HTTP 429 quota");
-        return {
-          stream: (async function* () {
-            for (const c of sdk.chunks) yield { text: () => c };
-          })(),
-          response: Promise.resolve({ inferenceSource: sdk.source }),
-        };
+        return { response: { inferenceSource: sdk.source, text: () => sdk.chunks.join("") } };
       },
     };
   },
@@ -60,7 +55,7 @@ describe("cloud runner", () => {
     expect(sdk.params[0]).toMatchObject({ mode: "only_in_cloud", inCloudParams: { model: DEFAULT_SETTINGS.model } });
     expect(sdk.prompts[0]).not.toContain("Jane");
     expect(sdk.ledgerAtSend).toEqual(["sending"]);
-    expect(seen).toEqual(["[NAME_1] has ", "[NAME_1] has chest pain."]);
+    expect(seen).toEqual(["[NAME_1] has chest pain."]);
     expect(r.rehydration.text).toBe("Jane Roe has chest pain.");
     expect(ledger.list()[0]).toMatchObject({ outcome: "sent", inferenceSource: "in_cloud", received: "[NAME_1] has chest pain." });
   });

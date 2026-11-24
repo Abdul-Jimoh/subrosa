@@ -1,5 +1,5 @@
 /**
- * Runs a task on Gemini in the cloud through Firebase AI Logic (ONLY_IN_CLOUD). It accepts only a payload sealed by
+ * Runs a task on Gemini in the cloud through Firebase AI Logic (ONLY_IN_CLOUD, one non-streamed call). It accepts only a payload sealed by
  * `prepareRequest`, which has passed the leak check, and it records the request in the ledger BEFORE sending, so the
  * ledger can't miss anything that left. App Check (set up in firebase.ts) guards the call.
  */
@@ -44,13 +44,11 @@ export function createCloudRunner(ai: AI, ledger: Ledger): CloudRunner {
       ledger.add(entry);
       const t0 = performance.now();
       try {
-        const stream = await model.generateContentStream(payload.prompt);
-        let raw = "";
-        for await (const chunk of stream.stream) {
-          raw += chunk.text();
-          opts.onText?.(raw);
-        }
-        const response = await stream.response;
+        // Not streamed: with firebase 13.4.0 the streamed reply from the cloud failed to parse at the end of every
+        // live run (2026-11-24, "AI/parse-failed"), losing the answer. A plain call worked in phase 0.
+        const { response } = await model.generateContent(payload.prompt);
+        const raw = response.text();
+        opts.onText?.(raw);
         const source = (response as { inferenceSource?: string }).inferenceSource ?? "unknown";
         if (source !== InferenceSource.IN_CLOUD) {
           // Not a privacy problem (the payload is redacted), but the ledger must not claim something it can't show.
