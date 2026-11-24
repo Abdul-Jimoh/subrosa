@@ -87,13 +87,21 @@ describe("prepareRequest", () => {
     expect(() => prepareRequest({ ...base, noteSpans: noteSpans.filter((_, j) => j !== i) })).toThrow(RequestBlockedError);
   });
 
-  it.each(["[MRN_00482913]", "[PHONE_5552017788]", "[ID_123456789]", "[JANE_ROE_1]"])(
+  it.each([
+    "[MRN_00482913]", "[PHONE_5552017788]", "[ID_123456789]", "[JANE_ROE_1]", "MRN_00482913", "[mrn_00482913]",
+    "{MRN_00482913}", "[PHONE_555_201_7788]", "[SSN_123_45_6789]", "JANE_ROE_1", "[jane_roe_1]",
+  ])(
     "blocks identifier text dressed up as a placeholder: %s",
     (fake) => {
       const note = `Patient Jane Roe, ref ${fake}.`;
       expect(() => prepareRequest({ ...base, note, noteSpans: [span(note, "Jane Roe", "NAME")] })).toThrow(RequestBlockedError);
     },
   );
+
+  it("flags a long number in an unissued placeholder even when nothing else would (backup rule)", async () => {
+    const { findLeaks } = await import("../src/core/verify");
+    expect(findLeaks("Ref [XQ_4821] seen.", []).map((l) => l.rule)).toContain("unissued-placeholder");
+  });
 
   it("requires consent to be exactly true", () => {
     expect(() => prepareRequest({ ...base, detection: "failed", safeModeConsent: "yes" as unknown as boolean })).toThrow(/confirm/);

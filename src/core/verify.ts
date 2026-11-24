@@ -20,17 +20,18 @@ export function findLeaks(input: string, entities: Entity[]): Leak[] {
   const leaks: Leak[] = [];
   const issued = new Set(entities.map((e) => e.placeholder));
   const insidePlaceholder = new Set<number>();
-  // Only placeholders redact() issued are skipped. Anything else shaped like one ("[MRN_00482913]") is opened up
-  // (brackets and underscores become spaces, same length) so the checks below see the value inside it.
-  const redacted = input.replace(PLACEHOLDER, (m) => (issued.has(m) ? m : m.replace(/[[\]_]/g, " ")));
-  for (const m of redacted.matchAll(PLACEHOLDER)) {
+  for (const m of input.matchAll(PLACEHOLDER)) {
+    if (!issued.has(m[0])) continue;
     for (let i = m.index; i < m.index + m[0].length; i++) insidePlaceholder.add(i);
   }
-  for (const m of input.matchAll(PLACEHOLDER)) {
+  // Outside the placeholders redact() issued, underscores, square and curly brackets become spaces (same length, so
+  // offsets hold). "_" is a word character, so without this "[MRN_00482913]", "mrn_00482913", "{SSN_123_45_6789}"
+  // or "ROE_1" would hide a value from every word-bounded check below.
+  const redacted = Array.from(input, (ch, i) => (!insidePlaceholder.has(i) && /[_[\]{}]/.test(ch) ? " " : ch)).join("");
+  // Backup rule: a long number in anything shaped like a placeholder we never issued is a value, not a counter.
+  for (const m of input.matchAll(/[[{]\s*[A-Za-z]+(?:_[A-Za-z]+)*_(\d{4,})\s*[\]}]/g)) {
     if (issued.has(m[0])) continue;
-    // A long number in a placeholder we never issued is a value, not a counter.
-    const digits = /_(\d{4,})\]$/.exec(m[0]);
-    if (digits) leaks.push({ text: m[0], start: m.index, end: m.index + m[0].length, reason: "pattern", rule: "unissued-placeholder" });
+    leaks.push({ text: m[0], start: m.index, end: m.index + m[0].length, reason: "pattern", rule: "unissued-placeholder" });
   }
 
   for (const e of entities) {
