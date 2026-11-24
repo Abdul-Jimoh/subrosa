@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Subrosa cloud task</title>
+    <style>
+      body { font: 14px/1.5 ui-monospace, Menlo, monospace; margin: 24px; max-width: 1100px; background: #fff; color: #111; }
+      button, select, input, textarea { font: inherit; }
+      button { margin: 6px 8px 6px 0; padding: 6px 10px; cursor: pointer; }
+      textarea { width: 100%; height: 180px; }
+      input[type="text"] { width: 70%; }
+      pre { background: #f4f4f4; padding: 12px; white-space: pre-wrap; word-break: break-word; }
+      mark { background: #d6f5dd; }
+      .bad { color: #a8071a; } .ok { color: #0a6b2d; }
+    </style>
+  </head>
+  <body>
+    <h1>Cloud task, end to end (dev only)</h1>
+    <p>Detects identifiers on the device, sends only the redacted prompt to Gemini (ONLY_IN_CLOUD), restores the answer
+      locally and logs the request in the ledger. The sample notes are the test-set notes: clinical text from CC BY case
+      reports with synthetic identifiers. Don't paste real patient data into a dev page.</p>
+    <div>
+      <label>Sample <select id="sample"></select></label>
+      <label>Task <select id="task"></select></label>
+    </div>
+    <textarea id="note"></textarea>
+    <div><label>Question <input id="question" type="text" placeholder="for the question task" /></label></div>
+    <div><label><input id="consent" type="checkbox" /> If the on-device model can't check the note, send it checked by the pattern layer only</label></div>
+    <div>
+      <button id="run">Detect and send</button>
+      <button id="clear">Clear ledger</button>
+    </div>
+    <pre id="status"></pre>
+    <h3>Sent to the cloud (exact prompt)</h3><pre id="sent"></pre>
+    <h3>Answer, restored on this device</h3><pre id="answer"></pre>
+    <h3>Placeholder integrity</h3><pre id="integrity"></pre>
+    <h3>Ledger (localStorage, newest first)</h3><pre id="ledger"></pre>
+    <script type="module" src="./task-runner.ts"></script>
+  </body>
+</html>

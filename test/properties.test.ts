@@ -175,3 +175,30 @@ describe("robustness", () => {
     );
   });
 });
+
+describe("prepareRequest properties", async () => {
+  const { prepareRequest, RequestBlockedError } = await import("../src/core/request");
+  it("either blocks or sends a prompt that contains no detected identifier outside a placeholder", () => {
+    fc.assert(
+      fc.property(noteWithSpans(), ([note, spans]) => {
+        const merged = mergeSpans(spans.filter((s) => s.end > s.start));
+        let prompt: string;
+        try {
+          prompt = prepareRequest({ task: "summary", note, noteSpans: merged, detection: "complete" }).payload.prompt;
+        } catch (e) {
+          if (e instanceof RequestBlockedError) return;
+          throw e;
+        }
+        const outsidePlaceholders = prompt.replace(/\[[A-Z]+(?:_[A-Z]+)*_\d+\]/g, "\u0000");
+        for (const s of merged) {
+          const value = note.slice(s.start, s.end).trim();
+          // Values made only of separators or single characters can't be told apart from ordinary text.
+          if (value.replace(/[^\p{L}\p{N}]/gu, "").length < 2) continue;
+          const re = new RegExp(`(?<![\\p{L}\\p{N}])${value.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+")}(?![\\p{L}\\p{N}])`, "iu");
+          expect(re.test(outsidePlaceholders)).toBe(false);
+        }
+      }),
+      RUNS,
+    );
+  });
+});
