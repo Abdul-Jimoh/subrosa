@@ -5,7 +5,7 @@ import { detect, type Detection } from "../src/core/detector";
 import { blockedEntry, Ledger } from "../src/core/ledger";
 import { addManualSpans, prepareRequest, previewRequest, RequestBlockedError, TASKS, type PrepareInput, type Preview, type Task } from "../src/core/request";
 import { loadCases } from "../src/eval/cases";
-import { initFirebase } from "../src/firebase";
+import { initFirebase, signInAnonymouslyIfPossible } from "../src/firebase";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const status = (msg: string, cls = "") => {
@@ -84,6 +84,10 @@ $("run").addEventListener("click", async () => {
   const task = taskSel.value as Task;
   try {
     const fb = initFirebase();
+    if (!settings) {
+      const auth = await signInAnonymouslyIfPossible(fb.app);
+      status(auth.uid ? "anonymous sign-in: ok" : `anonymous sign-in: unavailable (${auth.error}); continuing`, auth.uid ? "ok" : "bad");
+    }
     settings ??= await loadSettings(fb.app);
     status(`settings: ${settings.source}, model ${settings.model}`);
     const a = await deviceAvailability();
