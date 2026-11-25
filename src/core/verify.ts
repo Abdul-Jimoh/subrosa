@@ -46,13 +46,14 @@ export function findLeaks(input: string, entities: Entity[]): Leak[] {
       const re = new RegExp(`(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])`, "giu");
       for (const m of redacted.matchAll(re)) {
         if (insidePlaceholder.has(m.index)) continue;
-        leaks.push({ text: m[0], start: m.index, end: m.index + m[0].length, reason: "known-identifier" });
+        leaks.push({ text: input.slice(m.index, m.index + m[0].length), start: m.index, end: m.index + m[0].length, reason: "known-identifier" });
       }
     }
   }
   for (const s of detectPatterns(redacted)) {
     if (insidePlaceholder.has(s.start)) continue;
-    leaks.push({ text: redacted.slice(s.start, s.end), start: s.start, end: s.end, reason: "pattern", rule: s.rule });
+    // Report the text as written (the scan copy has normalised separators and dashes; offsets are the same).
+    leaks.push({ text: input.slice(s.start, s.end), start: s.start, end: s.end, reason: "pattern", rule: s.rule });
   }
   return leaks.sort((a, b) => a.start - b.start);
 }

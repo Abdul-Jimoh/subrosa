@@ -140,6 +140,12 @@ sendBtn.addEventListener("click", async () => {
   if (!current || !settings) return;
   sendBtn.disabled = true;
   const { input, preview } = current;
+  // Text typed while detection ran isn't in the preview: refuse rather than send something other than what is on screen.
+  if (noteEl.value !== input.note || $<HTMLInputElement>("question").value !== (input.question ?? "")) {
+    status("The note changed after the preview. Preview again.", "bad");
+    invalidate();
+    return;
+  }
   try {
     const prepared = prepareRequest({ ...input, consentDigest: preview.needsConsent && consentEl.checked ? preview.digest : undefined });
     const runner = createCloudRunner(initFirebase().ai, ledger);

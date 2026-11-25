@@ -55,10 +55,11 @@ export function initFirebase(): FirebaseHandles {
  * no note data is ever stored server-side; this only gives Firebase a per-visitor identity. It never blocks: if
  * anonymous sign-in isn't enabled in the console, or the network is down, it reports why and the app carries on.
  */
-export async function signInAnonymouslyIfPossible(app: FirebaseApp): Promise<{ uid?: string; error?: string }> {
+export async function signInAnonymouslyIfPossible(app: FirebaseApp, timeoutMs = 5000): Promise<{ uid?: string; error?: string }> {
   try {
     const { getAuth, signInAnonymously } = await import("firebase/auth");
-    const cred = await signInAnonymously(getAuth(app));
+    const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`no answer in ${timeoutMs} ms`)), timeoutMs));
+    const cred = await Promise.race([signInAnonymously(getAuth(app)), timeout]);
     return { uid: cred.user.uid };
   } catch (e) {
     return { error: e instanceof Error ? e.message : String(e) };

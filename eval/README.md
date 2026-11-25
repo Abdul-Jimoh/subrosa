@@ -123,7 +123,8 @@ All of these were made after reading the first run's misses on the dev set (comm
 
 ## Changes made after the held-out run
 
-Not measured on either set yet; the numbers in Results come from before these changes.
+The numbers in Results come from before these changes. The on-device effect of the filter changes is not measured
+yet; the date-rule change was measured with the pattern layer (below).
 
 - The independent check at the end of phase 2 found that the filter above also dropped real names that are clinical
   abbreviations or weekdays ("Ana", "Ed", "Er", "Pa", "Sun"), so a correct model finding for them leaked. Fixed: a

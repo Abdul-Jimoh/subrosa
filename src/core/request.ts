@@ -176,7 +176,7 @@ export function previewRequest(input: PrepareInput): Preview {
   return {
     systemInstruction: PLACEHOLDER_RULES,
     prompt,
-    digest: digestOf(PLACEHOLDER_RULES, prompt, ...markedSafe),
+    digest: digestOf(task, input.detection, PLACEHOLDER_RULES, prompt, ...markedSafe),
     leaks,
     markedSafe,
     needsConsent: input.detection !== "complete",

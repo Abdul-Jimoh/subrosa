@@ -5,6 +5,7 @@ import { Ledger, blockedEntry, sendingEntry, MAX_ENTRIES, type KeyValueStore } f
 import { addManualSpans, completeRequest, isSealed, prepareRequest, previewRequest, PLACEHOLDER_RULES, RequestBlockedError, type PrepareInput } from "../src/core/request";
 import { DEFAULT_SETTINGS, parseSettings, RC_KEYS } from "../src/ai/settings";
 import type { Span } from "../src/core/types";
+import { mergeSpans } from "../src/core/merge";
 
 const NOTE =
   "Patient Jane Roe (MRN 00482913) seen 03/14/2026 at Lakeview Clinic. Call 555-201-7788. Ms. Roe reports chest pain.";
@@ -123,6 +124,41 @@ describe("prepareRequest", () => {
     expect(() => prepareRequest({ ...base, note: NOTE + " More.", detection: "failed", consentDigest: seen.digest })).toThrow(/confirm/);
     expect(() => prepareRequest({ ...base, detection: "failed", consentDigest: "yes" })).toThrow(/confirm/);
     expect(prepareRequest({ ...base, detection: "failed", consentDigest: seen.digest }).payload.prompt).toBe(seen.prompt);
+  });
+
+  it("consent also covers the task label, the detection status and the marked-safe list", () => {
+    const missedPhone = noteSpans.filter((s) => s.type !== "PHONE");
+    const input = { ...base, noteSpans: missedPhone, detection: "failed" as const, markedSafe: ["555-201-7788"] };
+    const seen = previewRequest(input);
+    const same = { instruction: "Same words for both tasks." };
+    const a = previewRequest({ ...base, ...same, detection: "failed", task: "summary" });
+    expect(() => prepareRequest({ ...base, ...same, detection: "failed", task: "problem-list", consentDigest: a.digest })).toThrow(/confirm/);
+    expect(() => prepareRequest({ ...input, detection: "partial", consentDigest: seen.digest })).toThrow(/confirm/);
+    expect(() => prepareRequest({ ...input, markedSafe: [], consentDigest: seen.digest })).toThrow(RequestBlockedError);
+    expect(() => prepareRequest({ ...base, noteSpans: missedPhone, detection: "failed", markedSafe: ["555-201-7788", "zzz"], consentDigest: seen.digest })).not.toThrow();
+    // Consent given while one flagged text was marked safe doesn't cover marking a second one.
+    const twoMissed = noteSpans.filter((s) => s.type !== "PHONE" && s.type !== "MRN");
+    const one = previewRequest({ ...base, noteSpans: twoMissed, detection: "failed", markedSafe: ["555-201-7788"] });
+    expect(() =>
+      prepareRequest({ ...base, noteSpans: twoMissed, detection: "failed", markedSafe: ["555-201-7788", "00482913"], consentDigest: one.digest }),
+    ).toThrow(/confirm/);
+    // markedSafe that changes what passes the gate changes the digest, so consent can't carry over.
+    const plain = previewRequest({ ...base, detection: "failed" });
+    expect(plain.digest).not.toBe(previewRequest({ ...base, noteSpans: missedPhone, detection: "failed", markedSafe: ["555-201-7788"] }).digest);
+  });
+
+  it("reports flagged text exactly as written in the note", () => {
+    const note = "Patient Jane Roe, SSN 123\u201145\u20116789.";
+    const v = previewRequest({ ...base, note, noteSpans: [span(note, "Jane Roe", "NAME")] });
+    expect([...new Set(v.leaks.map((l) => l.text))]).toEqual(["123\u201145\u20116789"]);
+  });
+
+  it("a manual span's type wins over an overlapping pattern span", () => {
+    const merged = mergeSpans([
+      { start: 0, end: 8, type: "PHONE", sources: ["pattern"] },
+      { start: 2, end: 10, type: "NAME", sources: ["manual"] },
+    ]);
+    expect(merged).toEqual([{ start: 0, end: 10, type: "NAME", sources: ["manual", "pattern"] }]);
   });
 
   it("a complete on-device check needs no consent, and the preview says so", () => {
