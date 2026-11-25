@@ -194,8 +194,9 @@ const RULES: Rule[] = [
   },
 
   // Dates: every element except the year alone
-  { name: "date-mdy", type: "DATE", re: new RegExp(`\\b${MM}[/.-]${DD}[/.-](?:\\d{4}|\\d{2})\\b`, "dg") },
-  { name: "date-dmy", type: "DATE", re: new RegExp(`\\b${DD}[/.-]${MM}[/.-]\\d{4}\\b`, "dg") },
+  // The same separator twice ("3/14/2026", "3-14-2026"): a mix like "2-3/10" is a pain score or a ratio, not a date.
+  { name: "date-mdy", type: "DATE", re: new RegExp(`\\b${MM}([/.-])${DD}\\1(?:\\d{4}|\\d{2})\\b`, "dg") },
+  { name: "date-dmy", type: "DATE", re: new RegExp(`\\b${DD}([/.-])${MM}\\1\\d{4}\\b`, "dg") },
   {
     name: "date-iso",
     type: "DATE",

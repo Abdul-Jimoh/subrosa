@@ -130,6 +130,9 @@ Not measured on either set yet; the numbers in Results come from before these ch
   NAME finding written like a name, or as one lowercase word, is now always kept. Lowercase places are kept too, unless every word in them is
   clinical; a short list of body parts was added to the clinical words so that "left deltoid" is still dropped.
 - On-device result files now include the model's raw findings, so later filter changes can be replayed offline.
+- Numeric dates must use the same separator twice ("3/14/2026", "3-14-2026"). A mix such as the pain score
+  "2-3/10" was read as a date, and the leak check then refused the whole note. Pattern-only results are unchanged
+  on both sets.
 
 ## Limits
 

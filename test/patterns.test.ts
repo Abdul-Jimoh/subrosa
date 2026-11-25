@@ -125,6 +125,7 @@ describe("pattern layer: rules added after the first evaluation run", () => {
   });
 
   const clean = [
+    "Pain 2-3/10 at rest, 7/10 on movement", // a mixed separator is a range, not a date (phase 3 check)
     "Mother MI at 60, father HTN",
     "Hip plate and screws; plate removed 2019",
     "her son works nights",
