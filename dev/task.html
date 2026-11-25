@@ -26,13 +26,18 @@
     </div>
     <textarea id="note"></textarea>
     <div><label>Question <input id="question" type="text" placeholder="for the question task" /></label></div>
-    <div><label><input id="consent" type="checkbox" /> If the on-device model can't check the note, send it checked by the pattern layer only</label></div>
+    <div><label>Also hide (comma-separated) <input id="hide" type="text" placeholder="words the detector missed" /></label></div>
+    <div><label>Not identifiers (comma-separated) <input id="safe" type="text" placeholder="flagged texts that identify no one" /></label></div>
+    <div><label><input id="force-safe" type="checkbox" /> Simulate safe mode (pattern layer only, even if the local model is available)</label></div>
     <div>
-      <button id="run">Detect and send</button>
+      <button id="run">1. Detect and preview</button>
+      <label><input id="consent" type="checkbox" disabled /> I have read the preview and agree to send exactly this</label>
+      <button id="send" disabled>2. Send</button>
       <button id="clear">Clear ledger</button>
     </div>
     <pre id="status"></pre>
-    <h3>Sent to the cloud (exact prompt)</h3><pre id="sent"></pre>
+    <h3>Preview: the note as it would be sent</h3><pre id="segments"></pre>
+    <h3>Would be sent to the cloud (exact prompt)</h3><pre id="sent"></pre>
     <h3>Answer, restored on this device</h3><pre id="answer"></pre>
     <h3>Placeholder integrity</h3><pre id="integrity"></pre>
     <h3>Ledger (localStorage, newest first)</h3><pre id="ledger"></pre>

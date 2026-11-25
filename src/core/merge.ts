@@ -12,6 +12,9 @@ const PRIORITY: PhiType[] = [
 const rank = (t: PhiType) => PRIORITY.indexOf(t);
 
 function pickType(cluster: Span[]): PhiType {
+  // The clinician's choice of type wins.
+  const manual = cluster.find((s) => s.sources.includes("manual"));
+  if (manual) return manual.type;
   const pattern = cluster.filter((s) => s.sources.includes("pattern"));
   if (pattern.length > 0) {
     // The generic ID rule only wins if nothing more specific matched.

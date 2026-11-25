@@ -3,12 +3,14 @@
  *
  * The only way to get a payload the cloud adapter accepts is `prepareRequest`, which redacts the note (and the
  * clinician's question, if any) with one placeholder map, re-scans the whole prompt with `findLeaks`, and refuses
- * to seal it if anything is found. Unless the on-device model checked the whole note, it also refuses without the
- * clinician's explicit consent (safe mode).
+ * to seal it if anything is found. Unless the on-device model checked the whole note, it also refuses unless the
+ * clinician agreed to that exact payload (safe mode): `previewRequest` shows it and gives its digest, and the
+ * digest is the consent.
  */
 import type { ModelStatus } from "./detector";
 import { redact, rehydrate, type Entity, type Rehydration } from "./placeholders";
-import type { Span } from "./types";
+import { mergeSpans } from "./merge";
+import type { PhiType, Span } from "./types";
 import { findLeaks, type Leak } from "./verify";
 
 export const TASKS = ["summary", "discharge-letter", "patient-explanation", "problem-list", "question"] as const;
@@ -43,15 +45,23 @@ export const PLACEHOLDER_RULES = [
 export interface PrepareInput {
   task: Task;
   note: string;
-  /** Spans from `detect(note)`. */
+  /** Spans from `detect(note)`, plus any the clinician added with `addManualSpans`. */
   noteSpans: Span[];
   /** Required for the "question" task. It is redacted with the same map as the note. */
   question?: string;
   questionSpans?: Span[];
   /** How the note (and question) were checked: anything but "complete" means the on-device model didn't see all of it. */
   detection: ModelStatus;
-  /** The clinician's explicit go-ahead to send text checked by the pattern layer only. */
-  safeModeConsent?: boolean;
+  /**
+   * Safe mode: the `digest` of the preview the clinician was shown and agreed to send. Consent is bound to that
+   * exact text: if anything about the payload changes, the digest no longer matches and the request is refused.
+   */
+  consentDigest?: string;
+  /**
+   * Texts the leak check flagged that the clinician confirmed identify no one ("2-3/10"). They are let through,
+   * shown in the preview and recorded in the ledger. Compared case-insensitively, whitespace collapsed.
+   */
+  markedSafe?: string[];
   /** Per-task instruction, from Remote Config or the defaults. */
   instruction?: string;
 }
@@ -66,11 +76,39 @@ export interface SealedPayload {
   /** Placeholders present in the prompt, in order of first appearance. */
   readonly placeholders: readonly string[];
   readonly detection: ModelStatus;
+  /** True when detection wasn't complete and the clinician agreed to this exact payload. */
   readonly safeModeConsent: boolean;
+  readonly markedSafe: readonly string[];
 }
 
 export function isSealed(p: unknown): p is SealedPayload {
   return typeof p === "object" && p !== null && sealed.has(p);
+}
+
+/** One piece of the note as it will be sent: kept as written, or replaced by a placeholder. */
+export interface Segment {
+  text: string;
+  placeholder?: string;
+  type?: PhiType;
+}
+
+/** Everything the clinician needs to see before sending. Building it sends nothing and seals nothing. */
+export interface Preview {
+  systemInstruction: string;
+  prompt: string;
+  /** Fingerprint of exactly what would be sent; pass it back as `consentDigest` to agree in safe mode. */
+  digest: string;
+  /** What the leak check still finds, after `markedSafe`. Sending is refused while this is non-empty. */
+  leaks: Leak[];
+  /** Flagged texts the clinician let through. */
+  markedSafe: string[];
+  /** True when the on-device model didn't check everything, so sending needs `consentDigest`. */
+  needsConsent: boolean;
+  /** The note, original text alongside placeholders: the "what would be sent" view. */
+  noteSegments: Segment[];
+  entities: Entity[];
+  redactedNote: string;
+  redactedQuestion?: string;
 }
 
 export interface PreparedRequest {
@@ -94,18 +132,14 @@ export class RequestBlockedError extends Error {
 
 /** Stops a note or question from closing the note block early or posing as instructions. */
 const fence = (s: string) => s.replace(/"""/g, "“““");
+const normText = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
 
-export function prepareRequest(input: PrepareInput): PreparedRequest {
+/** Builds the payload and runs the leak check without sealing anything. Throws only for an empty note or question. */
+export function previewRequest(input: PrepareInput): Preview {
   const { task, note } = input;
   if (!note.trim()) throw new RequestBlockedError("empty", "The note is empty.");
   const question = task === "question" ? (input.question ?? "").trim() : "";
   if (task === "question" && !question) throw new RequestBlockedError("no-question", "Type a question first.");
-  if (input.detection !== "complete" && input.safeModeConsent !== true) {
-    throw new RequestBlockedError(
-      "needs-consent",
-      "The on-device model didn't check the whole note, so only the pattern layer did. Review what would be sent and confirm first.",
-    );
-  }
 
   // One redaction over note + question, so "Roe" in the question gets the same placeholder as in the note.
   const SEP = "\n\n";
@@ -124,23 +158,81 @@ export function prepareRequest(input: PrepareInput): PreparedRequest {
   ].join("\n");
 
   // The last gate: every known identifier, and anything the pattern layer recognises, anywhere in what is sent.
-  const leaks = findLeaks(prompt, redaction.entities);
-  if (leaks.length > 0) {
-    throw new RequestBlockedError("leak", `Blocked: ${leaks.length} identifier(s) would still be sent.`, leaks);
-  }
+  const safe = new Set((input.markedSafe ?? []).map(normText).filter(Boolean));
+  const found = findLeaks(prompt, redaction.entities);
+  const leaks = found.filter((l) => !safe.has(normText(l.text)));
+  const markedSafe = Array.from(new Set(found.filter((l) => safe.has(normText(l.text))).map((l) => l.text)));
 
-  const placeholders = Array.from(new Set(Array.from(prompt.matchAll(/\[[A-Z]+(?:_[A-Z]+)*_\d+\]/g), (m) => m[0])))
-    .filter((p) => redaction.entities.some((e) => e.placeholder === p));
-  const payload: SealedPayload = Object.freeze({
-    task,
+  const noteSegments: Segment[] = [];
+  let cursor = 0;
+  for (const s of redaction.spans) {
+    if (s.start >= note.length) break;
+    if (s.start > cursor) noteSegments.push({ text: note.slice(cursor, s.start) });
+    noteSegments.push({ text: note.slice(s.start, s.end), placeholder: s.placeholder, type: s.type });
+    cursor = s.end;
+  }
+  if (cursor < note.length) noteSegments.push({ text: note.slice(cursor) });
+
+  return {
     systemInstruction: PLACEHOLDER_RULES,
     prompt,
+    digest: digestOf(PLACEHOLDER_RULES, prompt, ...markedSafe),
+    leaks,
+    markedSafe,
+    needsConsent: input.detection !== "complete",
+    noteSegments,
+    entities: redaction.entities,
+    redactedNote,
+    redactedQuestion,
+  };
+}
+
+/** Seals the payload only if the leak check is clean and, in safe mode, the clinician agreed to this exact text. */
+export function prepareRequest(input: PrepareInput): PreparedRequest {
+  const preview = previewRequest(input);
+  if (preview.leaks.length > 0) {
+    throw new RequestBlockedError("leak", `Blocked: ${preview.leaks.length} identifier(s) would still be sent.`, preview.leaks);
+  }
+  if (preview.needsConsent && input.consentDigest !== preview.digest) {
+    throw new RequestBlockedError(
+      "needs-consent",
+      "The on-device model didn't check the whole note, so only the pattern layer did. Review what would be sent and confirm first.",
+    );
+  }
+  const placeholders = Array.from(new Set(Array.from(preview.prompt.matchAll(/\[[A-Z]+(?:_[A-Z]+)*_\d+\]/g), (m) => m[0])))
+    .filter((p) => preview.entities.some((e) => e.placeholder === p));
+  const payload: SealedPayload = Object.freeze({
+    task: input.task,
+    systemInstruction: preview.systemInstruction,
+    prompt: preview.prompt,
     placeholders: Object.freeze(placeholders),
     detection: input.detection,
-    safeModeConsent: input.safeModeConsent === true,
+    safeModeConsent: preview.needsConsent,
+    markedSafe: Object.freeze([...preview.markedSafe]),
   });
   sealed.add(payload);
-  return { payload, entities: redaction.entities, redactedNote, redactedQuestion };
+  return { payload, entities: preview.entities, redactedNote: preview.redactedNote, redactedQuestion: preview.redactedQuestion };
+}
+
+/** Every occurrence of `text` in the note (whole words, any case) as a span the clinician chose to hide. */
+export function addManualSpans(note: string, spans: Span[], text: string, type: PhiType): Span[] {
+  const body = text.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
+  if (!body) return spans;
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])`, "giu");
+  const added: Span[] = Array.from(note.matchAll(re), (m) => ({ start: m.index, end: m.index + m[0].length, type, sources: ["manual"] }));
+  return mergeSpans([...spans, ...added]);
+}
+
+/** FNV-1a, two seeds: a fingerprint to bind consent to content, not a security hash. */
+function digestOf(...parts: string[]): string {
+  const text = parts.join("\u0000");
+  let a = 0x811c9dc5, b = 0x01000193 ^ 0x5bd1e995;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    a = Math.imul(a ^ c, 0x01000193) >>> 0;
+    b = Math.imul(b ^ c, 0x01000193) >>> 0;
+  }
+  return a.toString(16).padStart(8, "0") + b.toString(16).padStart(8, "0") + text.length.toString(16);
 }
 
 /** Moves a question span into combined-text coordinates, accounting for the trim. */

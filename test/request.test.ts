@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { detect } from "../src/core/detector";
 import { Ledger, blockedEntry, sendingEntry, MAX_ENTRIES, type KeyValueStore } from "../src/core/ledger";
-import { completeRequest, isSealed, prepareRequest, PLACEHOLDER_RULES, RequestBlockedError, type PrepareInput } from "../src/core/request";
+import { addManualSpans, completeRequest, isSealed, prepareRequest, previewRequest, PLACEHOLDER_RULES, RequestBlockedError, type PrepareInput } from "../src/core/request";
 import { DEFAULT_SETTINGS, parseSettings, RC_KEYS } from "../src/ai/settings";
 import type { Span } from "../src/core/types";
 
@@ -68,8 +68,10 @@ describe("prepareRequest", () => {
 
   it.each(["partial", "failed", "not-used"] as const)("needs explicit consent when detection was %s", (detection) => {
     expect(() => prepareRequest({ ...base, detection })).toThrow(/confirm/);
-    const p = prepareRequest({ ...base, detection, safeModeConsent: true });
-    expect(p.payload).toMatchObject({ detection, safeModeConsent: true });
+    const seen = previewRequest({ ...base, detection });
+    expect(seen.needsConsent).toBe(true);
+    const p = prepareRequest({ ...base, detection, consentDigest: seen.digest });
+    expect(p.payload).toMatchObject({ detection, safeModeConsent: true, prompt: seen.prompt });
   });
 
   it("refuses an empty note and a question task without a question", () => {
@@ -114,8 +116,42 @@ describe("prepareRequest", () => {
     expect(() => prepareRequest({ ...base, note, noteSpans: [] })).toThrow(RequestBlockedError);
   });
 
-  it("requires consent to be exactly true", () => {
-    expect(() => prepareRequest({ ...base, detection: "failed", safeModeConsent: "yes" as unknown as boolean })).toThrow(/confirm/);
+  it("binds consent to the exact payload the clinician saw", () => {
+    const seen = previewRequest({ ...base, detection: "failed" });
+    // Anything that changes what would be sent invalidates the consent: the task, the note, a span.
+    expect(() => prepareRequest({ ...base, task: "problem-list", detection: "failed", consentDigest: seen.digest })).toThrow(/confirm/);
+    expect(() => prepareRequest({ ...base, note: NOTE + " More.", detection: "failed", consentDigest: seen.digest })).toThrow(/confirm/);
+    expect(() => prepareRequest({ ...base, detection: "failed", consentDigest: "yes" })).toThrow(/confirm/);
+    expect(prepareRequest({ ...base, detection: "failed", consentDigest: seen.digest }).payload.prompt).toBe(seen.prompt);
+  });
+
+  it("a complete on-device check needs no consent, and the preview says so", () => {
+    expect(previewRequest(base).needsConsent).toBe(false);
+    expect(prepareRequest(base).payload.safeModeConsent).toBe(false);
+  });
+
+  it("previews without sealing: shows leaks and the note as it would be sent", () => {
+    const missedPhone = noteSpans.filter((s) => s.type !== "PHONE");
+    const v = previewRequest({ ...base, noteSpans: missedPhone });
+    expect(v.leaks.map((l) => l.text)).toEqual(["555-201-7788"]);
+    expect(v.noteSegments.map((g) => g.text).join("")).toBe(NOTE);
+    expect(v.noteSegments.filter((g) => g.placeholder).map((g) => [g.text, g.placeholder])).toContainEqual(["Jane Roe", "[NAME_1]"]);
+    expect(isSealed(v)).toBe(false);
+  });
+
+  it("lets the clinician mark a flagged text as not an identifier, and records it", () => {
+    const missedPhone = noteSpans.filter((s) => s.type !== "PHONE");
+    const p = prepareRequest({ ...base, noteSpans: missedPhone, markedSafe: ["  555-201-7788 "] });
+    expect(p.payload.prompt).toContain("555-201-7788");
+    expect(p.payload.markedSafe).toEqual(["555-201-7788"]);
+    expect(sendingEntry(p.payload, "m").markedSafe).toEqual(["555-201-7788"]);
+  });
+
+  it("lets the clinician hide more text, everywhere it appears", () => {
+    const note = "Seen at Lakeview. Lakeview follow-up booked.";
+    const spans = addManualSpans(note, [], "lakeview", "LOCATION");
+    expect(spans.map((s) => [note.slice(s.start, s.end), s.sources])).toEqual([["Lakeview", ["manual"]], ["Lakeview", ["manual"]]]);
+    expect(prepareRequest({ ...base, note, noteSpans: spans }).payload.prompt).not.toContain("Lakeview");
   });
 
   it("never reuses a number the note already contains in any form, so restoring leaves the note's text alone", () => {
@@ -133,7 +169,8 @@ describe("prepareRequest", () => {
   it("works end to end with the pattern layer's own detection (safe mode)", async () => {
     const note = "Seen by Dr. Alma Quist on 03/14/2026; callback 555-201-7788; email alma.quist@example.org.";
     const d = await detect(note);
-    const p = prepareRequest({ task: "summary", note, noteSpans: d.spans, detection: d.modelStatus, safeModeConsent: true });
+    const input = { task: "summary" as const, note, noteSpans: d.spans, detection: d.modelStatus };
+    const p = prepareRequest({ ...input, consentDigest: previewRequest(input).digest });
     for (const id of ["Quist", "03/14/2026", "555-201-7788", "example.org"]) expect(p.payload.prompt).not.toContain(id);
   });
 });

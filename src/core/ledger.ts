@@ -20,6 +20,8 @@ export interface LedgerEntry {
   /** How the note was checked before sending. */
   detection: ModelStatus;
   safeModeConsent: boolean;
+  /** Flagged texts the clinician confirmed identify no one, sent as written. */
+  markedSafe?: string[];
   /** Exactly what was sent. Absent for blocked requests. */
   sent?: { model: string; systemInstruction: string; prompt: string; chars: number };
   /** Where the SDK says it ran ("in_cloud"). */
@@ -122,6 +124,7 @@ export function sendingEntry(payload: SealedPayload, model: string, at = new Dat
     outcome: "sending",
     detection: payload.detection,
     safeModeConsent: payload.safeModeConsent,
+    markedSafe: [...payload.markedSafe],
     sent: {
       model,
       systemInstruction: payload.systemInstruction,

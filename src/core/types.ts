@@ -25,7 +25,8 @@ export const PHI_TYPES = [
 
 export type PhiType = (typeof PHI_TYPES)[number];
 
-export type SpanSource = "model" | "pattern";
+/** "manual": the clinician chose to hide this text. */
+export type SpanSource = "model" | "pattern" | "manual";
 
 /** A detected identifier as a half-open character range [start, end) in the original note. */
 export interface Span {
