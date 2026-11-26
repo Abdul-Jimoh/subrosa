@@ -103,7 +103,7 @@ function Header() {
         </nav>
         <div className="menu-foot">
           <Link to="/app?sample=tamponade" className="btn btn-primary">Try a sample note <Arrow /></Link>
-          <p className="muted small">No account needed. Sample notes use synthetic identifiers.</p>
+          <p className="muted small">No account needed. Sample notes use made-up names and numbers.</p>
         </div>
       </div>
     </>
@@ -188,7 +188,7 @@ function Footer() {
         <div className="footer-mark" aria-hidden="true">Subrosa</div>
 
         <div className="footer-bottom">
-          <span>Apache-2.0. Every sample note uses synthetic identifiers.</span>
+          <span>Apache-2.0. Sample notes use made-up names and numbers.</span>
           <span>Built with Chrome's built-in AI and Firebase AI Logic for #BuildHybridAI 2026.</span>
         </div>
       </div>

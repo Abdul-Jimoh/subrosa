@@ -348,6 +348,12 @@ a.footer-v:hover { text-decoration: underline; text-decoration-color: var(--rose
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .consent { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; padding: 14px 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--amber); cursor: pointer; }
+.consent-pending { cursor: default; flex-wrap: wrap; align-items: center; justify-content: space-between; color: var(--ink-2); font-size: 14.5px; }
+.consent-pending span { flex: 1 1 260px; }
+.hide-form { display: flex; gap: 8px; }
+.hide-form .text-input { flex: 1; min-height: 38px; font-size: 14.5px; }
+.hide-form .btn { min-height: 38px; }
+.note-view mark:focus-visible { outline: 2px solid var(--rose); outline-offset: 1px; }
 .consent input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--rose); flex: none; }
 .leak-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; }
 .leak-row code { font: 13.5px var(--font-mono); background: var(--surface); border-radius: 6px; padding: 3px 8px; color: var(--ink); }

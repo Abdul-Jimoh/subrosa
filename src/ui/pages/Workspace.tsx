@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as RMouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as RMouseEvent, type KeyboardEvent as RKeyboardEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import type { CloudResult } from "../../ai/cloud";
 import type { CloudSettings } from "../../ai/settings";
@@ -12,6 +12,7 @@ import {
   type DeviceAvailability,
 } from "../engine";
 import { gsap, reducedMotion } from "../motion";
+import { renderAnswer } from "../render";
 import { SAMPLES } from "../samples";
 
 const TASK_LABEL: Record<Task, string> = {
@@ -58,7 +59,9 @@ export default function Workspace() {
   const [qDetection, setQDetection] = useState<{ text: string; d: Detection } | null>(null);
   const [checkingQ, setCheckingQ] = useState(false);
   const [view, setView] = useState<"diff" | "exact">("diff");
-  const [consent, setConsent] = useState(false);
+  // The digest of the exact text the clinician confirmed. Consent counts only while that same text is on screen.
+  const [consentFor, setConsentFor] = useState<string | null>(null);
+  const [hideDraft, setHideDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<{ r: CloudResult; for: string } | null>(null);
   const [error, setError] = useState<string>();
@@ -157,7 +160,7 @@ export default function Workspace() {
     const b = box.getBoundingClientRect();
     setPop({ kind: "selection", text, x: r.left - b.left + r.width / 2, y: r.top - b.top });
   };
-  const onMarkClick = (e: RMouseEvent<HTMLElement>, span: Span) => {
+  const onMarkClick = (e: RMouseEvent<HTMLElement> | RKeyboardEvent<HTMLElement>, span: Span) => {
     e.stopPropagation();
     const r = e.currentTarget.getBoundingClientRect();
     const b = noteView.current!.getBoundingClientRect();
@@ -219,7 +222,7 @@ export default function Workspace() {
       return null;
     }
   }, [input]);
-  useEffect(() => setConsent(false), [preview?.digest]);
+  const consent = !!preview && consentFor === preview.digest;
 
   const canSend = !!preview && preview.leaks.length === 0 && (!preview.needsConsent || consent) && !sending;
 
@@ -228,7 +231,7 @@ export default function Workspace() {
     setSending(true);
     setError(undefined);
     try {
-      const r = await send({ ...input, consentDigest: preview.needsConsent && consent ? preview.digest : undefined }, cloud);
+      const r = await send({ ...input, consentDigest: preview.needsConsent && consentFor ? consentFor : undefined }, cloud);
       setResult({ r, for: preview.digest });
     } catch (e) {
       setError(e instanceof RequestBlockedError ? e.message : `The request failed: ${e instanceof Error ? e.message : String(e)}`);
@@ -280,17 +283,17 @@ export default function Workspace() {
       )}
 
       <div className="ws-tabs" role="tablist" aria-label="Sides">
-        <button role="tab" aria-selected={tab === "local"} onClick={() => setTab("local")}>
+        <button role="tab" id="tab-local" aria-controls="pane-local" aria-selected={tab === "local"} onClick={() => setTab("local")}>
           This computer {mode === "review" && <span className="count" aria-label={`${spans.length} hidden`}>{spans.length}</span>}
         </button>
-        <button role="tab" aria-selected={tab === "cloud"} onClick={() => setTab("cloud")}>
+        <button role="tab" id="tab-cloud" aria-controls="pane-cloud" aria-selected={tab === "cloud"} onClick={() => setTab("cloud")}>
           Cloud {result ? <span className="count">✓</span> : null}
         </button>
       </div>
 
       <div className="ws-grid" data-tab={tab}>
         {/* ---------------- This computer ---------------- */}
-        <section className="ws-pane ws-local" aria-labelledby="local-title">
+        <section className="ws-pane ws-local" id="pane-local" aria-labelledby="local-title">
           <div className="pane-head">
             <span id="local-title" className="pane-title">This computer</span>
             <Chip tone="local">Nothing here is sent</Chip>
@@ -308,7 +311,7 @@ export default function Workspace() {
                     onChange={(e) => { setNote(e.target.value); if (detection) setDetection(null); }}
                   />
                 </div>
-                {sample && <SampleCredit source={sample.source} />}
+                {sample && <SampleCredit sample={sample} />}
                 <div className="row">
                   <button className="btn btn-primary" onClick={runDetect} disabled={!note.trim() || !!detecting || devProgress !== null}>
                     {detecting ? "Detecting…" : "Find identifiers"} {!detecting && <Arrow />}
@@ -332,28 +335,40 @@ export default function Workspace() {
                 <div className="row-between">
                   <div>
                     <strong style={{ fontSize: 17 }}>{spans.length} identifier{spans.length === 1 ? "" : "s"} hidden</strong>
-                    <p className="muted small">Tap a highlight to send it as written. Select any text to hide it.</p>
+                    <p className="muted small">Tap or press Enter on a highlight to send it as written. Select any text to hide it.</p>
                   </div>
                   <button className="btn btn-sm" onClick={() => setMode("edit")}>Edit note</button>
                 </div>
                 <div className="note-view" ref={noteView} onMouseUp={onNoteMouseUp} onTouchEnd={() => setTimeout(onNoteMouseUp, 350)} onClick={(e) => e.stopPropagation()}>
                   {renderNote(note, spans, onMarkClick)}
                   {pop && (
-                    <div className="popover" style={{ left: clampX(pop.x, noteView.current), top: Math.max(0, pop.y - 48) }} onClick={(e) => e.stopPropagation()}>
+                    <div className="popover" style={{ left: clampX(pop.x, noteView.current), top: Math.max(0, pop.y - 48) }} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === "Escape" && setPop(null)}>
                       {pop.kind === "selection" ? (
-                        <button onClick={() => hide(pop.text)}>Hide “{short(pop.text)}”</button>
+                        <button autoFocus onClick={() => hide(pop.text)}>Hide “{short(pop.text)}”</button>
                       ) : pop.span.sources.includes("manual") ? (
-                        <button onClick={() => { setHides((h) => h.filter((x) => norm(x) !== norm(pop.text))); setPop(null); }}>Stop hiding</button>
+                        <button autoFocus onClick={() => { setHides((h) => h.filter((x) => norm(x) !== norm(pop.text))); setPop(null); }}>Stop hiding</button>
                       ) : (
                         <>
                           <span className="label">{TYPE_LABEL[pop.span.type] ?? pop.span.type}</span>
-                          <button onClick={() => keep(pop.text)}>Not an identifier: send as written</button>
+                          <button autoFocus onClick={() => keep(pop.text)}>Not an identifier: send as written</button>
                         </>
                       )}
                       <button onClick={() => setPop(null)} aria-label="Close">✕</button>
                     </div>
                   )}
                 </div>
+                <form
+                  className="hide-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const t = hideDraft.trim();
+                    if (t.length >= 2 && note.toLowerCase().includes(t.toLowerCase())) { hide(t); setHideDraft(""); }
+                  }}
+                >
+                  <label className="visually-hidden" htmlFor="hide-text">Text to hide</label>
+                  <input id="hide-text" className="text-input" value={hideDraft} onChange={(e) => setHideDraft(e.target.value)} placeholder="Type something it missed, to hide it" />
+                  <button className="btn btn-sm" type="submit" disabled={hideDraft.trim().length < 2 || !note.toLowerCase().includes(hideDraft.trim().toLowerCase())}>Hide</button>
+                </form>
                 <div className="legend" aria-label="Legend">
                   {[...counts].map(([t, n]) => (
                     <span key={t}><i className={`tok-${t}`} />{TYPE_LABEL[t as PhiType] ?? t} · {n}</span>
@@ -365,7 +380,7 @@ export default function Workspace() {
                     <button className="btn btn-sm btn-ghost" onClick={() => setKept([])}>Undo</button>
                   </p>
                 )}
-                {sample && <SampleCredit source={sample.source} />}
+                {sample && <SampleCredit sample={sample} />}
                 <button className="btn btn-dark mobile-only" onClick={() => { setTab("cloud"); window.scrollTo(0, 0); }}>
                   Next: choose a task <Arrow />
                 </button>
@@ -375,7 +390,7 @@ export default function Workspace() {
         </section>
 
         {/* ---------------- Cloud ---------------- */}
-        <section className="ws-pane ws-cloud" aria-labelledby="cloud-title">
+        <section className="ws-pane ws-cloud" id="pane-cloud" aria-labelledby="cloud-title">
           <div className="pane-head">
             <span id="cloud-title" className="pane-title">Cloud</span>
             <Chip tone="cloud">{cloud ? cloud.model : "Gemini"}</Chip>
@@ -429,13 +444,20 @@ export default function Workspace() {
                       <strong>Safe mode: check this before it goes</strong>
                       {safeMode
                         ? "Without Chrome's on-device model, only the pattern layer checked this note. It misses some names and places."
-                        : "The on-device model couldn't check all of this note, so parts were checked by the pattern layer only."}{" "}
+                        : input?.detection === "failed"
+                          ? "The on-device model failed on this note, so only the pattern layer checked it."
+                          : "The on-device model couldn't check all of this note, so parts were checked by the pattern layer only."}{" "}
                       Read the text below. Nothing is sent until you confirm.
                     </div>
                   </div>
                 ) : (
                   <div className="status status-local" role="status">
-                    <div className="grow"><strong>Checked on this computer</strong>Gemini Nano and the pattern layer checked the whole note, and the final check found nothing.</div>
+                    <div className="grow">
+                      <strong>Checked on this computer</strong>
+                      {preview.markedSafe.length > 0
+                        ? `Gemini Nano and the pattern layer checked the whole note. The final check found nothing else; ${preview.markedSafe.length === 1 ? "one item you marked" : `${preview.markedSafe.length} items you marked`} as not an identifier will be sent as written.`
+                        : "Gemini Nano and the pattern layer checked the whole note, and the final check found nothing."}
+                    </div>
                   </div>
                 )}
 
@@ -460,12 +482,17 @@ export default function Workspace() {
                   </div>
                 </div>
 
-                {preview.needsConsent && preview.leaks.length === 0 && (
+                {preview.needsConsent && preview.leaks.length === 0 && (view === "exact" ? (
                   <label className="consent">
-                    <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                    <input type="checkbox" checked={consent} onChange={(e) => setConsentFor(e.target.checked ? preview.digest : null)} />
                     <span>I've read it. Send exactly this text to Gemini.</span>
                   </label>
-                )}
+                ) : (
+                  <div className="consent consent-pending">
+                    <span>Before and after shows the note only. To confirm, read the exact text, with the instructions and your question.</span>
+                    <button className="btn btn-sm" onClick={() => setView("exact")}>Read the exact text</button>
+                  </div>
+                ))}
                 <div className="row">
                   <button className="btn btn-dark" disabled={!canSend} onClick={doSend}>
                     {sending ? "Waiting for Gemini…" : `Send to Gemini`} {!sending && <Arrow />}
@@ -485,7 +512,7 @@ export default function Workspace() {
                   </span>
                   <button className="btn btn-sm" onClick={copyAnswer}>Copy</button>
                 </div>
-                <div className="answer">{renderAnswer(result.r)}</div>
+                <div className="answer">{renderAnswer(result.r.rehydration.text, result.r.rehydration.restored)}</div>
                 <IntegrityNote r={result.r} stale={result.for !== preview?.digest} />
               </div>
             )}
@@ -536,10 +563,10 @@ function DeviceStatus(props: { avail: Avail; forced: boolean; progress: number |
   }
 }
 
-function SampleCredit({ source }: { source: string }) {
+function SampleCredit({ sample }: { sample: (typeof SAMPLES)[number] }) {
   return (
     <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>
-      Sample note: clinical text adapted from {source.replace(/^PMC\d+ · /, "")} (CC BY 4.0). All identifiers are synthetic.
+      Sample note: clinical text adapted from {sample.source.replace(/^PMC\d+ · /, "")} (CC BY 4.0). Changes: {sample.changes}.
     </p>
   );
 }
@@ -563,33 +590,22 @@ function IntegrityNote({ r, stale }: { r: CloudResult; stale: boolean }) {
   );
 }
 
-function renderNote(note: string, spans: Span[], onClick: (e: RMouseEvent<HTMLElement>, s: Span) => void) {
+function renderNote(note: string, spans: Span[], onClick: (e: RMouseEvent<HTMLElement> | RKeyboardEvent<HTMLElement>, s: Span) => void) {
   const out: React.ReactNode[] = [];
   let cursor = 0;
   spans.forEach((s, i) => {
     if (s.start > cursor) out.push(note.slice(cursor, s.start));
     out.push(
-      <mark key={i} className={`tok tok-${s.type}`} data-manual={s.sources.includes("manual")} title={TYPE_LABEL[s.type] ?? s.type} onClick={(e) => onClick(e, s)}>
+      <mark key={i} className={`tok tok-${s.type}`} data-manual={s.sources.includes("manual")} title={TYPE_LABEL[s.type] ?? s.type}
+        tabIndex={0} role="button" aria-label={`${TYPE_LABEL[s.type] ?? s.type}: ${note.slice(s.start, s.end)}`}
+        onClick={(e) => onClick(e, s)}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(e, s); } }}>
         {note.slice(s.start, s.end)}
       </mark>,
     );
     cursor = s.end;
   });
   out.push(note.slice(cursor));
-  return out;
-}
-
-/** Plain text only: React escapes everything, and nothing is turned into links or markup. */
-function renderAnswer(r: CloudResult) {
-  const { text, restored } = r.rehydration;
-  const out: React.ReactNode[] = [];
-  let cursor = 0;
-  restored.forEach((s, i) => {
-    out.push(text.slice(cursor, s.start));
-    out.push(<mark key={i} title={`Restored from ${s.placeholder}`}>{text.slice(s.start, s.end)}</mark>);
-    cursor = s.end;
-  });
-  out.push(text.slice(cursor));
   return out;
 }
 

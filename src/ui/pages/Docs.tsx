@@ -50,7 +50,7 @@ export default function Docs() {
           <h2>For judges: two minutes</h2>
           <p className="intro">No account, no install. Everything below works on the hosted app.</p>
           <ol className="judge-steps">
-            <li>Open the <Link to="/app?sample=tamponade">workspace with a sample note</Link>. The samples are clinical text from open-access case reports with synthetic identifiers.</li>
+            <li>Open the <Link to="/app?sample=tamponade">workspace with a sample note</Link>. The samples are clinical text from open-access case reports with made-up names and numbers.</li>
             <li>Click <strong>Find identifiers</strong>. In desktop Chrome with the on-device model, Gemini Nano runs locally; elsewhere you'll see safe mode (that's intended, see below).</li>
             <li>Click a highlight to send it as written, or select any text to hide it. The right-hand side updates live with exactly what would be sent.</li>
             <li>Pick a task and <strong>Send to Gemini</strong>. The answer comes back with the real details restored on your screen, marked in green.</li>
@@ -83,7 +83,7 @@ export default function Docs() {
 
           <section id="evaluation">
           <h2>Evaluation</h2>
-          <p>Two sets of clinical notes adapted from CC BY 4.0 case reports in PubMed Central, with synthetic identifiers annotated by hand. The detector was tuned on the first set; the second was written afterwards and committed before the tuned detector ever ran on it.</p>
+          <p>Two sets of clinical notes adapted from CC BY 4.0 case reports in PubMed Central, with every identifier annotated by hand. Names and numbers are made up; a few notes keep a date, age or place from the published case, and each note says which. The detector was tuned on the first set; the second was written afterwards and committed before the tuned detector ever ran on it.</p>
           <div className="table-scroll">
             <table>
               <thead><tr><th>Run</th><th>Identifiers hidden</th><th>Would have been sent</th><th>Precision</th></tr></thead>
@@ -131,7 +131,7 @@ npm run eval                 # pattern-layer evaluation on both sets`}</code></p
 
           <section id="about">
           <h2>About</h2>
-          <p>The name comes from the Latin "sub rosa", under the rose, the old sign that what is said stays confidential. Built for #BuildHybridAI 2026 with Chrome's built-in Gemini Nano and Firebase AI Logic. Licensed under Apache-2.0. All sample notes use synthetic identifiers; source articles are credited next to each sample.</p>
+          <p>The name comes from the Latin "sub rosa", under the rose, the old sign that what is said stays confidential. Built for #BuildHybridAI 2026 with Chrome's built-in Gemini Nano and Firebase AI Logic. Licensed under Apache-2.0. Sample notes use made-up names and numbers; each one credits its source article and lists what was changed.</p>
           <p style={{ marginTop: 28 }}><Link to="/app?sample=tamponade" className="btn btn-primary">Open the workspace <Arrow /></Link></p>
           </section>
         </article>

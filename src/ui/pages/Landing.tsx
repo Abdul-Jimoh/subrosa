@@ -116,7 +116,7 @@ export default function Landing() {
             <p className="demo-note">{local}</p>
           </div>
           <div className="demo-side demo-cloud">
-            <div className="demo-head"><Chip tone="cloud">Sent to Gemini</Chip><span>Exactly this text</span></div>
+            <div className="demo-head"><Chip tone="cloud">Sent to Gemini</Chip><span>Shortened example</span></div>
             <p className="demo-note">{cloud}</p>
           </div>
         </div>
@@ -155,7 +155,7 @@ export default function Landing() {
               <h2 className="h2">Tested on notes it had never seen.</h2>
             </div>
             <p className="lede reveal">
-              8 held-out notes with 84 synthetic identifiers, written after tuning stopped and run with Chrome's Gemini Nano
+              8 held-out notes with 84 identifiers marked by hand, written after tuning stopped and run with Chrome's Gemini Nano
               on an 8 GB laptop. It isn't perfect, which is why you see every request before and after it leaves.
             </p>
           </div>

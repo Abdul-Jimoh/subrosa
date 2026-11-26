@@ -144,5 +144,8 @@ yet; the date-rule change was measured with the pattern layer (below).
 - A model NAME finding written in capitals that is also a clinical abbreviation or a weekday ("ANA", "ED", "SUN") is
   still dropped, because on its own it is nearly always the test, the department or the day. A capitalised surname
   next to a first name ("Wei SUN") is still hidden through the full-name finding.
+- Known formats that still get through, found while testing the leak check: dates written with spaces or
+  underscores instead of a separator ("3 _ 5 _ 2024"), names run together without a space ("JaneRoe"), a lone surname
+  when only the full name was found, a phone number split around a placeholder, and some international phone formats.
 - Each on-device result file is one run, but nothing in git proves that a run wasn't repeated with only one kept.
   Each file records when it ran.
