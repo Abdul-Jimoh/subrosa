@@ -310,6 +310,8 @@ a.footer-v:hover { text-decoration: underline; text-decoration-color: var(--rose
 .note-view mark:hover { box-shadow: 0 0 0 1px var(--ink-3); }
 .note-view mark[data-manual="true"] { box-shadow: 0 0 0 1px dashed var(--rose); outline: 1px dashed var(--rose); }
 .select, .text-input { min-height: 42px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: var(--surface); padding: 0 12px; min-width: 0; }
+.select { appearance: none; -webkit-appearance: none; padding: 0 44px 0 14px; cursor: pointer; text-overflow: ellipsis;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%2357504b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 16px center / 12px no-repeat; }
 .text-input { width: 100%; }
 
 .status { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); font-size: 14.5px; color: var(--ink-2); }
