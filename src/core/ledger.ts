@@ -1,5 +1,5 @@
 /**
- * "What left this computer": one entry per cloud request, with the exact text sent, the model, where it ran and
+ * "What left this device": one entry per cloud request, with the exact text sent, the model, where it ran and
  * when. Stored on the device only (localStorage in the browser).
  *
  * An entry holds only redacted text: what was sent, and the cloud's answer as it arrived (placeholders, not the

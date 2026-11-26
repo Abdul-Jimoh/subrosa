@@ -138,7 +138,7 @@ function Footer() {
               <RoseMark />
               <span className="brand-name">Subrosa</span>
             </Link>
-            <p>Cloud AI for patient notes. Identifiers are found and replaced on your computer, and put back only on your screen.</p>
+            <p>Cloud AI for patient notes. Identifiers are found and replaced on your device, and put back only on your screen.</p>
           </div>
           <div className="footer-col">
             <h4>Product</h4>

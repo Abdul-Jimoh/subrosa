@@ -26,7 +26,7 @@ export default function Ledger() {
   }, []);
 
   const clear = () => {
-    if (!confirm("Clear the ledger on this computer? This can't be undone.")) return;
+    if (!confirm("Clear the ledger on this device? This can't be undone.")) return;
     ledger.clear();
     notifyLedger();
   };
@@ -37,7 +37,7 @@ export default function Ledger() {
     <div className="wrap">
       <div className="page-head">
         <span className="eyebrow">Stored only in this browser</span>
-        <h1 className="h1">What left this computer.</h1>
+        <h1 className="h1">What left this device.</h1>
         <p className="lede">
           Every request is written here before it is sent: the exact text, the model, where it ran and when. The real
           details and the restored answers are never stored.
@@ -72,7 +72,7 @@ export default function Ledger() {
               <div className="ledger-body">
                 <dl className="kv">
                   <dt>Checked by</dt>
-                  <dd>{e.detection === "complete" ? "Gemini Nano + pattern layer, on this computer" : "Pattern layer only (safe mode)"}</dd>
+                  <dd>{e.detection === "complete" ? "Gemini Nano + pattern layer, on this device" : "Pattern layer only (safe mode)"}</dd>
                   {e.inferenceSource && (<><dt>Ran</dt><dd>{e.inferenceSource === "in_cloud" ? "In the cloud (Firebase AI Logic)" : e.inferenceSource}</dd></>)}
                   {e.durationMs !== undefined && (<><dt>Took</dt><dd>{(e.durationMs / 1000).toFixed(1)} s</dd></>)}
                   {e.sent && (<><dt>Size</dt><dd>{e.sent.chars.toLocaleString()} characters, {e.placeholdersSent.length} placeholders</dd></>)}
@@ -83,7 +83,7 @@ export default function Ledger() {
                 {e.sent ? (
                   <>
                     <span className="field-label">Exact text sent</span>
-                    <pre className="payload" data-lenis-prevent tabIndex={0}>{`[system]\n${e.sent.systemInstruction}\n\n[user]\n${e.sent.prompt}`}</pre>
+                    <pre className="payload" tabIndex={0}>{`[system]\n${e.sent.systemInstruction}\n\n[user]\n${e.sent.prompt}`}</pre>
                   </>
                 ) : (
                   <p className="muted" style={{ margin: 0 }}>Nothing was sent, so nothing is stored.</p>
@@ -91,7 +91,7 @@ export default function Ledger() {
                 {e.received && (
                   <>
                     <span className="field-label">Answer as it arrived (placeholders, before restoring)</span>
-                    <pre className="payload" data-lenis-prevent tabIndex={0}>{e.received}</pre>
+                    <pre className="payload" tabIndex={0}>{e.received}</pre>
                   </>
                 )}
               </div>

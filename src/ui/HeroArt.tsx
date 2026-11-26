@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap, reducedMotion } from "./motion";
 
-/** The idea in one picture: a note on this computer, a rose line it can't cross with identifiers, and the same note in
+/** The idea in one picture: a note on this device, a rose line it can't cross with identifiers, and the same note in
  *  the cloud with placeholders. A scan passes over the note and each placeholder appears as its row is checked. */
 type Kind = "g" | "NAME" | "DATE" | "LOCATION" | "MRN" | "PHONE";
 const ROWS: Array<Array<[number, Kind]>> = [
@@ -48,7 +48,7 @@ export function HeroArt() {
 
   const counts = new Map<Kind, number>();
   return (
-    <svg ref={root} className="hero-art" viewBox="0 0 540 400" role="img" aria-label="A note on this computer with names and dates highlighted, and the copy sent to the cloud with placeholders instead.">
+    <svg ref={root} className="hero-art" viewBox="0 0 540 400" role="img" aria-label="A note on this device with names and dates highlighted, and the copy sent to the cloud with placeholders instead.">
       <defs>
         <clipPath id="art-clip-a"><rect x="0" y="20" width="236" height="360" rx="18" /></clipPath>
         <clipPath id="art-clip-b"><rect x="304" y="20" width="236" height="360" rx="18" /></clipPath>
@@ -58,10 +58,10 @@ export function HeroArt() {
         </linearGradient>
       </defs>
 
-      {/* This computer */}
+      {/* This device */}
       <rect x="0.5" y="20.5" width="235" height="359" rx="18" fill="var(--surface)" stroke="var(--line-strong)" />
       <circle cx={PAD + 4} cy="54" r="4" fill="var(--local)" />
-      <text x={PAD + 16} y="58" className="art-label" fill="var(--local)">This computer</text>
+      <text x={PAD + 16} y="58" className="art-label" fill="var(--local)">This device</text>
       <g clipPath="url(#art-clip-a)">
         {ROWS.map((row, i) => {
           let x = PAD;

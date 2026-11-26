@@ -303,7 +303,9 @@ a.footer-v:hover { text-decoration: underline; text-decoration-color: var(--rose
 }
 
 .field-label { font-size: 13.5px; font-weight: 600; color: var(--ink-2); display: block; margin-bottom: 8px; }
-.note-input { width: 100%; min-height: clamp(280px, 48vh, 560px); resize: vertical; padding: 16px 18px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface); font: 14px/1.75 var(--font-mono); color: var(--ink); }
+.note-input { width: 100%; min-height: clamp(280px, 48vh, 560px); resize: none; overflow: hidden; padding: 16px 18px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface); font: 14px/1.75 var(--font-mono); color: var(--ink); }
+.send-bar { position: sticky; bottom: 0; z-index: 2; display: grid; gap: 12px; padding: 14px 0 16px; margin-bottom: -16px;
+  background: var(--paper); box-shadow: 0 -1px 0 var(--line); }
 .note-input::placeholder { color: var(--ink-3); }
 .note-view { position: relative; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 16px 18px; background: var(--surface); font: 14px/1.9 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .note-view mark { color: inherit; cursor: pointer; }
@@ -338,7 +340,7 @@ a.footer-v:hover { text-decoration: underline; text-decoration-color: var(--rose
 .seg button { min-height: 30px; padding: 0 12px; border: 0; border-radius: var(--pill); background: transparent; font-size: 13px; font-weight: 550; color: var(--ink-2); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--cloud-line); color: var(--ink); }
 
-.payload { border: 1px solid var(--cloud-line); border-radius: var(--radius); background: var(--surface); font: 13px/1.8 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px 16px; max-height: 380px; overflow: auto; margin: 0; }
+.payload { border: 1px solid var(--cloud-line); border-radius: var(--radius); background: var(--surface); font: 13px/1.8 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px 16px; margin: 0; }
 .payload del { color: var(--ink-3); text-decoration-color: var(--rose); }
 .answer { border: 1px solid var(--cloud-line); border-radius: var(--radius); background: var(--surface); padding: 18px 20px; font-size: 15.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .answer mark { background: var(--local-tint); color: inherit; border-radius: 4px; padding: 0 2px; box-shadow: inset 0 -2px 0 var(--local); }

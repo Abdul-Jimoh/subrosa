@@ -13,13 +13,13 @@ const DEMO: Array<string | [string, string, string]> = [
 ];
 
 const STEPS = [
-  { n: "01", title: "Found on your computer", tone: "local" as const, where: "This computer",
+  { n: "01", title: "Found on your device", tone: "local" as const, where: "This device",
     body: "Chrome's built-in Gemini Nano reads the note on the device. A pattern layer catches structured IDs: dates, record numbers, phones." },
-  { n: "02", title: "Swapped for placeholders", tone: "local" as const, where: "This computer",
+  { n: "02", title: "Swapped for placeholders", tone: "local" as const, where: "This device",
     body: "Each person, date and number becomes a typed placeholder, the same one every time. A final check blocks anything that still looks like an identifier." },
   { n: "03", title: "Written in the cloud", tone: "cloud" as const, where: "Cloud",
     body: "Gemini writes the summary, letter or answer from text that names no one. Firebase App Check guards every call." },
-  { n: "04", title: "Restored on your screen", tone: "local" as const, where: "This computer",
+  { n: "04", title: "Restored on your screen", tone: "local" as const, where: "This device",
     body: "Real details are filled back in locally and marked. The ledger keeps the exact text that left, request by request." },
 ];
 
@@ -91,7 +91,7 @@ export default function Landing() {
           </div>
           <div className="hero-text">
             <p className="lede">
-              Use Gemini on clinical notes while names, dates and record numbers stay on your computer. They're found and
+              Use Gemini on clinical notes while names, dates and record numbers stay on your device. They're found and
               replaced on the device, and put back only on your screen.
             </p>
             <div className="hero-actions">
@@ -112,7 +112,7 @@ export default function Landing() {
         <div className="demo">
           <span className="demo-badge sticker">Only placeholders cross this line</span>
           <div className="demo-side demo-local">
-            <div className="demo-head"><Chip tone="local">This computer</Chip><span>Sample note, synthetic identifiers</span></div>
+            <div className="demo-head"><Chip tone="local">This device</Chip><span>Sample note, synthetic identifiers</span></div>
             <p className="demo-note">{local}</p>
           </div>
           <div className="demo-side demo-cloud">
@@ -192,7 +192,7 @@ export default function Landing() {
             <div className="safe-card reveal" style={{ background: "var(--local-tint)" }}>
               <Chip tone="local">Step 1</Chip>
               <h3 className="h3">The pattern layer checks the note</h3>
-              <p>Dates, record numbers, phones, emails and labelled names are found on your computer.</p>
+              <p>Dates, record numbers, phones, emails and labelled names are found on your device.</p>
             </div>
             <div className="safe-card reveal" style={{ background: "var(--amber-tint)" }}>
               <Chip tone="amber">Step 2</Chip>

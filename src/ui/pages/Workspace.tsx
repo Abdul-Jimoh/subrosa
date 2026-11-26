@@ -52,6 +52,14 @@ export default function Workspace() {
   const [detection, setDetection] = useState<{ text: string; d: Detection } | null>(null);
   const [hides, setHides] = useState<string[]>([]);
   const [kept, setKept] = useState<string[]>([]);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
+  // The note box grows with the note, so the page is the only thing that scrolls (no box inside a box).
+  useLayoutEffect(() => {
+    const el = noteRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + 2}px`;
+  }, [note, mode]);
   const [pop, setPop] = useState<Pop | SelPop | null>(null);
 
   const [task, setTask] = useState<Task>("summary");
@@ -180,7 +188,7 @@ export default function Workspace() {
     setPop(null);
   };
 
-  // ---------- question detection (on this computer, debounced) ----------
+  // ---------- question detection (on this device, debounced) ----------
   useEffect(() => {
     if (task !== "question" || !question.trim() || mode !== "review") return;
     if (qDetection?.text === question) return;
@@ -286,7 +294,7 @@ export default function Workspace() {
 
       <div className="ws-tabs" role="tablist" aria-label="Sides">
         <button role="tab" id="tab-local" aria-controls="pane-local" aria-selected={tab === "local"} onClick={() => setTab("local")}>
-          This computer {mode === "review" && <span className="count" aria-label={`${spans.length} hidden`}>{spans.length}</span>}
+          This device {mode === "review" && <span className="count" aria-label={`${spans.length} hidden`}>{spans.length}</span>}
         </button>
         <button role="tab" id="tab-cloud" aria-controls="pane-cloud" aria-selected={tab === "cloud"} onClick={() => setTab("cloud")}>
           Cloud {result ? <span className="count">✓</span> : null}
@@ -294,10 +302,10 @@ export default function Workspace() {
       </div>
 
       <div className="ws-grid" data-tab={tab}>
-        {/* ---------------- This computer ---------------- */}
+        {/* ---------------- This device ---------------- */}
         <section className="ws-pane ws-local" id="pane-local" role="tabpanel" aria-labelledby="tab-local">
           <div className="pane-head">
-            <span id="local-title" className="pane-title">This computer</span>
+            <span id="local-title" className="pane-title">This device</span>
             <Chip tone="local">Nothing here is sent</Chip>
           </div>
           <div className="pane-body">
@@ -308,7 +316,7 @@ export default function Workspace() {
                 <div>
                   <label className="field-label" htmlFor="note">Clinical note</label>
                   <textarea
-                    id="note" className="note-input" value={note} spellCheck={false} data-lenis-prevent
+                    id="note" ref={noteRef} className="note-input" value={note} spellCheck={false}
                     placeholder="Paste a note, or pick a sample above. Don't paste real patient data into a demo you don't control."
                     onChange={(e) => { setNote(e.target.value); if (detection) setDetection(null); }}
                   />
@@ -319,7 +327,7 @@ export default function Workspace() {
                     {detecting ? "Detecting…" : "Find identifiers"} {!detecting && <Arrow />}
                   </button>
                   <span className="muted" style={{ fontSize: 14 }}>
-                    {useModel ? "Gemini Nano + patterns, on this computer." : "Pattern layer, on this computer."}
+                    {useModel ? "Gemini Nano + patterns, on this device." : "Pattern layer, on this device."}
                   </span>
                 </div>
                 {detecting && (
@@ -408,7 +416,7 @@ export default function Workspace() {
             </div>
             {task === "question" && (
               <div>
-                <label className="field-label" htmlFor="q">Your question (checked on this computer too)</label>
+                <label className="field-label" htmlFor="q">Your question (checked on this device too)</label>
                 <input id="q" className="text-input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. What follow-up does she need?" />
                 {checkingQ && <p className="muted" style={{ fontSize: 13.5, margin: "6px 0 0" }}>Checking your question for identifiers…</p>}
               </div>
@@ -416,7 +424,7 @@ export default function Workspace() {
 
             {mode !== "review" ? (
               <div className="empty">
-                <div className="empty-title">Nothing has left this computer.</div>
+                <div className="empty-title">Nothing has left this device.</div>
                 <p>Find the identifiers first. You'll see exactly what would be sent before anything goes.</p>
                 <button className="btn btn-sm mobile-only" onClick={() => setTab("local")}>Go to the note</button>
               </div>
@@ -455,7 +463,7 @@ export default function Workspace() {
                 ) : (
                   <div className="status status-local" role="status">
                     <div className="grow">
-                      <strong>Checked on this computer</strong>
+                      <strong>Checked on this device</strong>
                       {preview.markedSafe.length > 0
                         ? `Gemini Nano and the pattern layer checked the whole note. The final check found nothing else; ${preview.markedSafe.length === 1 ? "one item you marked" : `${preview.markedSafe.length} items you marked`} as not an identifier will be sent as written.`
                         : "Gemini Nano and the pattern layer checked the whole note, and the final check found nothing."}
@@ -471,7 +479,7 @@ export default function Workspace() {
                       <button aria-pressed={view === "exact"} onClick={() => setView("exact")}>Exact text</button>
                     </div>
                   </div>
-                  <div className="payload" data-lenis-prevent tabIndex={0} aria-label="What would be sent">
+                  <div className="payload" tabIndex={0} aria-label="What would be sent">
                     {view === "exact"
                       ? `[system]\n${preview.systemInstruction}\n\n[user]\n${preview.prompt}`
                       : preview.noteSegments.map((g, i) =>
@@ -484,6 +492,7 @@ export default function Workspace() {
                   </div>
                 </div>
 
+                <div className="send-bar">
                 {preview.needsConsent && preview.leaks.length === 0 && (view === "exact" ? (
                   <label className="consent">
                     <input type="checkbox" checked={consent} onChange={(e) => setConsentFor(e.target.checked ? preview.digest : null)} />
@@ -501,6 +510,7 @@ export default function Workspace() {
                   </button>
                   <span className="muted" style={{ fontSize: 13.5 }}>Logged in the ledger before it leaves.</span>
                 </div>
+                </div>
               </>
             )}
 
@@ -510,7 +520,7 @@ export default function Workspace() {
               <div ref={answerRef} style={{ display: "grid", gap: 12 }}>
                 <div className="row-between">
                   <span className="field-label" style={{ margin: 0 }}>
-                    Answer, restored on this computer ({(result.r.durationMs / 1000).toFixed(1)} s)
+                    Answer, restored on this device ({(result.r.durationMs / 1000).toFixed(1)} s)
                   </span>
                   <button className="btn btn-sm" onClick={copyAnswer}>Copy</button>
                 </div>
@@ -531,7 +541,7 @@ function DeviceStatus(props: { avail: Avail; forced: boolean; progress: number |
     return (
       <div className="status" aria-live="polite">
         <div className="grow">
-          <strong>Starting Gemini Nano on this computer</strong>
+          <strong>Starting Gemini Nano on this device</strong>
           <div className="progress" style={{ marginTop: 8 }}><i style={{ width: `${Math.max(4, progress * 100)}%` }} /></div>
         </div>
       </div>
@@ -544,7 +554,7 @@ function DeviceStatus(props: { avail: Avail; forced: boolean; progress: number |
     case "checking":
       return <div className="status"><div className="grow"><strong>Checking this browser…</strong>Looking for Chrome's built-in model.</div></div>;
     case "available":
-      return <div className="status status-local"><div className="grow"><strong>Gemini Nano is on this computer</strong>Detection runs locally. It never falls back to the cloud.</div></div>;
+      return <div className="status status-local"><div className="grow"><strong>Gemini Nano is on this device</strong>Detection runs locally. It never falls back to the cloud.</div></div>;
     case "downloadable":
     case "downloading":
       return (

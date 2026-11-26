@@ -64,7 +64,7 @@ export default function Docs() {
           </section>
 
           <section id="what-leaves">
-          <h2>What leaves this computer</h2>
+          <h2>What leaves this device</h2>
           <p>Only the redacted note and your task go to Gemini, through Firebase AI Logic with App Check. Each identifier is replaced by a typed placeholder such as <code>[NAME_1]</code> or <code>[DATE_2]</code>; the same person always gets the same placeholder, so the cloud model can still reason about who did what.</p>
           <ul>
             <li><strong>Stays here:</strong> the note, the identifiers, the placeholder map, the restored answer, the ledger.</li>
