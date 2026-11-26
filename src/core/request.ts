@@ -215,6 +215,19 @@ export function prepareRequest(input: PrepareInput): PreparedRequest {
 }
 
 /** Every occurrence of `text` in the note (whole words, any case) as a span the clinician chose to hide. */
+/** The placeholder type for text the clinician hides by hand: read from its shape, so "00482913" becomes [ID_1], not
+ *  [NAME_1]. Words fall back to NAME, the most common thing a pattern can't see. */
+export function guessManualType(text: string): PhiType {
+  const t = text.trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) return "EMAIL";
+  if (/^(https?:\/\/|www\.)\S+$/i.test(t)) return "URL";
+  if (/^\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4}$/.test(t)) return "DATE";
+  const digits = t.replace(/\D/g, "").length;
+  if (/^\+?[\d\s().-]+$/.test(t) && digits >= 10 && /[\s().-]/.test(t)) return "PHONE";
+  if (digits >= 4 && digits / t.replace(/\s/g, "").length >= 0.6) return "ID";
+  return "NAME";
+}
+
 export function addManualSpans(note: string, spans: Span[], text: string, type: PhiType): Span[] {
   const body = text.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
   if (!body) return spans;

@@ -4,7 +4,7 @@ import type { CloudResult } from "../../ai/cloud";
 import type { CloudSettings } from "../../ai/settings";
 import type { Detection } from "../../core/detector";
 import { mergeSpans } from "../../core/merge";
-import { addManualSpans, previewRequest, RequestBlockedError, TASKS, type PrepareInput, type Preview, type Task } from "../../core/request";
+import { addManualSpans, guessManualType, previewRequest, RequestBlockedError, TASKS, type PrepareInput, type Preview, type Task } from "../../core/request";
 import type { PhiType, Span } from "../../core/types";
 import { Arrow, Chip } from "../components";
 import {
@@ -155,7 +155,7 @@ export default function Workspace() {
     if (!detection || detection.text !== note) return [];
     const keptSet = new Set(kept.map(norm));
     let out = detection.d.spans.filter((s) => !keptSet.has(norm(note.slice(s.start, s.end))));
-    for (const h of hides) out = addManualSpans(note, out, h, "NAME");
+    for (const h of hides) out = addManualSpans(note, out, h, guessManualType(h));
     return mergeSpans(out);
   }, [detection, note, hides, kept]);
 
@@ -216,7 +216,7 @@ export default function Workspace() {
     const isQ = task === "question";
     if (isQ && (!question.trim() || qDetection?.text !== question)) return null;
     let qSpans = isQ ? qDetection!.d.spans : undefined;
-    if (qSpans) for (const h of hides) qSpans = addManualSpans(question, qSpans, h, "NAME");
+    if (qSpans) for (const h of hides) qSpans = addManualSpans(question, qSpans, h, guessManualType(h));
     const status = isQ && qDetection!.d.modelStatus !== "complete" ? qDetection!.d.modelStatus : detection.d.modelStatus;
     return {
       task, note, noteSpans: spans, question: isQ ? question : undefined, questionSpans: qSpans, detection: status,
@@ -407,7 +407,7 @@ export default function Workspace() {
           </div>
           <div className="pane-body">
             <div>
-              <span className="field-label">What should Gemini write?</span>
+              <span className="field-label">What should Gemini do for you?</span>
               <div className="tasks" role="group" aria-label="Task">
                 {TASKS.map((t) => (
                   <button key={t} className="task-pill" aria-pressed={task === t} onClick={() => setTask(t)}>{TASK_LABEL[t]}</button>

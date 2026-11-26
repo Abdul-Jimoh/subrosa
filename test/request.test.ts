@@ -314,3 +314,15 @@ describe("parseSettings (Remote Config)", () => {
     expect(parseSettings({ [key]: value })).toEqual(DEFAULT_SETTINGS);
   });
 });
+
+describe("guessManualType", () => {
+  it("types hand-hidden text by its shape", async () => {
+    const { guessManualType } = await import("../src/core/request");
+    expect(guessManualType("00482913")).toBe("ID");
+    expect(guessManualType("(312) 555-0142")).toBe("PHONE");
+    expect(guessManualType("02/11/1954")).toBe("DATE");
+    expect(guessManualType("jane@example.org")).toBe("EMAIL");
+    expect(guessManualType("Lakeview")).toBe("NAME");
+    expect(guessManualType("Margaret A. Kowalczyk")).toBe("NAME");
+  });
+});
