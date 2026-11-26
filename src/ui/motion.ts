@@ -33,4 +33,10 @@ export function scrollToId(id: string): void {
   else el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
 }
 
+/** Freezes page scrolling while an overlay (the mobile menu) is open. */
+export function lockScroll(on: boolean): void {
+  document.body.classList.toggle("menu-open", on);
+  if (lenis) (on ? lenis.stop() : lenis.start());
+}
+
 export { gsap, ScrollTrigger };

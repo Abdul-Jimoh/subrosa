@@ -37,19 +37,22 @@ export default function Ledger() {
     <div className="wrap">
       <div className="page-head">
         <span className="eyebrow">Stored only in this browser</span>
-        <h1 className="page-title">What left <em>this computer.</em></h1>
-        <div className="row" style={{ marginTop: 24, justifyContent: "space-between" }}>
-          <p className="muted" style={{ margin: 0, maxWidth: "60ch" }}>
-            Every request is written here before it is sent: the exact text, the model, where it ran and when. The real
-            details and the restored answers are never stored. {entries.length > 0 && `${sent} sent, ${blocked} blocked.`}
-          </p>
-          {entries.length > 0 && <button className="btn btn-sm" onClick={clear}>Clear ledger</button>}
-        </div>
+        <h1 className="h1">What left this computer.</h1>
+        <p className="lede">
+          Every request is written here before it is sent: the exact text, the model, where it ran and when. The real
+          details and the restored answers are never stored.
+        </p>
       </div>
+      {entries.length > 0 && (
+        <div className="ledger-tools">
+          <span className="muted small">{entries.length} request{entries.length === 1 ? "" : "s"}: {sent} sent, {blocked} blocked</span>
+          <button className="btn btn-sm" onClick={clear}>Clear ledger</button>
+        </div>
+      )}
 
       {entries.length === 0 ? (
-        <div className="empty" style={{ marginBottom: 96, background: "var(--paper-2)", borderColor: "var(--line-strong)" }}>
-          <div className="serif" style={{ color: "var(--ink)" }}>Nothing has left yet.</div>
+        <div className="empty" style={{ background: "var(--surface)" }}>
+          <div className="empty-title">Nothing has left yet.</div>
           <p>Run a task in the workspace and it will appear here.</p>
           <Link to="/app?sample=tamponade" className="btn btn-primary">Try a sample note <Arrow /></Link>
         </div>

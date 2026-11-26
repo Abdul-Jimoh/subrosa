@@ -63,13 +63,16 @@ export default function Workspace() {
   const [result, setResult] = useState<{ r: CloudResult; for: string } | null>(null);
   const [error, setError] = useState<string>();
   const [ledgerCount, setLedgerCount] = useState(() => ledgerEntries().length);
+  const [tab, setTab] = useState<"local" | "cloud">("local");
 
   const noteView = useRef<HTMLDivElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => onLedgerChange(() => setLedgerCount(ledgerEntries().length)), []);
   useEffect(() => {
-    void deviceAvailability().then(setAvail);
+    // Some browsers expose the API but never answer: after 8 s, treat it as unavailable (safe mode).
+    const timeout = new Promise<DeviceAvailability>((r) => setTimeout(() => r("unavailable"), 8000));
+    void Promise.race([deviceAvailability(), timeout]).then(setAvail);
     if (!fb.error) void settings().then(setCloud);
   }, [fb.error]);
 
@@ -262,8 +265,8 @@ export default function Workspace() {
             <option key={s.id} value={s.id}>Sample: {s.label} ({s.kind})</option>
           ))}
         </select>
-        <label className="row" style={{ gap: 8, fontSize: 14 }}>
-          <input type="checkbox" checked={forceSafe} onChange={(e) => { setForceSafe(e.target.checked); resetDetection(); }} style={{ accentColor: "var(--rose)" }} />
+        <label className="switch">
+          <input type="checkbox" checked={forceSafe} onChange={(e) => { setForceSafe(e.target.checked); resetDetection(); }} />
           Pattern layer only (safe mode)
         </label>
         <span className="grow" />
@@ -276,7 +279,16 @@ export default function Workspace() {
         </div>
       )}
 
-      <div className="ws-grid">
+      <div className="ws-tabs" role="tablist" aria-label="Sides">
+        <button role="tab" aria-selected={tab === "local"} onClick={() => setTab("local")}>
+          This computer {mode === "review" && <span className="count" aria-label={`${spans.length} hidden`}>{spans.length}</span>}
+        </button>
+        <button role="tab" aria-selected={tab === "cloud"} onClick={() => setTab("cloud")}>
+          Cloud {result ? <span className="count">✓</span> : null}
+        </button>
+      </div>
+
+      <div className="ws-grid" data-tab={tab}>
         {/* ---------------- This computer ---------------- */}
         <section className="ws-pane ws-local" aria-labelledby="local-title">
           <div className="pane-head">
@@ -317,13 +329,14 @@ export default function Workspace() {
               </>
             ) : (
               <>
-                <div className="row" style={{ justifyContent: "space-between" }}>
-                  <span className="field-label" style={{ margin: 0 }}>
-                    {spans.length} identifier{spans.length === 1 ? "" : "s"} hidden · click one to send it as written, or select text to hide it
-                  </span>
+                <div className="row-between">
+                  <div>
+                    <strong style={{ fontSize: 17 }}>{spans.length} identifier{spans.length === 1 ? "" : "s"} hidden</strong>
+                    <p className="muted small">Tap a highlight to send it as written. Select any text to hide it.</p>
+                  </div>
                   <button className="btn btn-sm" onClick={() => setMode("edit")}>Edit note</button>
                 </div>
-                <div className="note-view" ref={noteView} onMouseUp={onNoteMouseUp} onClick={(e) => e.stopPropagation()}>
+                <div className="note-view" ref={noteView} onMouseUp={onNoteMouseUp} onTouchEnd={() => setTimeout(onNoteMouseUp, 350)} onClick={(e) => e.stopPropagation()}>
                   {renderNote(note, spans, onMarkClick)}
                   {pop && (
                     <div className="popover" style={{ left: clampX(pop.x, noteView.current), top: Math.max(0, pop.y - 48) }} onClick={(e) => e.stopPropagation()}>
@@ -333,7 +346,7 @@ export default function Workspace() {
                         <button onClick={() => { setHides((h) => h.filter((x) => norm(x) !== norm(pop.text))); setPop(null); }}>Stop hiding</button>
                       ) : (
                         <>
-                          <span style={{ padding: "7px 8px", opacity: 0.7 }}>{TYPE_LABEL[pop.span.type] ?? pop.span.type}</span>
+                          <span className="label">{TYPE_LABEL[pop.span.type] ?? pop.span.type}</span>
                           <button onClick={() => keep(pop.text)}>Not an identifier: send as written</button>
                         </>
                       )}
@@ -353,19 +366,18 @@ export default function Workspace() {
                   </p>
                 )}
                 {sample && <SampleCredit source={sample.source} />}
+                <button className="btn btn-dark mobile-only" onClick={() => { setTab("cloud"); window.scrollTo(0, 0); }}>
+                  Next: choose a task <Arrow />
+                </button>
               </>
             )}
           </div>
         </section>
 
-        <div className="ws-divide" aria-hidden="true">
-          <span className="sticker sticker-rose">Only placeholders cross</span>
-        </div>
-
         {/* ---------------- Cloud ---------------- */}
         <section className="ws-pane ws-cloud" aria-labelledby="cloud-title">
           <div className="pane-head">
-            <span id="cloud-title" className="pane-title" style={{ color: "var(--cloud-ink)" }}>Cloud</span>
+            <span id="cloud-title" className="pane-title">Cloud</span>
             <Chip tone="cloud">{cloud ? cloud.model : "Gemini"}</Chip>
           </div>
           <div className="pane-body">
@@ -387,11 +399,12 @@ export default function Workspace() {
 
             {mode !== "review" ? (
               <div className="empty">
-                <div className="serif">Nothing has left this computer.</div>
-                Find the identifiers first. You'll see exactly what would be sent before anything goes.
+                <div className="empty-title">Nothing has left this computer.</div>
+                <p>Find the identifiers first. You'll see exactly what would be sent before anything goes.</p>
+                <button className="btn btn-sm mobile-only" onClick={() => setTab("local")}>Go to the note</button>
               </div>
             ) : !preview ? (
-              <div className="empty"><div className="serif">Almost ready</div>{task === "question" ? "Type your question." : "Loading settings…"}</div>
+              <div className="empty"><div className="empty-title">Almost ready</div><p>{task === "question" ? "Type your question above." : "Loading settings…"}</p></div>
             ) : (
               <>
                 {preview.leaks.length > 0 ? (
@@ -399,10 +412,10 @@ export default function Workspace() {
                     <div className="grow">
                       <strong>Blocked: {preview.leaks.length} thing{preview.leaks.length === 1 ? "" : "s"} still look like identifiers</strong>
                       The last check before sending found these. Hide them, or confirm they identify no one.
-                      <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
+                      <div style={{ display: "grid", gap: 4, marginTop: 6 }}>
                         {uniqueLeaks(preview.leaks).map((t) => (
-                          <div key={t} className="row" style={{ gap: 8 }}>
-                            <code className="mono" style={{ fontSize: 13.5 }}>{t}</code>
+                          <div key={t} className="leak-row">
+                            <code>{t}</code>
                             <button className="btn btn-sm btn-dark" onClick={() => hide(t)}>Hide it</button>
                             <button className="btn btn-sm" onClick={() => keep(t)}>Not an identifier</button>
                           </div>
@@ -427,11 +440,11 @@ export default function Workspace() {
                 )}
 
                 <div>
-                  <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
+                  <div className="row-between" style={{ marginBottom: 8 }}>
                     <span className="field-label" style={{ margin: 0 }}>What would be sent</span>
-                    <div className="row" style={{ gap: 6 }}>
-                      <button className="btn btn-sm" aria-pressed={view === "diff"} onClick={() => setView("diff")} style={view === "diff" ? { background: "var(--cloud-2)" } : undefined}>Before → after</button>
-                      <button className="btn btn-sm" aria-pressed={view === "exact"} onClick={() => setView("exact")} style={view === "exact" ? { background: "var(--cloud-2)" } : undefined}>Exact text</button>
+                    <div className="seg">
+                      <button aria-pressed={view === "diff"} onClick={() => setView("diff")}>Before and after</button>
+                      <button aria-pressed={view === "exact"} onClick={() => setView("exact")}>Exact text</button>
                     </div>
                   </div>
                   <div className="payload" data-lenis-prevent tabIndex={0} aria-label="What would be sent">
@@ -466,9 +479,9 @@ export default function Workspace() {
 
             {result && (
               <div ref={answerRef} style={{ display: "grid", gap: 12 }}>
-                <div className="row" style={{ justifyContent: "space-between" }}>
+                <div className="row-between">
                   <span className="field-label" style={{ margin: 0 }}>
-                    Answer · restored on this computer · {(result.r.durationMs / 1000).toFixed(1)} s
+                    Answer, restored on this computer ({(result.r.durationMs / 1000).toFixed(1)} s)
                   </span>
                   <button className="btn btn-sm" onClick={copyAnswer}>Copy</button>
                 </div>

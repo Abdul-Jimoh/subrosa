@@ -3,32 +3,23 @@ import { Link } from "react-router";
 import { Arrow, Chip } from "../components";
 import { gsap, reducedMotion } from "../motion";
 
-/** Lines 1–4 of sample note 01 (synthetic identifiers). [text, type] marks an identifier. */
+/** The start of sample note 01 (synthetic identifiers). [text, type, placeholder] marks an identifier. */
 const DEMO: Array<string | [string, string, string]> = [
-  "Patient: ", ["Margaret A. Kowalczyk", "NAME", "[NAME_1]"], "   MRN: ", ["40027715", "MRN", "[MRN_1]"], "\n",
-  "DOB: ", ["02/11/1954", "DATE", "[DATE_1]"], "   Arrival: ", ["10/03/2025", "DATE", "[DATE_2]"], "\n",
-  "PCP: ", ["Helen Brandt", "NAME", "[NAME_3]"], ", ", ["Westfield Family Practice", "LOCATION", "[LOCATION_1]"], "\n",
-  "71-year-old woman, 1 week of worsening dyspnea. Daughter ", ["Ania", "NAME", "[NAME_4]"], " is the contact: ",
-  ["(312) 555-0142", "PHONE", "[PHONE_1]"], ".",
+  "Patient: ", ["Margaret A. Kowalczyk", "NAME", "[NAME_1]"], "\nMRN: ", ["40027715", "MRN", "[MRN_1]"],
+  "   DOB: ", ["02/11/1954", "DATE", "[DATE_1]"], "\nPCP: ", ["Helen Brandt", "NAME", "[NAME_2]"], ", ",
+  ["Westfield Family Practice", "LOCATION", "[LOCATION_1]"], "\n\n71-year-old woman, one week of worsening dyspnea. Daughter ",
+  ["Ania", "NAME", "[NAME_3]"], " is the contact: ", ["(312) 555-0142", "PHONE", "[PHONE_1]"], ".",
 ];
 
 const STEPS = [
-  {
-    n: "01", title: "Found on your computer", where: <Chip tone="local">This computer</Chip>,
-    body: "Chrome's built-in Gemini Nano reads the note on the device, and a pattern layer catches structured IDs: dates, record numbers, phones.",
-  },
-  {
-    n: "02", title: "Swapped for placeholders", where: <Chip tone="local">This computer</Chip>,
-    body: "Each person, date and number becomes a typed placeholder, the same one every time. A last check blocks anything that still looks like an identifier.",
-  },
-  {
-    n: "03", title: "Reasoned in the cloud", where: <Chip tone="cloud">Cloud</Chip>,
-    body: "Gemini writes the summary, letter or answer from text that names no one. Firebase App Check guards the call.",
-  },
-  {
-    n: "04", title: "Restored on your screen", where: <Chip tone="local">This computer</Chip>,
-    body: "Real details are filled back in locally and marked. The ledger keeps the exact text that left, request by request.",
-  },
+  { n: "01", title: "Found on your computer", tone: "local" as const, where: "This computer",
+    body: "Chrome's built-in Gemini Nano reads the note on the device. A pattern layer catches structured IDs: dates, record numbers, phones." },
+  { n: "02", title: "Swapped for placeholders", tone: "local" as const, where: "This computer",
+    body: "Each person, date and number becomes a typed placeholder, the same one every time. A final check blocks anything that still looks like an identifier." },
+  { n: "03", title: "Written in the cloud", tone: "cloud" as const, where: "Cloud",
+    body: "Gemini writes the summary, letter or answer from text that names no one. Firebase App Check guards every call." },
+  { n: "04", title: "Restored on your screen", tone: "local" as const, where: "This computer",
+    body: "Real details are filled back in locally and marked. The ledger keeps the exact text that left, request by request." },
 ];
 
 export default function Landing() {
@@ -37,41 +28,38 @@ export default function Landing() {
   useLayoutEffect(() => {
     if (!root.current || reducedMotion()) return;
     const ctx = gsap.context(() => {
-      const intro = gsap.timeline({ defaults: { ease: "power4.out" } });
-      intro
-        .from(".hero-title .line > span", { yPercent: 110, duration: 1.1, stagger: 0.09 })
-        .from(".hero .eyebrow", { opacity: 0, y: 10, duration: 0.6 }, 0.1)
-        .from(".hero-sticker", { scale: 0.4, opacity: 0, rotate: -24, duration: 0.8, ease: "back.out(2)", stagger: 0.12 }, 0.55)
-        .from(".hero-foot > *", { opacity: 0, y: 22, duration: 0.8, stagger: 0.1 }, 0.5);
+      gsap.timeline({ defaults: { ease: "power4.out" } })
+        .from(".hero .line > span", { yPercent: 110, duration: 1, stagger: 0.08 })
+        .from(".hero .eyebrow", { opacity: 0, y: 8, duration: 0.5 }, 0.05)
+        .from([".hero .lede", ".hero-actions"], { opacity: 0, y: 18, duration: 0.7, stagger: 0.08 }, 0.35)
+        .from(".hero-side .sticker", { opacity: 0, scale: 0.6, duration: 0.6, stagger: 0.1, ease: "back.out(2)" }, 0.5)
+        .from(".demo", { opacity: 0, y: 30, duration: 0.9 }, 0.45);
 
-      // The demo: each identifier lights up on the left, then its placeholder lands on the right.
-      const demo = gsap.timeline({ repeat: -1, repeatDelay: 2.2, delay: 1.2 });
+      // Each identifier and its placeholder light up together, one pair at a time. Both sides always show their text.
       const pairs = gsap.utils.toArray<HTMLElement>(".demo-local [data-i]");
-      const lit = (on: boolean, els: HTMLElement[]) => () => els.forEach((el) => el.classList.toggle("on", on));
-      demo.set(".demo-cloud [data-i]", { opacity: 0, y: 6 }).call(lit(false, pairs));
+      const demo = gsap.timeline({ repeat: -1, delay: 1.4 });
       pairs.forEach((el) => {
-        const i = el.dataset.i!;
+        const twin = root.current!.querySelector(`.demo-cloud [data-i="${el.dataset.i}"]`);
         demo
-          .call(lit(true, [el]), undefined, "+=0.25")
-          .to(`.demo-cloud [data-i="${i}"]`, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, "+=0.15");
+          .call(() => { el.classList.add("pulse"); twin?.classList.add("pulse"); })
+          .to({}, { duration: 1.1 })
+          .call(() => { el.classList.remove("pulse"); twin?.classList.remove("pulse"); });
       });
-      demo.to({}, { duration: 2.6 }).to(".demo-cloud [data-i]", { opacity: 0, duration: 0.4 }).call(lit(false, pairs));
+      demo.to({}, { duration: 1 });
 
       gsap.utils.toArray<HTMLElement>(".reveal").forEach((el) => {
-        gsap.from(el, { opacity: 0, y: 36, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 86%" } });
+        gsap.from(el, { opacity: 0, y: 32, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
       });
-      gsap.from(".step", { opacity: 0, y: 40, duration: 0.8, stagger: 0.12, ease: "power3.out", scrollTrigger: { trigger: ".steps", start: "top 80%" } });
+      gsap.from(".step", { opacity: 0, y: 36, duration: 0.7, stagger: 0.1, ease: "power3.out", scrollTrigger: { trigger: ".steps", start: "top 85%" } });
       gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
         const end = Number(el.dataset.count);
-        const dec = Number(el.dataset.dec ?? 0);
         const obj = { v: 0 };
+        el.textContent = "0";
         gsap.to(obj, {
-          v: end, duration: 1.6, ease: "power2.out",
-          scrollTrigger: { trigger: el, start: "top 88%" },
-          onUpdate: () => (el.textContent = obj.v.toFixed(dec)),
+          v: end, duration: 1.4, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 90%" },
+          onUpdate: () => (el.textContent = String(Math.round(obj.v))),
         });
       });
-      gsap.from(".cta-band", { clipPath: "inset(12% 6% 12% 6% round 32px)", duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: ".cta-band", start: "top 85%" } });
     }, root);
     return () => ctx.revert();
   }, []);
@@ -80,11 +68,7 @@ export default function Landing() {
   const local = DEMO.map((d) => {
     if (typeof d === "string") return d;
     const i = k++;
-    return (
-      <span key={i} data-i={i} className="tok on" style={{ ["--hl" as string]: `var(--t-${tint(d[1])})` }}>
-        {d[0]}
-      </span>
-    );
+    return <span key={i} data-i={i} className={`tok tok-${d[1]}`}>{d[0]}</span>;
   });
   k = 0;
   const cloud = DEMO.map((d) => {
@@ -96,49 +80,39 @@ export default function Landing() {
   return (
     <div ref={root}>
       <section className="hero">
-        <div className="wrap">
-          <span className="eyebrow">Hybrid AI for patient notes</span>
-          <h1 className="hero-title">
-            <span className="line"><span>What the cloud</span></span>
-            <span className="line"><span>never <em>sees.</em></span></span>
-          </h1>
-          <span className="hero-sticker sticker sticker-rose" style={{ top: "clamp(70px, 13vw, 200px)", right: "clamp(12px, 9vw, 160px)" }}>
-            On-device detection
-          </span>
-          <span className="hero-sticker sticker" style={{ top: "clamp(150px, 26vw, 380px)", right: "clamp(40px, 22vw, 380px)", transform: "rotate(5deg)" }}>
-            No account. No server copy.
-          </span>
-          <div className="hero-foot">
-            <p className="hero-lede">
-              Use Gemini on clinical notes without the patient's identity leaving your computer. Names, dates and numbers are
-              found and swapped on the device, and put back only on your screen.
+        <div className="wrap hero-grid">
+          <div>
+            <span className="eyebrow">Hybrid AI for patient notes</span>
+            <h1 className="h1">
+              <span className="line"><span>Cloud AI that never</span></span>
+              <span className="line"><span>sees the patient.</span></span>
+            </h1>
+            <p className="lede">
+              Use Gemini on clinical notes while names, dates and record numbers stay on your computer. They're found and
+              replaced on the device, and put back only on your screen.
             </p>
             <div className="hero-actions">
-              <Link to="/app?sample=tamponade" className="btn btn-primary">
-                Try a sample note <Arrow />
-              </Link>
+              <Link to="/app?sample=tamponade" className="btn btn-primary">Try a sample note <Arrow /></Link>
               <Link to="/docs#judges" className="btn">How to evaluate it</Link>
             </div>
+          </div>
+          <div className="hero-side" aria-hidden="true">
+            <span className="sticker">On-device detection</span>
+            <span className="sticker">No account, no server copy</span>
+            <span className="sticker">Every request logged</span>
           </div>
         </div>
       </section>
 
-      <section className="wrap" style={{ paddingBottom: "clamp(56px, 8vw, 120px)" }}>
-        <div className="demo reveal" aria-label="Example: identifiers in a note and the placeholders that replace them">
+      <section className="wrap" aria-label="Example: a note and what is sent">
+        <div className="demo">
+          <span className="demo-badge sticker">Only placeholders cross this line</span>
           <div className="demo-side demo-local">
-            <div className="row" style={{ marginBottom: 14 }}>
-              <Chip tone="local">This computer</Chip>
-              <span className="muted" style={{ fontSize: 13 }}>Sample note · synthetic identifiers</span>
-            </div>
+            <div className="demo-head"><Chip tone="local">This computer</Chip><span>Sample note, synthetic identifiers</span></div>
             <p className="demo-note">{local}</p>
           </div>
-          <div className="demo-divide" aria-hidden="true">
-            <span className="sticker sticker-rose">Only placeholders cross</span>
-          </div>
           <div className="demo-side demo-cloud">
-            <div className="row" style={{ marginBottom: 14 }}>
-              <Chip tone="cloud">Sent to Gemini</Chip>
-            </div>
+            <div className="demo-head"><Chip tone="cloud">Sent to Gemini</Chip><span>Exactly this text</span></div>
             <p className="demo-note">{cloud}</p>
           </div>
         </div>
@@ -149,20 +123,20 @@ export default function Landing() {
           <div className="section-head">
             <div className="reveal">
               <span className="eyebrow">How it works</span>
-              <h2 className="section-title">Split by what <em>each side</em> should know.</h2>
+              <h2 className="h2">Each side only knows what it needs.</h2>
             </div>
-            <p className="section-lede reveal">
-              Most hybrid apps fall back to the cloud when the device can't cope. Here that would be a breach, so it never
-              happens: without a local model, Subrosa runs in safe mode and asks you before anything is sent.
+            <p className="lede reveal">
+              Most hybrid apps fall back to the cloud when the device can't cope. With patient notes that would be a breach,
+              so Subrosa never does it: without a local model it runs in safe mode and asks you before anything is sent.
             </p>
           </div>
           <div className="steps">
             {STEPS.map((s) => (
               <div className="step" key={s.n}>
                 <span className="step-n">{s.n}</span>
-                <h3>{s.title}</h3>
+                <h3 className="h3">{s.title}</h3>
                 <p>{s.body}</p>
-                <div className="where">{s.where}</div>
+                <div className="where"><Chip tone={s.tone}>{s.where}</Chip></div>
               </div>
             ))}
           </div>
@@ -174,53 +148,75 @@ export default function Landing() {
           <div className="section-head">
             <div className="reveal">
               <span className="eyebrow">Measured, not claimed</span>
-              <h2 className="section-title">Tested on notes it <em>never saw.</em></h2>
+              <h2 className="h2">Tested on notes it had never seen.</h2>
             </div>
-            <p className="section-lede reveal">
-              8 held-out notes with 84 synthetic identifiers, written after tuning stopped. Run on Chrome's Gemini Nano on an
-              8 GB laptop. It isn't perfect, which is why you see every request before and after it leaves.
+            <p className="lede reveal">
+              8 held-out notes with 84 synthetic identifiers, written after tuning stopped and run with Chrome's Gemini Nano
+              on an 8 GB laptop. It isn't perfect, which is why you see every request before and after it leaves.
             </p>
           </div>
           <div className="stats">
             <div className="stat">
-              <div className="stat-num"><span data-count="94" data-dec="0">94</span>%</div>
-              <div className="stat-label">of identifiers hidden on the held-out notes, on-device model plus patterns.</div>
+              <div className="stat-num"><span data-count="94">94</span>%</div>
+              <p className="stat-label">of identifiers hidden on the held-out notes, by the on-device model and patterns together.</p>
             </div>
             <div className="stat">
-              <div className="stat-num"><span data-count="5">5</span>/84</div>
-              <div className="stat-label">would still have been sent. Each one is listed in the evaluation, with what we did about it.</div>
+              <div className="stat-num"><span data-count="5">5</span> of 84</div>
+              <p className="stat-label">would still have been sent. Each is listed in the evaluation, with what changed afterwards.</p>
             </div>
             <div className="stat">
               <div className="stat-num"><span data-count="56">56</span>%</div>
-              <div className="stat-label">with the pattern layer alone (safe mode), so safe mode always shows you the text before sending.</div>
+              <p className="stat-label">with the pattern layer alone. That's why safe mode always shows you the text before sending.</p>
             </div>
           </div>
-          <p className="reveal" style={{ marginTop: 28 }}>
-            <Link to="/docs#evaluation" className="btn btn-sm">Read the evaluation</Link>
-          </p>
+          <div className="reveal" style={{ marginTop: 32 }}>
+            <Link to="/docs#evaluation" className="btn">Read the evaluation <Arrow /></Link>
+          </div>
         </div>
       </section>
 
-      <section className="wrap" style={{ paddingBottom: "clamp(56px, 8vw, 120px)" }}>
-        <div className="cta-band">
-          <span className="eyebrow" style={{ color: "inherit" }}>Two minutes, no sign-up</span>
-          <h2 className="section-title">Open a sample note and <em>watch what leaves.</em></h2>
-          <p>Best in desktop Chrome, where detection runs on Gemini Nano. Other browsers get safe mode, which works too.</p>
-          <div className="row" style={{ marginTop: 26 }}>
+      <section className="section">
+        <div className="wrap">
+          <div className="section-head">
+            <div className="reveal">
+              <span className="eyebrow">Safe mode</span>
+              <h2 className="h2">No local model? Nothing leaves without you.</h2>
+            </div>
+            <p className="lede reveal">Safari, Firefox and phones don't have Chrome's on-device model. Subrosa still works there, with you in the loop.</p>
+          </div>
+          <div className="safe-grid">
+            <div className="safe-card reveal" style={{ background: "var(--local-tint)" }}>
+              <Chip tone="local">Step 1</Chip>
+              <h3 className="h3">The pattern layer checks the note</h3>
+              <p>Dates, record numbers, phones, emails and labelled names are found on your computer.</p>
+            </div>
+            <div className="safe-card reveal" style={{ background: "var(--amber-tint)" }}>
+              <Chip tone="amber">Step 2</Chip>
+              <h3 className="h3">You read exactly what would be sent</h3>
+              <p>Every replacement is shown next to the original. Hide anything it missed with one click.</p>
+            </div>
+            <div className="safe-card reveal" style={{ background: "var(--surface)", border: "1px solid var(--line)" }}>
+              <Chip>Step 3</Chip>
+              <h3 className="h3">You confirm that exact text</h3>
+              <p>Change anything and the confirmation no longer counts. The ledger records that you confirmed.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap">
+        <div className="cta-card reveal">
+          <div>
+            <span className="eyebrow">Two minutes, no sign-up</span>
+            <h2 className="h2" style={{ marginTop: 16 }}>Open a sample note and watch what leaves.</h2>
+            <p className="lede" style={{ marginTop: 16 }}>Best in desktop Chrome, where detection runs on Gemini Nano. Every other browser gets safe mode.</p>
+          </div>
+          <div className="actions">
             <Link to="/app?sample=tamponade" className="btn btn-primary">Open the workspace <Arrow /></Link>
-            <Link to="/ledger" className="btn" style={{ background: "transparent", color: "inherit" }}>See the ledger</Link>
+            <Link to="/ledger" className="btn">See the ledger</Link>
           </div>
         </div>
       </section>
     </div>
   );
 }
-
-function tint(type: string): string {
-  if (type === "NAME") return "name";
-  if (type === "DATE" || type === "AGE") return "date";
-  if (type === "LOCATION") return "place";
-  if (["PHONE", "FAX", "EMAIL", "URL", "IP"].includes(type)) return "contact";
-  return "id";
-}
-export { tint };

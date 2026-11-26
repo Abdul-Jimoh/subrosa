@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
-import { gsap, reducedMotion, scrollToTop, ScrollTrigger } from "./motion";
+import { gsap, lockScroll, reducedMotion, scrollToTop, ScrollTrigger } from "./motion";
 
 export function RoseMark({ className = "brand-mark" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="var(--rose)" />
-      <path d="M16 7c3 2.6 5 5.4 5 8.4A5 5 0 0 1 16 20.6a5 5 0 0 1-5-5.2C11 12.4 13 9.6 16 7Z" fill="var(--paper)" />
-      <path d="M16 20.6V26M12.5 23.5h7" stroke="var(--paper)" strokeWidth="1.8" strokeLinecap="round" />
+      <rect width="32" height="32" rx="9" fill="var(--rose)" />
+      <path d="M16 7c3 2.6 5 5.4 5 8.4A5 5 0 0 1 16 20.6a5 5 0 0 1-5-5.2C11 12.4 13 9.6 16 7Z" fill="#fff" />
+      <path d="M16 20.6V26M12.5 23.5h7" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }
@@ -31,6 +31,9 @@ function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
+  const overlay = useRef<HTMLDivElement>(null);
+  const tl = useRef<gsap.core.Timeline | null>(null);
+
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8);
@@ -38,30 +41,72 @@ function Header() {
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
+  useEffect(() => {
+    const close = () => window.innerWidth >= 1024 && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("resize", close);
+    window.addEventListener("keydown", esc);
+    return () => {
+      window.removeEventListener("resize", close);
+      window.removeEventListener("keydown", esc);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const el = overlay.current;
+    if (!el) return;
+    const ctx = gsap.context(() => {
+      tl.current = gsap
+        .timeline({ paused: true })
+        .set(el, { visibility: "visible" })
+        .to(el, { clipPath: "inset(0 0 0% 0)", duration: reducedMotion() ? 0 : 0.55, ease: "power3.inOut" })
+        .from("nav a", { yPercent: 60, opacity: 0, duration: reducedMotion() ? 0 : 0.45, stagger: 0.05, ease: "power3.out" }, "-=0.2")
+        .from(".menu-foot", { opacity: 0, duration: reducedMotion() ? 0 : 0.3 }, "-=0.2");
+    }, el);
+    return () => ctx.revert();
+  }, []);
+  useEffect(() => {
+    lockScroll(open);
+    if (open) tl.current?.timeScale(1).play();
+    else tl.current?.timeScale(1.6).reverse();
+  }, [open]);
+
   return (
-    <header className="site-header" data-scrolled={scrolled}>
+    <>
+    <header className="site-header" data-scrolled={scrolled || open}>
       <div className="wrap">
         <Link to="/" className="brand" aria-label="Subrosa home">
           <RoseMark />
           <span className="brand-name">Subrosa</span>
         </Link>
-        <button className="btn btn-sm menu-btn" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen((o) => !o)}>
-          {open ? "Close" : "Menu"}
+        <div className="nav-desktop">
+          <nav className="pill-chain" aria-label="Main">
+            {NAV.map((n) => (
+              <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>
+            ))}
+          </nav>
+          <Link to="/app?sample=tamponade" className="btn btn-primary header-cta">Try a sample note <Arrow /></Link>
+        </div>
+        <button className="burger" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((o) => !o)}>
+          <span /><span />
         </button>
-        <nav id="site-nav" className="pill-chain" data-open={open} aria-label="Main">
-          {NAV.map((n) => (
+      </div>
+    </header>
+      <div id="mobile-menu" className="menu-overlay" ref={overlay} aria-hidden={!open} inert={!open}>
+        <nav aria-label="Main">
+          {NAV.map((n, i) => (
             <NavLink key={n.to} to={n.to} end={n.end}>
               {n.label}
+              <span className="n">0{i + 1}</span>
             </NavLink>
           ))}
         </nav>
-        {pathname !== "/app" && (
-          <Link to="/app?sample=tamponade" className="btn btn-dark header-cta">
-            Try a sample note <Arrow />
-          </Link>
-        )}
+        <div className="menu-foot">
+          <Link to="/app?sample=tamponade" className="btn btn-primary">Try a sample note <Arrow /></Link>
+          <p className="muted small">No account needed. Sample notes use synthetic identifiers.</p>
+        </div>
       </div>
-    </header>
+    </>
   );
 }
 
@@ -69,36 +114,63 @@ function Footer() {
   return (
     <footer className="site-footer">
       <div className="wrap">
-        <span>Subrosa · Apache-2.0 · Every sample note uses synthetic identifiers.</span>
-        <nav aria-label="Footer">
-          <Link to="/docs#judges">For judges</Link>
-          <Link to="/docs#evaluation">Evaluation</Link>
-          <Link to="/docs#developers">Developers</Link>
-          <Link to="/docs#about">About</Link>
-        </nav>
+        <div className="footer-top">
+          <div className="footer-brand">
+            <Link to="/" className="brand" aria-label="Subrosa home">
+              <RoseMark />
+              <span className="brand-name">Subrosa</span>
+            </Link>
+            <p>Cloud AI for patient notes. Identifiers are found and replaced on your computer, and put back only on your screen.</p>
+          </div>
+          <div className="footer-col">
+            <h4>Product</h4>
+            <ul>
+              <li><Link to="/app?sample=tamponade">Workspace</Link></li>
+              <li><Link to="/ledger">Ledger</Link></li>
+              <li><Link to="/docs#safe-mode">Safe mode</Link></li>
+            </ul>
+          </div>
+          <div className="footer-col">
+            <h4>Docs</h4>
+            <ul>
+              <li><Link to="/docs#judges">For judges</Link></li>
+              <li><Link to="/docs#what-leaves">What leaves</Link></li>
+              <li><Link to="/docs#developers">Developers</Link></li>
+            </ul>
+          </div>
+          <div className="footer-col">
+            <h4>Project</h4>
+            <ul>
+              <li><Link to="/docs#evaluation">Evaluation</Link></li>
+              <li><Link to="/docs#limits">Limits</Link></li>
+              <li><Link to="/docs#about">About and licence</Link></li>
+            </ul>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>Apache-2.0 · Every sample note uses synthetic identifiers.</span>
+          <span>Built with Chrome's built-in AI and Firebase AI Logic for #BuildHybridAI 2026.</span>
+        </div>
       </div>
     </footer>
   );
 }
 
-/** Page frame: header, a short fade-up on every route change, and scroll reset (or jump to a #hash). */
+/** Page frame: header, a short fade on every route change, and scroll reset (or jump to a #hash). */
 export function Layout() {
   const { pathname, hash } = useLocation();
   const main = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
-    if (hash) {
-      requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" }));
-    } else {
-      scrollToTop();
-    }
+    if (hash) requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" }));
+    else scrollToTop();
     if (main.current && !reducedMotion()) {
-      gsap.fromTo(main.current, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", clearProps: "transform" });
+      gsap.fromTo(main.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", clearProps: "transform,opacity" });
     }
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }, [pathname, hash]);
   return (
     <>
-      <a className="visually-hidden" href="#main">Skip to content</a>
+      <a className="visually-hidden skip-link" href="#main">Skip to content</a>
       <Header />
       <main id="main" ref={main}>
         <Outlet />

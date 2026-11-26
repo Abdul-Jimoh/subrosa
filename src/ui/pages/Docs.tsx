@@ -17,7 +17,7 @@ export default function Docs() {
     <div className="wrap">
       <div className="page-head">
         <span className="eyebrow">Documentation</span>
-        <h1 className="page-title">How Subrosa <em>works.</em></h1>
+        <h1 className="h1">How Subrosa works.</h1>
       </div>
       <div className="docs">
         <nav className="docs-nav" aria-label="On this page">
@@ -35,7 +35,7 @@ export default function Docs() {
             <li>Click <strong>Find identifiers</strong>. In desktop Chrome with the on-device model, Gemini Nano runs locally; elsewhere you'll see safe mode (that's intended, see below).</li>
             <li>Click a highlight to send it as written, or select any text to hide it. The right-hand side updates live with exactly what would be sent.</li>
             <li>Pick a task and <strong>Send to Gemini</strong>. The answer comes back with the real details restored on your screen, marked in green.</li>
-            <li>Open the <Link to="/ledger">ledger</Link>: the exact text that left, the model, the time. Try the <em>Pattern layer only</em> switch to see the safe-mode consent step.</li>
+            <li>Open the <Link to="/ledger">ledger</Link>: the exact text that left, the model, the time. Try the “Pattern layer only” switch to see the safe-mode consent step.</li>
           </ol>
           <div className="callout">
             <p><strong>Which browser?</strong> Desktop Chrome 148 or later can run Gemini Nano in a web page if the computer passes Chrome's check: about 22 GB free disk, and either a GPU with more than 4 GB of memory or 16 GB RAM with 4 cores (an 8 GB Apple M1 passed in our tests). If Chrome offers a download, the workspace has a button for it (about 4 GB, once). Any other browser gets safe mode, which still works end to end.</p>
@@ -93,7 +93,7 @@ npm run eval                 # pattern-layer evaluation on both sets`}</code></p
           </ul>
 
           <h2 id="about">About</h2>
-          <p>Subrosa, from <em>sub rosa</em>, "under the rose", the old sign that what is said stays confidential. Built for #BuildHybridAI 2026 with Chrome's built-in Gemini Nano and Firebase AI Logic. Licensed under Apache-2.0. All sample notes use synthetic identifiers; source articles are credited next to each sample.</p>
+          <p>The name comes from the Latin "sub rosa", under the rose, the old sign that what is said stays confidential. Built for #BuildHybridAI 2026 with Chrome's built-in Gemini Nano and Firebase AI Logic. Licensed under Apache-2.0. All sample notes use synthetic identifiers; source articles are credited next to each sample.</p>
           <p style={{ marginTop: 28 }}><Link to="/app?sample=tamponade" className="btn btn-primary">Open the workspace <Arrow /></Link></p>
         </article>
       </div>
