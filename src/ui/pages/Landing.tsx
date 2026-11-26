@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router";
 import { Arrow, Chip } from "../components";
+import { HeroArt } from "../HeroArt";
 import { gsap, reducedMotion } from "../motion";
 
 /** The start of sample note 01 (synthetic identifiers). [text, type, placeholder] marks an identifier. */
@@ -32,7 +33,7 @@ export default function Landing() {
         .from(".hero .line > span", { yPercent: 110, duration: 1, stagger: 0.08 })
         .from(".hero .eyebrow", { opacity: 0, y: 8, duration: 0.5 }, 0.05)
         .from([".hero .lede", ".hero-actions"], { opacity: 0, y: 18, duration: 0.7, stagger: 0.08 }, 0.35)
-        .from(".hero-side .sticker", { opacity: 0, scale: 0.6, duration: 0.6, stagger: 0.1, ease: "back.out(2)" }, 0.5)
+        .from(".hero-art", { opacity: 0, y: 24, duration: 0.9, ease: "power3.out" }, 0.4)
         .from(".demo", { opacity: 0, y: 30, duration: 0.9 }, 0.45);
 
       // Each identifier and its placeholder light up together, one pair at a time. Both sides always show their text.
@@ -81,12 +82,14 @@ export default function Landing() {
     <div ref={root}>
       <section className="hero">
         <div className="wrap hero-grid">
-          <div>
+          <div className="hero-head">
             <span className="eyebrow">Hybrid AI for patient notes</span>
             <h1 className="h1">
               <span className="line"><span>Cloud AI that never</span></span>
               <span className="line"><span>sees the patient.</span></span>
             </h1>
+          </div>
+          <div className="hero-text">
             <p className="lede">
               Use Gemini on clinical notes while names, dates and record numbers stay on your computer. They're found and
               replaced on the device, and put back only on your screen.
@@ -95,12 +98,13 @@ export default function Landing() {
               <Link to="/app?sample=tamponade" className="btn btn-primary">Try a sample note <Arrow /></Link>
               <Link to="/docs#judges" className="btn">How to evaluate it</Link>
             </div>
+            <ul className="hero-facts">
+              <li>Found on the device</li>
+              <li>No account needed</li>
+              <li>Every request logged</li>
+            </ul>
           </div>
-          <div className="hero-side" aria-hidden="true">
-            <span className="sticker">On-device detection</span>
-            <span className="sticker">No account, no server copy</span>
-            <span className="sticker">Every request logged</span>
-          </div>
+          <div className="hero-figure"><HeroArt /></div>
         </div>
       </section>
 

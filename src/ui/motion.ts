@@ -21,9 +21,10 @@ export function startSmoothScroll(): void {
   gsap.ticker.lagSmoothing(0);
 }
 
-export function scrollToTop(): void {
-  if (lenis) lenis.scrollTo(0, { immediate: true });
-  else window.scrollTo(0, 0);
+export function scrollToTop(smooth = false): void {
+  const glide = smooth && !reducedMotion();
+  if (lenis) lenis.scrollTo(0, { immediate: !glide });
+  else window.scrollTo({ top: 0, behavior: glide ? "smooth" : "auto" });
 }
 
 export function scrollToId(id: string): void {

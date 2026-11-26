@@ -110,7 +110,25 @@ function Header() {
   );
 }
 
+/** What this browser's ledger says, read straight from storage so the footer doesn't load Firebase. */
+function useLedgerSummary(): { sent: number; last?: string } {
+  const [v, setV] = useState<{ sent: number; last?: string }>({ sent: 0 });
+  const { pathname } = useLocation();
+  useEffect(() => {
+    try {
+      const list = JSON.parse(localStorage.getItem("subrosa.ledger.v1") ?? "[]") as Array<{ outcome?: string; at?: string }>;
+      const sent = list.filter((e) => e.outcome === "sent");
+      const at = sent.map((e) => e.at ?? "").sort().pop();
+      setV({ sent: sent.length, last: at ? new Date(at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : undefined });
+    } catch {
+      setV({ sent: 0 });
+    }
+  }, [pathname]);
+  return v;
+}
+
 function Footer() {
+  const ledger = useLedgerSummary();
   return (
     <footer className="site-footer">
       <div className="wrap">
@@ -147,8 +165,30 @@ function Footer() {
             </ul>
           </div>
         </div>
+
+        <div className="footer-status">
+          <div>
+            <span className="footer-k">This browser's ledger</span>
+            <Link to="/ledger" className="footer-v">{ledger.sent === 0 ? "No requests sent yet" : `${ledger.sent} request${ledger.sent === 1 ? "" : "s"} sent`}</Link>
+          </div>
+          <div>
+            <span className="footer-k">Last request</span>
+            <span className="footer-v">{ledger.last ?? "None"}</span>
+          </div>
+          <div>
+            <span className="footer-k">Where the ledger lives</span>
+            <span className="footer-v">Only in this browser</span>
+          </div>
+          <button className="btn btn-sm footer-top-btn" onClick={() => scrollToTop(true)}>
+            Back to top
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+        </div>
+
+        <div className="footer-mark" aria-hidden="true">Subrosa</div>
+
         <div className="footer-bottom">
-          <span>Apache-2.0 · Every sample note uses synthetic identifiers.</span>
+          <span>Apache-2.0. Every sample note uses synthetic identifiers.</span>
           <span>Built with Chrome's built-in AI and Firebase AI Logic for #BuildHybridAI 2026.</span>
         </div>
       </div>
