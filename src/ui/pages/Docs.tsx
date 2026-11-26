@@ -1,0 +1,102 @@
+import { Link } from "react-router";
+import { Arrow } from "../components";
+import { scrollToId } from "../motion";
+
+const SECTIONS = [
+  ["judges", "For judges"],
+  ["what-leaves", "What leaves"],
+  ["safe-mode", "Safe mode"],
+  ["evaluation", "Evaluation"],
+  ["developers", "Developers"],
+  ["limits", "Limits"],
+  ["about", "About"],
+] as const;
+
+export default function Docs() {
+  return (
+    <div className="wrap">
+      <div className="page-head">
+        <span className="eyebrow">Documentation</span>
+        <h1 className="page-title">How Subrosa <em>works.</em></h1>
+      </div>
+      <div className="docs">
+        <nav className="docs-nav" aria-label="On this page">
+          {SECTIONS.map(([id, label]) => (
+            <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); history.replaceState(null, "", `#${id}`); scrollToId(id); }}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <article>
+          <h2 id="judges">For judges: two minutes</h2>
+          <p>No account, no install. Everything below works on the hosted app.</p>
+          <ol className="judge-steps">
+            <li>Open the <Link to="/app?sample=tamponade">workspace with a sample note</Link>. The samples are clinical text from open-access case reports with synthetic identifiers.</li>
+            <li>Click <strong>Find identifiers</strong>. In desktop Chrome with the on-device model, Gemini Nano runs locally; elsewhere you'll see safe mode (that's intended, see below).</li>
+            <li>Click a highlight to send it as written, or select any text to hide it. The right-hand side updates live with exactly what would be sent.</li>
+            <li>Pick a task and <strong>Send to Gemini</strong>. The answer comes back with the real details restored on your screen, marked in green.</li>
+            <li>Open the <Link to="/ledger">ledger</Link>: the exact text that left, the model, the time. Try the <em>Pattern layer only</em> switch to see the safe-mode consent step.</li>
+          </ol>
+          <div className="callout">
+            <p><strong>Which browser?</strong> Desktop Chrome 148 or later can run Gemini Nano in a web page if the computer passes Chrome's check: about 22 GB free disk, and either a GPU with more than 4 GB of memory or 16 GB RAM with 4 cores (an 8 GB Apple M1 passed in our tests). If Chrome offers a download, the workspace has a button for it (about 4 GB, once). Any other browser gets safe mode, which still works end to end.</p>
+          </div>
+
+          <h2 id="what-leaves">What leaves this computer</h2>
+          <p>Only the redacted note and your task go to Gemini, through Firebase AI Logic with App Check. Each identifier is replaced by a typed placeholder such as <code>[NAME_1]</code> or <code>[DATE_2]</code>; the same person always gets the same placeholder, so the cloud model can still reason about who did what.</p>
+          <ul>
+            <li><strong>Stays here:</strong> the note, the identifiers, the placeholder map, the restored answer, the ledger.</li>
+            <li><strong>Sent:</strong> the redacted prompt and fixed instructions telling Gemini to keep placeholders intact. You can read it before sending and in the ledger after.</li>
+            <li><strong>Never sent:</strong> anything the final check still recognises as an identifier. The request is blocked instead, and you choose to hide it or let it through.</li>
+          </ul>
+          <p>Detection runs in <code>ONLY_ON_DEVICE</code> mode and is gated on Chrome itself reporting the model available, because the SDK would otherwise fall back to the cloud. Tasks run in <code>ONLY_IN_CLOUD</code> mode, and the app checks where each answer really ran.</p>
+
+          <h2 id="safe-mode">Safe mode</h2>
+          <p>Most hybrid apps fall back to the cloud when the device can't cope. For patient notes that fallback would be a breach, so Subrosa treats "no local model" as a normal case: the pattern layer alone checks the note, you see the before-and-after text, and nothing is sent until you confirm that exact text. Change anything and the confirmation no longer counts.</p>
+
+          <h2 id="evaluation">Evaluation</h2>
+          <p>Two sets of clinical notes adapted from CC BY 4.0 case reports in PubMed Central, with synthetic identifiers annotated by hand. The detector was tuned on the first set; the second was written afterwards and committed before the tuned detector ever ran on it.</p>
+          <div className="table-scroll">
+            <table>
+              <thead><tr><th>Run</th><th>Identifiers hidden</th><th>Would have been sent</th><th>Precision</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Held-out, on-device</strong></td><td><strong>94.0%</strong></td><td><strong>5 of 84</strong></td><td>88.0%</td></tr>
+                <tr><td>Held-out, pattern layer only</td><td>56.0%</td><td>37 of 84</td><td>100%</td></tr>
+                <tr><td>Tuned set, on-device</td><td>99.3%</td><td>1 of 138</td><td>96.5%</td></tr>
+                <tr><td>Tuned set, before tuning</td><td>93.5%</td><td>9 of 138</td><td>81.5%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>On-device runs: Chrome 157, 8 GB Apple M1, median 7.9 s per note. The held-out row is the honest estimate. The full method, every miss and every change made after each run are in <code>eval/README.md</code> in the repository.</p>
+
+          <h2 id="developers">Developers</h2>
+          <h3>Run it locally</h3>
+          <pre><code>{`npm ci
+cp .env.example .env.local   # Firebase web config + App Check debug token
+npm run dev                  # http://localhost:5173
+npm test                     # unit and property tests
+npm run eval                 # pattern-layer evaluation on both sets`}</code></pre>
+          <p>On localhost App Check uses its debug provider: leave <code>VITE_APPCHECK_DEBUG_TOKEN</code> empty on first run, register the token the SDK prints in the browser console, then put it in <code>.env.local</code>. The on-device evaluation runs at <code>/dev/eval.html</code> on the dev server.</p>
+          <h3>Where things are</h3>
+          <ul>
+            <li><code>src/core</code>: detection, placeholders, the leak check, consent and the ledger. Pure TypeScript with no network access.</li>
+            <li><code>src/ai</code>: the two Firebase AI Logic adapters (on-device detection, cloud tasks) and Remote Config settings.</li>
+            <li><code>src/ui</code>: this interface (React, GSAP, Lenis).</li>
+            <li><code>eval</code>: the test notes, results and runners.</li>
+          </ul>
+
+          <h2 id="limits">Limits</h2>
+          <ul>
+            <li>Detection isn't perfect: on unseen notes about 1 identifier in 17 slipped through. Read the preview, especially in safe mode.</li>
+            <li>Some formats are known misses: dates written with spaces or underscores, names written without spaces, some international phone numbers.</li>
+            <li>The test notes are 22 notes written by one person; treat per-type numbers as indicative.</li>
+            <li>This is a hackathon prototype, not a certified medical device or a HIPAA compliance tool.</li>
+          </ul>
+
+          <h2 id="about">About</h2>
+          <p>Subrosa, from <em>sub rosa</em>, "under the rose", the old sign that what is said stays confidential. Built for #BuildHybridAI 2026 with Chrome's built-in Gemini Nano and Firebase AI Logic. Licensed under Apache-2.0. All sample notes use synthetic identifiers; source articles are credited next to each sample.</p>
+          <p style={{ marginTop: 28 }}><Link to="/app?sample=tamponade" className="btn btn-primary">Open the workspace <Arrow /></Link></p>
+        </article>
+      </div>
+    </div>
+  );
+}

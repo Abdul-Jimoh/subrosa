@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
+import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 /**
@@ -42,5 +43,5 @@ function saveEvalResults(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [saveEvalResults()],
+  plugins: [react(), saveEvalResults()],
 });
