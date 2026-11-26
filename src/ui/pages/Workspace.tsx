@@ -62,6 +62,7 @@ export default function Workspace() {
   // The digest of the exact text the clinician confirmed. Consent counts only while that same text is on screen.
   const [consentFor, setConsentFor] = useState<string | null>(null);
   const [hideDraft, setHideDraft] = useState("");
+  const opener = useRef<HTMLElement | null>(null);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<{ r: CloudResult; for: string } | null>(null);
   const [error, setError] = useState<string>();
@@ -162,6 +163,7 @@ export default function Workspace() {
   };
   const onMarkClick = (e: RMouseEvent<HTMLElement> | RKeyboardEvent<HTMLElement>, span: Span) => {
     e.stopPropagation();
+    opener.current = e.currentTarget;
     const r = e.currentTarget.getBoundingClientRect();
     const b = noteView.current!.getBoundingClientRect();
     setPop({ kind: "span", span, text: note.slice(span.start, span.end), x: r.left - b.left + r.width / 2, y: r.top - b.top });
@@ -293,7 +295,7 @@ export default function Workspace() {
 
       <div className="ws-grid" data-tab={tab}>
         {/* ---------------- This computer ---------------- */}
-        <section className="ws-pane ws-local" id="pane-local" aria-labelledby="local-title">
+        <section className="ws-pane ws-local" id="pane-local" role="tabpanel" aria-labelledby="tab-local">
           <div className="pane-head">
             <span id="local-title" className="pane-title">This computer</span>
             <Chip tone="local">Nothing here is sent</Chip>
@@ -342,7 +344,7 @@ export default function Workspace() {
                 <div className="note-view" ref={noteView} onMouseUp={onNoteMouseUp} onTouchEnd={() => setTimeout(onNoteMouseUp, 350)} onClick={(e) => e.stopPropagation()}>
                   {renderNote(note, spans, onMarkClick)}
                   {pop && (
-                    <div className="popover" style={{ left: clampX(pop.x, noteView.current), top: Math.max(0, pop.y - 48) }} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === "Escape" && setPop(null)}>
+                    <div className="popover" style={{ left: clampX(pop.x, noteView.current), top: Math.max(0, pop.y - 48) }} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === "Escape") { setPop(null); opener.current?.focus(); } }}>
                       {pop.kind === "selection" ? (
                         <button autoFocus onClick={() => hide(pop.text)}>Hide “{short(pop.text)}”</button>
                       ) : pop.span.sources.includes("manual") ? (
@@ -390,7 +392,7 @@ export default function Workspace() {
         </section>
 
         {/* ---------------- Cloud ---------------- */}
-        <section className="ws-pane ws-cloud" id="pane-cloud" aria-labelledby="cloud-title">
+        <section className="ws-pane ws-cloud" id="pane-cloud" role="tabpanel" aria-labelledby="tab-cloud">
           <div className="pane-head">
             <span id="cloud-title" className="pane-title">Cloud</span>
             <Chip tone="cloud">{cloud ? cloud.model : "Gemini"}</Chip>
@@ -444,8 +446,8 @@ export default function Workspace() {
                       <strong>Safe mode: check this before it goes</strong>
                       {safeMode
                         ? "Without Chrome's on-device model, only the pattern layer checked this note. It misses some names and places."
-                        : input?.detection === "failed"
-                          ? "The on-device model failed on this note, so only the pattern layer checked it."
+                        : input?.detection === "failed" || input?.detection === "not-used"
+                          ? "The on-device model didn't run on this note, so only the pattern layer checked it."
                           : "The on-device model couldn't check all of this note, so parts were checked by the pattern layer only."}{" "}
                       Read the text below. Nothing is sent until you confirm.
                     </div>
