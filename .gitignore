@@ -8,3 +8,7 @@ dist/
 *.md
 !README.md
 !AGENTS.md
+
+# firebase cli
+.firebase/
+firebase-debug.log
