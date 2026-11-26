@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Arrow } from "../components";
 import { scrollToId } from "../motion";
@@ -13,6 +14,22 @@ const SECTIONS = [
 ] as const;
 
 export default function Docs() {
+  const [active, setActive] = useState<string>(SECTIONS[0][0]);
+  useEffect(() => {
+    // The last section whose top has passed 30% of the window is the one being read; the first one by default.
+    const on = () => {
+      const line = window.innerHeight * 0.3;
+      let cur: string = SECTIONS[0][0];
+      for (const [id] of SECTIONS) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) cur = id;
+      }
+      setActive(cur);
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   return (
     <div className="wrap">
       <div className="page-head">
@@ -21,15 +38,17 @@ export default function Docs() {
       </div>
       <div className="docs">
         <nav className="docs-nav" aria-label="On this page">
+          <span className="docs-nav-label">On this page</span>
           {SECTIONS.map(([id, label]) => (
-            <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); history.replaceState(null, "", `#${id}`); scrollToId(id); }}>
+            <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined} onClick={(e) => { e.preventDefault(); history.replaceState(null, "", `#${id}`); scrollToId(id); }}>
               {label}
             </a>
           ))}
         </nav>
         <article>
-          <h2 id="judges">For judges: two minutes</h2>
-          <p>No account, no install. Everything below works on the hosted app.</p>
+          <section id="judges">
+          <h2>For judges: two minutes</h2>
+          <p className="intro">No account, no install. Everything below works on the hosted app.</p>
           <ol className="judge-steps">
             <li>Open the <Link to="/app?sample=tamponade">workspace with a sample note</Link>. The samples are clinical text from open-access case reports with synthetic identifiers.</li>
             <li>Click <strong>Find identifiers</strong>. In desktop Chrome with the on-device model, Gemini Nano runs locally; elsewhere you'll see safe mode (that's intended, see below).</li>
@@ -38,10 +57,14 @@ export default function Docs() {
             <li>Open the <Link to="/ledger">ledger</Link>: the exact text that left, the model, the time. Try the “Pattern layer only” switch to see the safe-mode consent step.</li>
           </ol>
           <div className="callout">
-            <p><strong>Which browser?</strong> Desktop Chrome 148 or later can run Gemini Nano in a web page if the computer passes Chrome's check: about 22 GB free disk, and either a GPU with more than 4 GB of memory or 16 GB RAM with 4 cores (an 8 GB Apple M1 passed in our tests). If Chrome offers a download, the workspace has a button for it (about 4 GB, once). Any other browser gets safe mode, which still works end to end.</p>
+            <h3>Which browser?</h3>
+            <p>Desktop Chrome 148 or later can run Gemini Nano in a web page if the computer passes Chrome's check: about 22 GB free disk, and either a GPU with more than 4 GB of memory or 16 GB RAM with 4 cores (an 8 GB Apple M1 passed in our tests). If Chrome offers a download, the workspace has a button for it (about 4 GB, once). Any other browser gets safe mode, which still works end to end.</p>
           </div>
 
-          <h2 id="what-leaves">What leaves this computer</h2>
+          </section>
+
+          <section id="what-leaves">
+          <h2>What leaves this computer</h2>
           <p>Only the redacted note and your task go to Gemini, through Firebase AI Logic with App Check. Each identifier is replaced by a typed placeholder such as <code>[NAME_1]</code> or <code>[DATE_2]</code>; the same person always gets the same placeholder, so the cloud model can still reason about who did what.</p>
           <ul>
             <li><strong>Stays here:</strong> the note, the identifiers, the placeholder map, the restored answer, the ledger.</li>
@@ -50,10 +73,16 @@ export default function Docs() {
           </ul>
           <p>Detection runs in <code>ONLY_ON_DEVICE</code> mode and is gated on Chrome itself reporting the model available, because the SDK would otherwise fall back to the cloud. Tasks run in <code>ONLY_IN_CLOUD</code> mode, and the app checks where each answer really ran.</p>
 
-          <h2 id="safe-mode">Safe mode</h2>
+          </section>
+
+          <section id="safe-mode">
+          <h2>Safe mode</h2>
           <p>Most hybrid apps fall back to the cloud when the device can't cope. For patient notes that fallback would be a breach, so Subrosa treats "no local model" as a normal case: the pattern layer alone checks the note, you see the before-and-after text, and nothing is sent until you confirm that exact text. Change anything and the confirmation no longer counts.</p>
 
-          <h2 id="evaluation">Evaluation</h2>
+          </section>
+
+          <section id="evaluation">
+          <h2>Evaluation</h2>
           <p>Two sets of clinical notes adapted from CC BY 4.0 case reports in PubMed Central, with synthetic identifiers annotated by hand. The detector was tuned on the first set; the second was written afterwards and committed before the tuned detector ever ran on it.</p>
           <div className="table-scroll">
             <table>
@@ -68,7 +97,10 @@ export default function Docs() {
           </div>
           <p>On-device runs: Chrome 157, 8 GB Apple M1, median 7.9 s per note. The held-out row is the honest estimate. The full method, every miss and every change made after each run are in <code>eval/README.md</code> in the repository.</p>
 
-          <h2 id="developers">Developers</h2>
+          </section>
+
+          <section id="developers">
+          <h2>Developers</h2>
           <h3>Run it locally</h3>
           <pre><code>{`npm ci
 cp .env.example .env.local   # Firebase web config + App Check debug token
@@ -84,7 +116,10 @@ npm run eval                 # pattern-layer evaluation on both sets`}</code></p
             <li><code>eval</code>: the test notes, results and runners.</li>
           </ul>
 
-          <h2 id="limits">Limits</h2>
+          </section>
+
+          <section id="limits">
+          <h2>Limits</h2>
           <ul>
             <li>Detection isn't perfect: on unseen notes about 1 identifier in 17 slipped through. Read the preview, especially in safe mode.</li>
             <li>Some formats are known misses: dates written with spaces or underscores, names written without spaces, some international phone numbers.</li>
@@ -92,9 +127,13 @@ npm run eval                 # pattern-layer evaluation on both sets`}</code></p
             <li>This is a hackathon prototype, not a certified medical device or a HIPAA compliance tool.</li>
           </ul>
 
-          <h2 id="about">About</h2>
+          </section>
+
+          <section id="about">
+          <h2>About</h2>
           <p>The name comes from the Latin "sub rosa", under the rose, the old sign that what is said stays confidential. Built for #BuildHybridAI 2026 with Chrome's built-in Gemini Nano and Firebase AI Logic. Licensed under Apache-2.0. All sample notes use synthetic identifiers; source articles are credited next to each sample.</p>
           <p style={{ marginTop: 28 }}><Link to="/app?sample=tamponade" className="btn btn-primary">Open the workspace <Arrow /></Link></p>
+          </section>
         </article>
       </div>
     </div>
