@@ -232,12 +232,18 @@ export function guessManualType(text: string): PhiType {
   return "NAME";
 }
 
-/** Every occurrence of `text` in the note (whole words, any case) as a span the clinician chose to hide. */
+/**
+ * Every occurrence of `text` in the note (any case, any spacing) as a span the clinician chose to hide. Whole-word
+ * matches are preferred, so hiding "Ann" leaves "Annual" alone; when there are none, the text is hidden wherever
+ * it appears ("Roe" inside "JaneRoe"), so a hide the clinician asked for never silently does nothing.
+ */
 export function addManualSpans(note: string, spans: Span[], text: string, type: PhiType): Span[] {
   const body = text.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
   if (!body) return spans;
-  const re = new RegExp(`(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])`, "giu");
-  const added: Span[] = Array.from(note.matchAll(re), (m) => ({ start: m.index, end: m.index + m[0].length, type, sources: ["manual"] }));
+  const toSpans = (re: RegExp): Span[] =>
+    Array.from(note.matchAll(re), (m) => ({ start: m.index, end: m.index + m[0].length, type, sources: ["manual"] }));
+  let added = toSpans(new RegExp(`(?<![\\p{L}\\p{N}])${body}(?![\\p{L}\\p{N}])`, "giu"));
+  if (added.length === 0) added = toSpans(new RegExp(body, "giu"));
   return mergeSpans([...spans, ...added]);
 }
 

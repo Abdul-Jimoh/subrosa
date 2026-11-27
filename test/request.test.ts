@@ -190,6 +190,18 @@ describe("prepareRequest", () => {
     expect(prepareRequest({ ...base, note, noteSpans: spans }).payload.prompt).not.toContain("Lakeview");
   });
 
+  it("hides text inside a longer word when it never appears as a whole word", () => {
+    const note = "Patient JaneRoe seen. Annual review.";
+    const spans = addManualSpans(note, [], "roe", "NAME");
+    expect(spans.map((s) => note.slice(s.start, s.end))).toEqual(["Roe"]);
+  });
+
+  it("prefers whole words, so hiding a name leaves longer words that contain it alone", () => {
+    const note = "Ann seen for her annual review. Ann to return.";
+    const spans = addManualSpans(note, [], "Ann", "NAME");
+    expect(spans.map((s) => s.start)).toEqual([0, note.lastIndexOf("Ann")]);
+  });
+
   it("never reuses a number the note already contains in any form, so restoring leaves the note's text alone", () => {
     const note = "Template field [Name_1] left blank. Patient Jane Roe.";
     const p = prepareRequest({ ...base, note, noteSpans: [span(note, "Jane Roe", "NAME")] });
