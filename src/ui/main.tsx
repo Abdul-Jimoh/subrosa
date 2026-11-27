@@ -7,6 +7,7 @@ import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { Layout } from "./components";
+import { ErrorPage, reloadOnce } from "./ErrorPage";
 import { startSmoothScroll } from "./motion";
 import Landing from "./pages/Landing";
 
@@ -18,6 +19,7 @@ const wait = (el: React.ReactNode) => <Suspense fallback={<div className="wrap" 
 const router = createBrowserRouter([
   {
     element: <Layout />,
+    errorElement: <ErrorPage />,
     children: [
       { path: "/", element: <Landing /> },
       { path: "/app", element: wait(<Workspace />) },
@@ -27,6 +29,11 @@ const router = createBrowserRouter([
     ],
   },
 ]);
+
+// Vite fires this when a lazily loaded page chunk is missing, typically a tab opened before a deploy.
+window.addEventListener("vite:preloadError", (event) => {
+  if (reloadOnce()) event.preventDefault();
+});
 
 startSmoothScroll();
 createRoot(document.getElementById("root")!).render(
