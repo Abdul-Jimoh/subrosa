@@ -1,26 +1,19 @@
 # Subrosa
 
 **Cloud AI that never sees the patient.** Subrosa lets clinicians use Gemini on patient notes while names, dates and
-record numbers stay on their own device. Identifiers are found on the device by Chrome's built-in Gemini Nano and a
-pattern layer, replaced with typed placeholders, and put back only on the clinician's screen. A ledger shows exactly
-what left the device, request by request.
+record numbers stay on their own device.
 
-**Live app: [subrosa.site](https://subrosa.site)** · Built for #BuildHybridAI 2026 · Apache-2.0
+**Try it: [subrosa.site/app?sample=tamponade](https://subrosa.site/app?sample=tamponade)**. No sign-up; a sample
+note is already loaded. Built for #BuildHybridAI 2026 · Apache-2.0
 
-## Why
+![The workspace: identifiers found in the note on the left; on the right, the same note as Gemini would receive it, with placeholders](docs/screenshots/workspace.png)
 
-Clinicians already paste patient notes into chatbots to get a summary, a discharge letter or a plain-language
-explanation. Every paste sends the patient's name, date of birth and record number to a cloud service. Banning it
-doesn't work; the time saved is real.
+| Gemini's answer, restored on the device | The ledger: exactly what left the device |
+|---|---|
+| ![The answer with the patient's details put back, underlined in green](docs/screenshots/answer.png) | ![A ledger entry showing the exact text sent, the model and where it ran](docs/screenshots/ledger.png) |
 
-Subrosa keeps the useful part and drops the risky part. The cloud model gets the clinical content it needs to write
-well, and nothing that says who the patient is.
-
-Most hybrid AI apps use the device to save cost or latency and fall back to the cloud when the device can't cope. For
-patient notes that fallback would be the breach. Subrosa's split is about **who may see what**: the device sees
-everything and the cloud sees placeholders. Detection never falls back to the cloud. Without a local model, Subrosa
-runs in **safe mode**: the pattern layer checks the note, you read the exact text that would be sent, and nothing
-leaves until you confirm it.
+These screenshots were taken in headless Chrome, which has no on-device model, so they show safe mode (pattern layer
+only). In desktop Chrome with Gemini Nano the same screens show the full hybrid flow.
 
 ## Try it in two minutes (judges)
 
@@ -34,6 +27,9 @@ leaves until you confirm it.
    placeholders and is restored on your screen; restored details are underlined in green.
 5. Open the **Ledger** to see the exact text that was sent, the model, where it ran and when.
 
+Nothing in this route is simulated. There is no account to skip: the app uses Firebase Anonymous Authentication. The
+sample notes are real published case reports with made-up names and numbers, and every send is a real Gemini call.
+
 To see the safety net: choose **Paste your own note**, tick **Pattern layer only (safe mode)**, paste
 `Patient JaneRoe, ref mrn_00482913.` and click **Find identifiers**. The first pass misses the number, the last check
 before sending catches it, and **Send** stays off until you hide it. The pattern layer misses the name too: that is
@@ -43,7 +39,43 @@ If Chrome says Gemini Nano needs downloading, the workspace offers a button (abo
 requirements: about 22 GB free disk, and a GPU with more than 4 GB of memory or 16 GB RAM with 4 cores. An 8 GB
 Apple M1 passed in our tests.
 
-## How it uses Firebase AI Logic
+## The problem
+
+Doctors already use AI for paperwork. In the American Medical Association's 2024 survey, 66% of US physicians said
+they used AI, up from 38% in 2023, and 21% used it for charts, visit notes or billing codes
+([AMA](https://www.ama-assn.org/practice-management/digital/2-3-physicians-are-using-health-ai-78-2023)).
+
+The easiest way to do that is to paste the note into a chatbot, and that sends the patient's name, date of birth and
+record number to a cloud service. In May 2023 Perth's South Metropolitan Health Service told staff at five hospitals to
+"cease immediately" using ChatGPT for patient notes, after AI-written notes were found in patient records
+([The Medical Republic](https://www.medicalrepublic.com.au/ban-on-bot-use-when-patient-data-involved/17291)). The
+service later said it was one doctor writing a discharge summary. Banning the tools doesn't remove the reason people
+use them: the time saved is real.
+
+## Why this approach
+
+The cloud model needs the clinical content to write well. It doesn't need to know who the patient is. So the split
+is about **who may see what**: the device sees everything, and the cloud sees placeholders.
+
+Most hybrid AI apps use the device to save cost or time and fall back to the cloud when the device can't cope. For
+patient notes, that fallback would be the breach. In Subrosa, finding identifiers never falls back to the cloud.
+Without a local model it runs in **safe mode**: the pattern layer checks the note, you read the exact text that would
+be sent, and nothing leaves until you confirm it.
+
+## What was built
+
+A web app with three screens:
+
+- **Workspace:** paste a note (or load a sample) and find the identifiers on the device. Check what would be sent and
+  hide anything that was missed. Then pick a task: summary, discharge letter, explanation for the patient, problem
+  list, or your own question. The answer comes back with placeholders and is restored on your screen.
+- **Ledger:** every request, written before it is sent: the exact text, the model, where it ran and when. Blocked
+  requests are listed too. Real values and restored answers are never stored.
+- **Docs:** how it works, what leaves the device, and its limits, for judges and developers.
+
+## How it was built
+
+### Firebase AI Logic
 
 Both halves run through the Firebase AI Logic web SDK (`firebase/ai`, Gemini Developer API backend):
 
@@ -56,7 +88,7 @@ Each mode is pinned and then checked: every response's `inferenceSource` must ma
 or the result is rejected. The on-device detector is used only after `LanguageModel.availability()` says the model is
 ready, because `ONLY_ON_DEVICE` alone doesn't stop the SDK from failing over on browsers without the API.
 
-Other Firebase products:
+### Other Firebase products
 
 - **App Check** with reCAPTCHA Enterprise guards every cloud call ([`src/firebase.ts`](src/firebase.ts)); localhost
   uses the debug provider, which is compiled out of production builds.
@@ -65,16 +97,16 @@ Other Firebase products:
   ([`src/ai/settings.ts`](src/ai/settings.ts)). It falls back to built-in defaults if it can't be reached.
 - **Hosting** serves the app at subrosa.site.
 
-## How a request is protected
+### How a request is protected
 
 1. **Detect on the device.** Gemini Nano reads the note in parts and returns identifier spans; the pattern layer
    ([`src/core/patterns.ts`](src/core/patterns.ts)) adds structured ones: dates, record numbers, phones, emails, IDs.
    The spans are merged.
 2. **Replace.** Each identifier becomes a typed placeholder, the same one everywhere it appears
    (`Margaret A. Kowalczyk` becomes `[NAME_1]` in the note and in the question).
-3. **Check again.** Just before sending, the whole outgoing text is scanned for every known identifier, whatever its letter
-   case or spacing, and for anything the patterns recognise ([`src/core/verify.ts`](src/core/verify.ts)). Any hit blocks the request
-   until the clinician hides it or confirms it identifies no one.
+3. **Check again.** Just before sending, the whole outgoing text is scanned for every known identifier, whatever its
+   letter case or spacing, and for anything the patterns recognise ([`src/core/verify.ts`](src/core/verify.ts)). Any
+   hit blocks the request until the clinician hides it or confirms it identifies no one.
 4. **Seal and log.** The exact payload is sealed and written to the ledger *before* it is sent
    ([`src/core/request.ts`](src/core/request.ts), [`src/core/ledger.ts`](src/core/ledger.ts)). In safe mode the
    clinician's confirmation is bound to a digest of that exact text; changing the task, the question or a highlight
@@ -83,7 +115,7 @@ Other Firebase products:
    text only, never as HTML or links ([`src/ui/render.tsx`](src/ui/render.tsx)). The ledger stores what was sent and
    received with placeholders; real values and restored answers are never stored.
 
-## Measured, not claimed
+## Results
 
 Two hand-annotated sets of clinical notes adapted from CC BY 4.0 case reports in PubMed Central. The detector was
 tuned on the first; the held-out set was written afterwards and committed before the tuned detector ever ran on it.
@@ -93,8 +125,19 @@ tuned on the first; the held-out set was written afterwards and committed before
 | Gemini Nano + patterns (Chrome 157, 8 GB Apple M1, median 7.9 s per note) | 94.0% | 5 of 84 |
 | Patterns only (safe mode) | 56.0% | 37 of 84 |
 
-That gap is why safe mode always shows you the text before sending. Method, every miss, and the changes made after
-each run: [`eval/README.md`](eval/README.md).
+The on-device model adds 38 points over patterns alone. Five identifiers still got past it, which is why the final
+check and the preview exist, and why safe mode always shows you the text before sending. Method, every miss, and the
+changes made after each run: [`eval/README.md`](eval/README.md).
+
+## Limits
+
+- Detection isn't perfect: on unseen notes about 1 identifier in 17 slipped through the detector. The final check
+  and the preview exist for that reason; read the preview, especially in safe mode.
+- Known misses include dates written with spaces or underscores, names written without spaces, a surname on its own,
+  and some international phone formats. See [`eval/README.md`](eval/README.md).
+- The test sets are 22 notes written by one person; treat per-type numbers as indicative.
+- This is a hackathon prototype, not a certified medical device or a compliance tool. Don't paste real patient data
+  into a deployment you don't control.
 
 ## Run it locally
 
@@ -110,11 +153,12 @@ npm run dev                   # http://localhost:5173
 On localhost App Check uses its debug provider. Leave `VITE_APPCHECK_DEBUG_TOKEN` empty on the first run, copy the
 token the SDK prints in the browser console, and register it under App Check > Apps > Manage debug tokens.
 
-Other commands:
+Tests, the type check and the evaluation need no Firebase project and no network:
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit and property tests (Vitest), no network needed |
+| `npm run check` | All of the next three: type check, tests and evaluation |
+| `npm test` | Unit and property tests (Vitest) |
 | `npm run typecheck` | TypeScript check |
 | `npm run eval` | Scores both test sets with the pattern layer only |
 | `npm run build` | Type-checks and builds the production bundle into `dist/` |
@@ -134,17 +178,8 @@ eval/          Annotated test notes, results and method
 test/          Vitest suites
 dev/           Browser harnesses for detection, tasks and the on-device evaluation
 spikes/        The phase 0 check that Gemini Nano works through Firebase AI Logic in a web page
+docs/          Screenshots used in this README
 ```
-
-## Limits
-
-- Detection isn't perfect: on unseen notes about 1 identifier in 17 slipped through the detector. The final check
-  and the preview exist for that reason; read the preview, especially in safe mode.
-- Known misses include dates written with spaces or underscores, names written without spaces, a surname on its own,
-  and some international phone formats. See [`eval/README.md`](eval/README.md).
-- The test sets are 22 notes written by one person; treat per-type numbers as indicative.
-- This is a hackathon prototype, not a certified medical device or a compliance tool. Don't paste real patient data
-  into a deployment you don't control.
 
 ## What's next
 
