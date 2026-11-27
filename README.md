@@ -36,7 +36,8 @@ leaves until you confirm it.
 
 To see the safety net: choose **Paste your own note**, tick **Pattern layer only (safe mode)**, paste
 `Patient JaneRoe, ref mrn_00482913.` and click **Find identifiers**. The first pass misses the number, the last check
-before sending catches it, and **Send** stays off until you hide it.
+before sending catches it, and **Send** stays off until you hide it. The pattern layer misses the name too: that is
+what safe mode's preview is for. Select "JaneRoe" and hide it before you confirm.
 
 If Chrome says Gemini Nano needs downloading, the workspace offers a button (about 4 GB, once). Chrome's own
 requirements: about 22 GB free disk, and a GPU with more than 4 GB of memory or 16 GB RAM with 4 cores. An 8 GB
