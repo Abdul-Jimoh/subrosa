@@ -63,6 +63,7 @@ Node 24.12 or later. Never read or print `.env.local`; `.env.example` lists the 
 | Answers render as plain text, never HTML or links | `src/ui/render.tsx`; `test/render.test.ts` | passes |
 | Held-out, patterns only: 56.0% hidden, 37 of 84 would be sent | `npm run eval`; `eval/results/heldout-patterns-only.json` | `Recall (fully masked): 56.0%`, `37/84` |
 | Held-out, Gemini Nano + patterns: 94.0% hidden, 5 of 84 would be sent | `eval/results/heldout-on-device.json` (browser run via `/dev/eval.html`; needs Chrome with Gemini Nano) | `metrics` in the file |
+| The hosted page can only connect to Firebase and reCAPTCHA hosts | `firebase.json` (`Content-Security-Policy`) | `curl -sI https://subrosa.site/app` shows the header |
 | The App Check debug token is dev-only | `src/firebase.ts`, set only under `import.meta.env.DEV` | after `npm run build`, `grep -rEo '[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}' dist/` prints nothing |
 
 ## Invariants (do not break these)

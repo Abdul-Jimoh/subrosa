@@ -142,6 +142,8 @@ changes made after each run: [`eval/README.md`](eval/README.md).
 - Known misses include dates written with spaces or underscores, names written without spaces, a surname on its own,
   and some international phone formats. See [`eval/README.md`](eval/README.md).
 - The test sets are 22 notes written by one person; treat per-type numbers as indicative.
+- App Check's reCAPTCHA Enterprise runs Google's script on the same page as the note. The page's
+  Content-Security-Policy ([`firebase.json`](firebase.json)) only lets it connect to Firebase and reCAPTCHA hosts.
 - This is a hackathon prototype, not a certified medical device or a compliance tool. Don't paste real patient data
   into a deployment you don't control.
 
