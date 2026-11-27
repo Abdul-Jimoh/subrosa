@@ -356,14 +356,15 @@ export default function Workspace() {
                       {pop.kind === "selection" ? (
                         <button autoFocus onClick={() => hide(pop.text)}>Hide “{short(pop.text)}”</button>
                       ) : pop.span.sources.includes("manual") ? (
-                        <button autoFocus onClick={() => { setHides((h) => h.filter((x) => norm(x) !== norm(pop.text))); setPop(null); }}>Stop hiding</button>
+                        <button onClick={() => { setHides((h) => h.filter((x) => norm(x) !== norm(pop.text))); setPop(null); }}>Stop hiding</button>
                       ) : (
                         <>
                           <span className="label">{TYPE_LABEL[pop.span.type] ?? pop.span.type}</span>
-                          <button autoFocus onClick={() => keep(pop.text)}>Not an identifier: send as written</button>
+                          <button onClick={() => keep(pop.text)}>Not an identifier: send as written</button>
                         </>
                       )}
-                      <button onClick={() => setPop(null)} aria-label="Close">✕</button>
+                      {/* Focus lands on Close unless the action hides more: pressing Enter must never un-hide anything. */}
+                      <button autoFocus={pop.kind !== "selection"} onClick={() => { setPop(null); opener.current?.focus(); }} aria-label="Close">✕</button>
                     </div>
                   )}
                 </div>
