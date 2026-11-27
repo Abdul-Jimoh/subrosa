@@ -92,8 +92,7 @@ export default function Landing() {
           </div>
           <div className="hero-text">
             <p className="lede">
-              Use Gemini on clinical notes without sending who the patient is. Names, dates and record numbers are found
-              and replaced on your device, you read exactly what will be sent, and the real details come back only on
+              Use Gemini on clinical notes. Names, dates and record numbers are found and replaced on your device, you read exactly what will be sent, and the real details come back only on
               your screen.
             </p>
             <div className="hero-actions">
