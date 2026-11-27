@@ -114,6 +114,12 @@ export default function Workspace() {
     setError(undefined);
     setResult(null);
     setPop(null);
+    // Nothing changed since the last run (Edit note, then straight back): reuse it, with your hides, instead of
+    // spending another 5-25 s on the on-device model.
+    if (detection && detection.text === note && (detection.d.modelStatus !== "not-used") === (useModel && deviceReady())) {
+      setMode("review");
+      return;
+    }
     try {
       if (useModel && !deviceReady()) {
         setDevProgress(0);
@@ -128,8 +134,10 @@ export default function Workspace() {
     try {
       const d = await detectText(note, { useModel: useModel && deviceReady(), onProgress: (done, total) => setDetecting({ done, total }) });
       setDetection({ text: note, d });
-      setHides([]);
-      setKept([]);
+      // Keep what you hid or let through, where it still appears in the edited note.
+      const inNote = (t: string) => note.toLowerCase().includes(t.toLowerCase());
+      setHides((h) => h.filter(inNote));
+      setKept((k) => k.filter(inNote));
       setMode("review");
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
