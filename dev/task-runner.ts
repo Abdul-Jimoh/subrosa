@@ -54,7 +54,7 @@ function invalidate() {
   sendBtn.disabled = true;
 }
 for (const id of ["note", "question", "hide", "safe", "task", "force-safe"]) $(id).addEventListener("input", invalidate);
-consentEl.addEventListener("change", () => (sendBtn.disabled = !(current && (!current.preview.needsConsent || consentEl.checked) && current.preview.leaks.length === 0)));
+consentEl.addEventListener("change", () => (sendBtn.disabled = !(current && consentEl.checked && current.preview.leaks.length === 0)));
 
 async function detectText(text: string, useModel: boolean): Promise<Detection> {
   return detect(text, useModel && detector ? { model: detector.detectChunk } : {});
@@ -123,12 +123,8 @@ $("run").addEventListener("click", async () => {
       showLedger();
       return;
     }
-    if (preview.needsConsent) {
-      consentEl.disabled = false;
-      status("safe mode: read the preview, tick the box, then Send.", "bad");
-    } else {
-      sendBtn.disabled = false;
-    }
+    consentEl.disabled = false;
+    status(preview.safeMode ? "safe mode: read the preview, tick the box, then Send." : "read the preview, tick the box, then Send.", preview.safeMode ? "bad" : "ok");
   } catch (e) {
     status(e instanceof Error ? `${e.name}: ${e.message}` : String(e), "bad");
   } finally {
@@ -147,7 +143,7 @@ sendBtn.addEventListener("click", async () => {
     return;
   }
   try {
-    const prepared = prepareRequest({ ...input, consentDigest: preview.needsConsent && consentEl.checked ? preview.digest : undefined });
+    const prepared = prepareRequest({ ...input, consentDigest: consentEl.checked ? preview.digest : undefined });
     const runner = createCloudRunner(initFirebase().ai, ledger);
     const r = await runner.run(prepared, settings);
     const out = $("answer");

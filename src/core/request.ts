@@ -3,9 +3,10 @@
  *
  * The only way to get a payload the cloud adapter accepts is `prepareRequest`, which redacts the note (and the
  * clinician's question, if any) with one placeholder map, re-scans the whole prompt with `findLeaks`, and refuses
- * to seal it if anything is found. Unless the on-device model checked the whole note, it also refuses unless the
- * clinician agreed to that exact payload (safe mode): `previewRequest` shows it and gives its digest, and the
- * digest is the consent.
+ * to seal it if anything is found. It also refuses unless the clinician agreed to that exact payload, in every
+ * mode: `previewRequest` shows it and gives its digest, and the digest is the consent. Detection misses some
+ * identifiers even with the on-device model (5 of 84 on the held-out set), and the leak check only knows what
+ * detection found plus the patterns, so reading the exact text is the real safety net.
  */
 import type { ModelStatus } from "./detector";
 import { redact, rehydrate, type Entity, type Rehydration } from "./placeholders";
@@ -53,8 +54,8 @@ export interface PrepareInput {
   /** How the note (and question) were checked: anything but "complete" means the on-device model didn't see all of it. */
   detection: ModelStatus;
   /**
-   * Safe mode: the `digest` of the preview the clinician was shown and agreed to send. Consent is bound to that
-   * exact text: if anything about the payload changes, the digest no longer matches and the request is refused.
+   * The `digest` of the preview the clinician read and agreed to send. Required in every mode. Consent is bound to
+   * that exact text: if anything about the payload changes, the digest no longer matches and the request is refused.
    */
   consentDigest?: string;
   /**
@@ -96,14 +97,14 @@ export interface Segment {
 export interface Preview {
   systemInstruction: string;
   prompt: string;
-  /** Fingerprint of exactly what would be sent; pass it back as `consentDigest` to agree in safe mode. */
+  /** Fingerprint of exactly what would be sent; pass it back as `consentDigest` to agree to send it. */
   digest: string;
   /** What the leak check still finds, after `markedSafe`. Sending is refused while this is non-empty. */
   leaks: Leak[];
   /** Flagged texts the clinician let through. */
   markedSafe: string[];
-  /** True when the on-device model didn't check everything, so sending needs `consentDigest`. */
-  needsConsent: boolean;
+  /** True when the on-device model didn't check everything (safe mode): the preview should say so more strongly. */
+  safeMode: boolean;
   /** The note, original text alongside placeholders: the "what would be sent" view. */
   noteSegments: Segment[];
   entities: Entity[];
@@ -179,7 +180,7 @@ export function previewRequest(input: PrepareInput): Preview {
     digest: digestOf(task, input.detection, PLACEHOLDER_RULES, prompt, ...markedSafe),
     leaks,
     markedSafe,
-    needsConsent: input.detection !== "complete",
+    safeMode: input.detection !== "complete",
     noteSegments,
     entities: redaction.entities,
     redactedNote,
@@ -187,16 +188,18 @@ export function previewRequest(input: PrepareInput): Preview {
   };
 }
 
-/** Seals the payload only if the leak check is clean and, in safe mode, the clinician agreed to this exact text. */
+/** Seals the payload only if the leak check is clean and the clinician agreed to this exact text. */
 export function prepareRequest(input: PrepareInput): PreparedRequest {
   const preview = previewRequest(input);
   if (preview.leaks.length > 0) {
     throw new RequestBlockedError("leak", `Blocked: ${preview.leaks.length} identifier(s) would still be sent.`, preview.leaks);
   }
-  if (preview.needsConsent && input.consentDigest !== preview.digest) {
+  if (input.consentDigest !== preview.digest) {
     throw new RequestBlockedError(
       "needs-consent",
-      "The on-device model didn't check the whole note, so only the pattern layer did. Review what would be sent and confirm first.",
+      preview.safeMode
+        ? "The on-device model didn't check the whole note, so only the pattern layer did. Read what would be sent and confirm first."
+        : "Read what would be sent and confirm first: detection can miss identifiers.",
     );
   }
   const placeholders = Array.from(new Set(Array.from(preview.prompt.matchAll(/\[[A-Z]+(?:_[A-Z]+)*_\d+\]/g), (m) => m[0])))
@@ -207,7 +210,7 @@ export function prepareRequest(input: PrepareInput): PreparedRequest {
     prompt: preview.prompt,
     placeholders: Object.freeze(placeholders),
     detection: input.detection,
-    safeModeConsent: preview.needsConsent,
+    safeModeConsent: preview.safeMode,
     markedSafe: Object.freeze([...preview.markedSafe]),
   });
   sealed.add(payload);

@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { detect } from "../src/core/detector";
 import { Ledger, blockedEntry, sendingEntry, MAX_ENTRIES, type KeyValueStore } from "../src/core/ledger";
-import { addManualSpans, completeRequest, isSealed, prepareRequest, previewRequest, PLACEHOLDER_RULES, RequestBlockedError, type PrepareInput } from "../src/core/request";
+import { addManualSpans, completeRequest, isSealed, prepareRequest as prepareRaw, previewRequest, PLACEHOLDER_RULES, RequestBlockedError, type PrepareInput } from "../src/core/request";
 import { DEFAULT_SETTINGS, parseSettings, RC_KEYS } from "../src/ai/settings";
 import type { Span } from "../src/core/types";
 import { mergeSpans } from "../src/core/merge";
@@ -23,6 +23,10 @@ const noteSpans = [
   { ...span(NOTE, "Roe reports", "NAME"), end: NOTE.indexOf("Roe reports") + 3 },
 ];
 const base: PrepareInput = { task: "summary", note: NOTE, noteSpans, detection: "complete" };
+// Most tests are about what gets sent, so they agree to exactly what was previewed, as the clinician does in the
+// UI. Tests that pass `consentDigest` themselves, and the consent tests (which call prepareRaw), don't get this.
+const prepareRequest = (i: PrepareInput) =>
+  prepareRaw("consentDigest" in i ? i : { ...i, consentDigest: previewRequest(i).digest });
 const IDS = ["Jane", "Roe", "00482913", "03/14/2026", "Lakeview", "555-201-7788"];
 
 describe("prepareRequest", () => {
@@ -68,9 +72,9 @@ describe("prepareRequest", () => {
   });
 
   it.each(["partial", "failed", "not-used"] as const)("needs explicit consent when detection was %s", (detection) => {
-    expect(() => prepareRequest({ ...base, detection })).toThrow(/confirm/);
+    expect(() => prepareRaw({ ...base, detection })).toThrow(/confirm/);
     const seen = previewRequest({ ...base, detection });
-    expect(seen.needsConsent).toBe(true);
+    expect(seen.safeMode).toBe(true);
     const p = prepareRequest({ ...base, detection, consentDigest: seen.digest });
     expect(p.payload).toMatchObject({ detection, safeModeConsent: true, prompt: seen.prompt });
   });
@@ -161,9 +165,11 @@ describe("prepareRequest", () => {
     expect(merged).toEqual([{ start: 0, end: 10, type: "NAME", sources: ["manual", "pattern"] }]);
   });
 
-  it("a complete on-device check needs no consent, and the preview says so", () => {
-    expect(previewRequest(base).needsConsent).toBe(false);
-    expect(prepareRequest(base).payload.safeModeConsent).toBe(false);
+  it("a complete on-device check still needs consent to the exact text, but isn't safe mode", () => {
+    const seen = previewRequest(base);
+    expect(seen.safeMode).toBe(false);
+    expect(() => prepareRaw(base)).toThrow(/confirm/);
+    expect(prepareRequest({ ...base, consentDigest: seen.digest }).payload.safeModeConsent).toBe(false);
   });
 
   it("previews without sealing: shows leaks and the note as it would be sent", () => {

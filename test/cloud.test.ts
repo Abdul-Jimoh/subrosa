@@ -30,17 +30,19 @@ vi.mock("firebase/ai", () => ({
 
 const { createCloudRunner, CloudTaskError } = await import("../src/ai/cloud");
 const { Ledger } = await import("../src/core/ledger");
-const { prepareRequest, PLACEHOLDER_RULES } = await import("../src/core/request");
+const { prepareRequest, previewRequest, PLACEHOLDER_RULES } = await import("../src/core/request");
 const { DEFAULT_SETTINGS } = await import("../src/ai/settings");
 
 const NOTE = "Patient Jane Roe has chest pain.";
-const prepared = () =>
-  prepareRequest({
-    task: "summary",
+const prepared = () => {
+  const input = {
+    task: "summary" as const,
     note: NOTE,
-    noteSpans: [{ start: 8, end: 16, type: "NAME", sources: ["model"] }],
-    detection: "complete",
-  });
+    noteSpans: [{ start: 8, end: 16, type: "NAME" as const, sources: ["model" as const] }],
+    detection: "complete" as const,
+  };
+  return prepareRequest({ ...input, consentDigest: previewRequest(input).digest });
+};
 
 beforeEach(() => {
   Object.assign(sdk, { params: [], prompts: [], ledgerAtSend: [], source: "in_cloud", fail: false });

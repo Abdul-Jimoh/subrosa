@@ -59,7 +59,7 @@ Node 24.12 or later. Never read or print `.env.local`; `.env.example` lists the 
 | Same identifier, same placeholder, in the note and the question | `test/core.test.ts` "gives the same entity the same placeholder"; `test/request.test.ts` "redacts the question with the same map as the note" | passes |
 | The final check catches known identifiers in any case or spacing | `src/core/verify.ts`; `test/core.test.ts` "finds every occurrence, case-insensitively and across lines", "matches findings whose whitespace differs" | passes |
 | A missed identifier blocks the request | `test/request.test.ts` "blocks when an identifier the detector missed would still be sent"; `test/properties.test.ts` "either blocks or sends a prompt that contains no detected identifier" | passes |
-| Safe-mode consent is bound to the exact text; changing the task voids it | `test/request.test.ts` "binds consent to the exact payload the clinician saw", "consent also covers the task label" | passes |
+| Every send needs consent to the exact text, even after a full on-device check; changing the task voids it | `test/request.test.ts` "a complete on-device check still needs consent to the exact text", "binds consent to the exact payload the clinician saw", "consent also covers the task label" | passes |
 | Answers render as plain text, never HTML or links | `src/ui/render.tsx`; `test/render.test.ts` | passes |
 | Held-out, patterns only: 56.0% hidden, 37 of 84 would be sent | `npm run eval`; `eval/results/heldout-patterns-only.json` | `Recall (fully masked): 56.0%`, `37/84` |
 | Held-out, Gemini Nano + patterns: 94.0% hidden, 5 of 84 would be sent | `eval/results/heldout-on-device.json` (browser run via `/dev/eval.html`; needs Chrome with Gemini Nano) | `metrics` in the file |
@@ -71,8 +71,8 @@ Node 24.12 or later. Never read or print `.env.local`; `.env.example` lists the 
    after `LanguageModel.availability()` reports it ready, and a response whose `inferenceSource` is not on-device is
    rejected. Without a local model the app uses the pattern layer and safe mode; it never sends the raw note anywhere.
 2. **Only sealed payloads reach the cloud.** `cloud.ts` accepts only a payload produced by `prepareRequest`, which
-   throws `RequestBlockedError` if the final check finds a leak, or if safe-mode consent doesn't match the digest of
-   the exact text being sent.
+   throws `RequestBlockedError` if the final check finds a leak, or if the clinician's consent doesn't match the
+   digest of the exact text being sent. Consent is required in every mode, including after a full on-device check.
 3. **The ledger entry is written before the request is sent**, and it never stores real identifier values, the
    placeholder map or the restored answer.
 4. **Cloud answers render as plain text.** No `dangerouslySetInnerHTML`, no Markdown or link rendering

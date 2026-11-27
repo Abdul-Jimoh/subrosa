@@ -234,14 +234,14 @@ export default function Workspace() {
   }, [input]);
   const consent = !!preview && consentFor === preview.digest;
 
-  const canSend = !!preview && preview.leaks.length === 0 && (!preview.needsConsent || consent) && !sending;
+  const canSend = !!preview && preview.leaks.length === 0 && consent && !sending;
 
   const doSend = async () => {
     if (!input || !preview || !cloud) return;
     setSending(true);
     setError(undefined);
     try {
-      const r = await send({ ...input, consentDigest: preview.needsConsent && consentFor ? consentFor : undefined }, cloud);
+      const r = await send({ ...input, consentDigest: consentFor ?? undefined }, cloud);
       setResult({ r, for: preview.digest });
     } catch (e) {
       setError(e instanceof RequestBlockedError ? e.message : `The request failed: ${e instanceof Error ? e.message : String(e)}`);
@@ -449,7 +449,7 @@ export default function Workspace() {
                       </div>
                     </div>
                   </div>
-                ) : preview.needsConsent ? (
+                ) : preview.safeMode ? (
                   <div className="status status-amber" role="status">
                     <div className="grow">
                       <strong>Safe mode: check this before it goes</strong>
@@ -465,9 +465,11 @@ export default function Workspace() {
                   <div className="status status-local" role="status">
                     <div className="grow">
                       <strong>Checked on this device</strong>
+                      {"Gemini Nano and the pattern layer checked the whole note. "}
                       {preview.markedSafe.length > 0
-                        ? `Gemini Nano and the pattern layer checked the whole note. The final check found nothing else; ${preview.markedSafe.length === 1 ? "one item you marked" : `${preview.markedSafe.length} items you marked`} as not an identifier will be sent as written.`
-                        : "Gemini Nano and the pattern layer checked the whole note, and the final check found nothing."}
+                        ? `${preview.markedSafe.length === 1 ? "One item you marked" : `${preview.markedSafe.length} items you marked`} as not an identifier will be sent as written. `
+                        : ""}
+                      They still miss some identifiers, about 1 in 17 in our tests, so read the text below before you send it.
                     </div>
                   </div>
                 )}
@@ -494,7 +496,7 @@ export default function Workspace() {
                 </div>
 
                 <div className="send-bar">
-                {preview.needsConsent && preview.leaks.length === 0 && (view === "exact" ? (
+                {preview.leaks.length === 0 && (view === "exact" ? (
                   <label className="consent">
                     <input type="checkbox" checked={consent} onChange={(e) => setConsentFor(e.target.checked ? preview.digest : null)} />
                     <span>I've read it. Send exactly this text to Gemini.</span>

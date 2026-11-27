@@ -177,16 +177,18 @@ describe("robustness", () => {
 });
 
 describe("prepareRequest properties", async () => {
-  const { prepareRequest, RequestBlockedError } = await import("../src/core/request");
+  const { prepareRequest, previewRequest, RequestBlockedError } = await import("../src/core/request");
   it("either blocks or sends a prompt that contains no detected identifier outside a placeholder", () => {
     fc.assert(
       fc.property(noteWithSpans(), ([note, spans]) => {
         const merged = mergeSpans(spans.filter((s) => s.end > s.start));
         let prompt: string;
         try {
-          prompt = prepareRequest({ task: "summary", note, noteSpans: merged, detection: "complete" }).payload.prompt;
+          const input = { task: "summary" as const, note, noteSpans: merged, detection: "complete" as const };
+          prompt = prepareRequest({ ...input, consentDigest: previewRequest(input).digest }).payload.prompt;
         } catch (e) {
-          if (e instanceof RequestBlockedError) return;
+          // The clinician agreed to this exact text, so the only acceptable refusals are a leak or an empty note.
+          if (e instanceof RequestBlockedError && (e.reason === "leak" || e.reason === "empty")) return;
           throw e;
         }
         const outsidePlaceholders = prompt.replace(/\[[A-Z]+(?:_[A-Z]+)*_\d+\]/g, "\u0000");
