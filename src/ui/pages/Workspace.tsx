@@ -435,7 +435,7 @@ export default function Workspace() {
                 {preview.leaks.length > 0 ? (
                   <div className="status status-danger" role="alert">
                     <div className="grow">
-                      <strong>Blocked: {preview.leaks.length} thing{preview.leaks.length === 1 ? "" : "s"} still look like identifiers</strong>
+                      <strong>Blocked: {uniqueLeaks(preview.leaks).length} thing{uniqueLeaks(preview.leaks).length === 1 ? "" : "s"} still look like identifiers</strong>
                       The last check before sending found these. Hide them, or confirm they identify no one.
                       <div style={{ display: "grid", gap: 4, marginTop: 6 }}>
                         {uniqueLeaks(preview.leaks).map((t) => (
