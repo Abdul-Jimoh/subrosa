@@ -16,7 +16,7 @@ const STEPS = [
   { n: "01", title: "Found on your device", tone: "local" as const, where: "This device",
     body: "Chrome's built-in Gemini Nano reads the note on the device. A pattern layer catches structured IDs: dates, record numbers, phones." },
   { n: "02", title: "Swapped for placeholders", tone: "local" as const, where: "This device",
-    body: "Each person, date and number becomes a typed placeholder, the same one every time. A final check blocks anything that still looks like an identifier." },
+    body: "Each person, date and number becomes a typed placeholder, the same one every time. You read the exact text before anything is sent." },
   { n: "03", title: "Written in the cloud", tone: "cloud" as const, where: "Cloud",
     body: "Gemini writes the summary, letter or answer from text that names no one. Firebase App Check guards every call." },
   { n: "04", title: "Restored on your screen", tone: "local" as const, where: "This device",
@@ -85,14 +85,17 @@ export default function Landing() {
           <div className="hero-head">
             <span className="eyebrow">Hybrid AI for patient notes</span>
             <h1 className="h1">
-              <span className="line"><span>Cloud AI that never</span></span>
-              <span className="line"><span>sees the patient.</span></span>
+              <span className="line"><span>Protect your</span></span>
+              <span className="line"><span>patients' identity</span></span>
+              <span className="line"><span>before the note</span></span>
+              <span className="line"><span>reaches the cloud.</span></span>
             </h1>
           </div>
           <div className="hero-text">
             <p className="lede">
-              Use Gemini on clinical notes while names, dates and record numbers stay on your device. They're found and
-              replaced on the device, and put back only on your screen.
+              Use Gemini on clinical notes without sending who the patient is. Names, dates and record numbers are found
+              and replaced on your device, you read exactly what will be sent, and the real details come back only on
+              your screen.
             </p>
             <div className="hero-actions">
               <Link to="/app?sample=tamponade" className="btn btn-primary">Try a sample note <Arrow /></Link>

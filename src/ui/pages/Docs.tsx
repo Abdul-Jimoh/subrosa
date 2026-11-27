@@ -67,9 +67,10 @@ export default function Docs() {
           <h2>What leaves this device</h2>
           <p>Only the redacted note and your task go to Gemini, through Firebase AI Logic with App Check. Each identifier is replaced by a typed placeholder such as <code>[NAME_1]</code> or <code>[DATE_2]</code>; the same person always gets the same placeholder, so the cloud model can still reason about who did what.</p>
           <ul>
-            <li><strong>Stays here:</strong> the note, the identifiers, the placeholder map, the restored answer, the ledger.</li>
+            <li><strong>Stays here:</strong> the note, the identifiers that were found, the placeholder map, the restored answer, the ledger.</li>
             <li><strong>Sent:</strong> the redacted prompt and fixed instructions telling Gemini to keep placeholders intact. You can read it before sending and in the ledger after.</li>
-            <li><strong>Never sent:</strong> anything the final check still recognises as an identifier. The request is blocked instead, and you choose to hide it or let it through.</li>
+            <li><strong>Blocked:</strong> anything the last check recognises: an identifier found elsewhere in the note, in any case or spacing, or anything the patterns match, such as a record number written with an underscore. You choose to hide it or let it through.</li>
+            <li><strong>Not caught by any check:</strong> an identifier detection missed altogether. That's why, in every mode, nothing is sent until you've read the exact text and confirmed it.</li>
           </ul>
           <p>Detection runs in <code>ONLY_ON_DEVICE</code> mode and is gated on Chrome itself reporting the model available, because the SDK would otherwise fall back to the cloud. Tasks run in <code>ONLY_IN_CLOUD</code> mode, and the app checks where each answer really ran.</p>
 
