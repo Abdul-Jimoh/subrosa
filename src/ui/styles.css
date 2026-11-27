@@ -294,7 +294,7 @@ a.footer-v:hover { text-decoration: underline; text-decoration-color: var(--rose
   .ws-tabs .count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--pill); font: 600 12px var(--font-mono); background: var(--rose-tint); color: var(--rose); }
   .ws-bar .select { flex: 1 1 100%; }
   .pane-title { display: none; }
-  .pane-head { padding-top: 12px; padding-bottom: 12px; }
+  .pane-head { padding-top: 12px; padding-bottom: 0; border-bottom: 0; }
   .ws-bar .switch { font-size: 13.5px; }
   .ws-grid { grid-template-columns: 1fr; }
   .ws-cloud { border-left: 0; }
