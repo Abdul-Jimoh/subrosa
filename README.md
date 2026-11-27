@@ -1,7 +1,8 @@
 # Subrosa
 
-**Cloud AI that never sees the patient.** Subrosa lets clinicians use Gemini on patient notes while names, dates and
-record numbers stay on their own device.
+**Protect your patients' identity before the note reaches the cloud.** Subrosa lets clinicians use Gemini on
+patient notes without sending who the patient is: names, dates and record numbers are found and replaced on their own
+device, the clinician reads exactly what will be sent, and the real details are put back only on their screen.
 
 **Try it: [subrosa.site/app?sample=tamponade](https://subrosa.site/app?sample=tamponade)**. No sign-up; a sample
 note is already loaded. Built for #BuildHybridAI 2026 · Apache-2.0
@@ -23,8 +24,9 @@ only). In desktop Chrome with Gemini Nano the same screens show the full hybrid 
    phone numbers on your device.
 3. Look at the right-hand side: **Before and after** shows each identifier and its placeholder; **Exact text** shows
    word for word what Gemini will receive.
-4. Pick a task (for example **Explain to the patient**) and click **Send to Gemini**. The answer comes back with
-   placeholders and is restored on your screen; restored details are underlined in green.
+4. Pick a task (for example **Explain to the patient**), click **Read the exact text**, tick **I've read it**, and
+   click **Send to Gemini**. The answer comes back with placeholders and is restored on your screen; restored details
+   are underlined in green.
 5. Open the **Ledger** to see the exact text that was sent, the model, where it ran and when.
 
 Nothing in this route is simulated. There is no account to skip: the app uses Firebase Anonymous Authentication. The
@@ -104,14 +106,17 @@ ready, because `ONLY_ON_DEVICE` alone doesn't stop the SDK from failing over on 
    The spans are merged.
 2. **Replace.** Each identifier becomes a typed placeholder, the same one everywhere it appears
    (`Margaret A. Kowalczyk` becomes `[NAME_1]` in the note and in the question).
-3. **Check again.** Just before sending, the whole outgoing text is scanned for every known identifier, whatever its
-   letter case or spacing, and for anything the patterns recognise ([`src/core/verify.ts`](src/core/verify.ts)). Any
-   hit blocks the request until the clinician hides it or confirms it identifies no one.
-4. **Seal and log.** The exact payload is sealed and written to the ledger *before* it is sent
-   ([`src/core/request.ts`](src/core/request.ts), [`src/core/ledger.ts`](src/core/ledger.ts)). In safe mode the
-   clinician's confirmation is bound to a digest of that exact text; changing the task, the question or a highlight
-   voids it.
-5. **Restore locally.** The answer's placeholders are filled back in on the device, and the answer is shown as plain
+3. **Check again.** Just before sending, the whole outgoing text is scanned for every identifier already found,
+   whatever its letter case or spacing, and for anything the patterns recognise
+   ([`src/core/verify.ts`](src/core/verify.ts)). This catches redaction slips and formatting tricks, such as a record
+   number written with an underscore. Any hit blocks the request until the clinician hides it or confirms it
+   identifies no one. It can't catch an identifier detection missed altogether.
+4. **The clinician reads it.** In every mode, nothing is sent until the clinician has read the exact text and
+   confirmed it. That confirmation is the real safety net, and it is bound to a digest of that exact text: changing
+   the task, the question or a highlight voids it.
+5. **Seal and log.** The confirmed payload is sealed and written to the ledger *before* it is sent
+   ([`src/core/request.ts`](src/core/request.ts), [`src/core/ledger.ts`](src/core/ledger.ts)).
+6. **Restore locally.** The answer's placeholders are filled back in on the device, and the answer is shown as plain
    text only, never as HTML or links ([`src/ui/render.tsx`](src/ui/render.tsx)). The ledger stores what was sent and
    received with placeholders; real values and restored answers are never stored.
 
@@ -125,14 +130,15 @@ tuned on the first; the held-out set was written afterwards and committed before
 | Gemini Nano + patterns (Chrome 157, 8 GB Apple M1, median 7.9 s per note) | 94.0% | 5 of 84 |
 | Patterns only (safe mode) | 56.0% | 37 of 84 |
 
-The on-device model adds 38 points over patterns alone. Five identifiers still got past it, which is why the final
-check and the preview exist, and why safe mode always shows you the text before sending. Method, every miss, and the
+The on-device model adds 38 points over patterns alone. Five identifiers still got past it, in 4 of the 8 notes. The
+last check is unlikely to catch misses like these, because it only knows what detection found plus the same
+patterns. That is why every send, in every mode, waits until the clinician has read the exact text. Method, every miss, and the
 changes made after each run: [`eval/README.md`](eval/README.md).
 
 ## Limits
 
-- Detection isn't perfect: on unseen notes about 1 identifier in 17 slipped through the detector. The final check
-  and the preview exist for that reason; read the preview, especially in safe mode.
+- Detection isn't perfect: on unseen notes about 1 identifier in 17 slipped through the detector, and the last check
+  can't catch those. Read the exact text before you confirm, especially in safe mode.
 - Known misses include dates written with spaces or underscores, names written without spaces, a surname on its own,
   and some international phone formats. See [`eval/README.md`](eval/README.md).
 - The test sets are 22 notes written by one person; treat per-type numbers as indicative.
