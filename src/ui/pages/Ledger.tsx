@@ -72,7 +72,7 @@ export default function Ledger() {
               <div className="ledger-body">
                 <dl className="kv">
                   <dt>Checked by</dt>
-                  <dd>{e.detection === "complete" ? "Gemini Nano + pattern layer, on this device" : "Pattern layer only (safe mode)"}</dd>
+                  <dd>{CHECKED_BY[e.detection]}</dd>
                   {e.inferenceSource && (<><dt>Ran</dt><dd>{e.inferenceSource === "in_cloud" ? "In the cloud (Firebase AI Logic)" : e.inferenceSource}</dd></>)}
                   {e.durationMs !== undefined && (<><dt>Took</dt><dd>{(e.durationMs / 1000).toFixed(1)} s</dd></>)}
                   {e.sent && (<><dt>Size</dt><dd>{e.sent.chars.toLocaleString()} characters, {e.placeholdersSent.length} placeholders</dd></>)}
@@ -111,3 +111,10 @@ function Outcome({ e }: { e: LedgerEntry }) {
     default: return <Chip tone="amber">Sending… (or tab closed)</Chip>;
   }
 }
+
+const CHECKED_BY: Record<LedgerEntry["detection"], string> = {
+  complete: "Gemini Nano + pattern layer, on this device",
+  partial: "Gemini Nano on part of the note, pattern layer on all of it",
+  failed: "Pattern layer only: Gemini Nano failed on this note",
+  "not-used": "Pattern layer only (safe mode)",
+};
