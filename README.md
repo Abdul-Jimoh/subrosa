@@ -94,7 +94,8 @@ ready, because `ONLY_ON_DEVICE` alone doesn't stop the SDK from failing over on 
 
 - **App Check** with reCAPTCHA Enterprise guards every cloud call ([`src/firebase.ts`](src/firebase.ts)); localhost
   uses the debug provider, which is compiled out of production builds.
-- **Anonymous Authentication**, so each browser has its own identity without an account.
+- **Anonymous Authentication**, so each visitor is signed in without an account, and every Gemini call carries that
+  sign-in alongside App Check ([`src/firebase.ts`](src/firebase.ts)).
 - **Remote Config** sets the cloud model, temperature, output length and per-task instructions without a redeploy
   ([`src/ai/settings.ts`](src/ai/settings.ts)). It falls back to built-in defaults if it can't be reached.
 - **Hosting** serves the app at subrosa.site.

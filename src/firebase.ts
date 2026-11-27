@@ -5,6 +5,7 @@
 import { getAI, GoogleAIBackend, type AI } from "firebase/ai";
 import { initializeApp, type FirebaseApp } from "firebase/app";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
+import { getAuth, signInAnonymously } from "firebase/auth";
 
 export class ConfigError extends Error {
   override name = "ConfigError";
@@ -44,6 +45,10 @@ export function initFirebase(): FirebaseHandles {
     provider: new ReCaptchaEnterpriseProvider(siteKey || "unused-in-dev"),
     isTokenAutoRefreshEnabled: true,
   });
+  // Auth must exist before getAI: the AI SDK looks for it once, when the instance is created, and only then sends
+  // the signed-in user's token with each Gemini call. Created later, it is never attached, and AI Logic's
+  // "authenticated users only" setting would refuse every call.
+  getAuth(app);
   // Limited-use tokens make each App Check token single-use, which blunts replay of a captured token.
   const ai = getAI(app, { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens: true });
   handles = { app, ai, appCheckDebug };
@@ -51,13 +56,13 @@ export function initFirebase(): FirebaseHandles {
 }
 
 /**
- * Anonymous sign-in, so the hosted app needs no account (the judge path). Nothing in Subrosa is keyed to the user and
- * no note data is ever stored server-side; this only gives Firebase a per-visitor identity. It never blocks: if
- * anonymous sign-in isn't enabled in the console, or the network is down, it reports why and the app carries on.
+ * Anonymous sign-in, so the hosted app needs no account (the judge path). Each Gemini call then carries the
+ * signed-in user's token, so AI Logic can be set to refuse calls from anything that isn't this app's signed-in
+ * visitor, on top of App Check. Nothing in Subrosa is keyed to the user and no note data is stored server-side.
+ * It never blocks: if sign-in fails, it reports why and the app carries on.
  */
 export async function signInAnonymouslyIfPossible(app: FirebaseApp, timeoutMs = 5000): Promise<{ uid?: string; error?: string }> {
   try {
-    const { getAuth, signInAnonymously } = await import("firebase/auth");
     const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`no answer in ${timeoutMs} ms`)), timeoutMs));
     const cred = await Promise.race([signInAnonymously(getAuth(app)), timeout]);
     return { uid: cred.user.uid };
