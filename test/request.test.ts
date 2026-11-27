@@ -30,9 +30,9 @@ describe("prepareRequest", () => {
     const p = prepareRequest(base);
     for (const id of IDS) expect(p.payload.prompt).not.toContain(id);
     expect(p.payload.prompt).toContain("[NAME_1]");
-    expect(p.payload.prompt).toContain("Ms. [NAME_1] reports chest pain.");
+    expect(p.payload.prompt).toContain("Ms. [NAME_2] reports chest pain.");
     expect(p.payload.systemInstruction).toBe(PLACEHOLDER_RULES);
-    expect(p.payload.placeholders).toEqual(["[NAME_1]", "[MRN_1]", "[DATE_1]", "[LOCATION_1]", "[PHONE_1]"]);
+    expect(p.payload.placeholders).toEqual(["[NAME_1]", "[MRN_1]", "[DATE_1]", "[LOCATION_1]", "[PHONE_1]", "[NAME_2]"]);
     expect(isSealed(p.payload)).toBe(true);
     expect(Object.isFrozen(p.payload)).toBe(true);
   });
@@ -214,12 +214,12 @@ describe("prepareRequest", () => {
 describe("completeRequest", () => {
   it("restores values on the device and reports placeholder integrity", () => {
     const p = prepareRequest(base);
-    const answer = "[NAME_1] (seen [DATE_1]) has chest pain. Follow up with [Name 2] at [LOCATION_1]; NAME_1 to rest.";
+    const answer = "[NAME_1] (seen [DATE_1]) has chest pain. Follow up with [Name 3] at [LOCATION_1]; NAME_1 to rest.";
     const { rehydration, integrity } = completeRequest(p, answer);
     expect(rehydration.text).toBe(
-      "Jane Roe (seen 03/14/2026) has chest pain. Follow up with [Name 2] at Lakeview Clinic; Jane Roe to rest.",
+      "Jane Roe (seen 03/14/2026) has chest pain. Follow up with [Name 3] at Lakeview Clinic; Jane Roe to rest.",
     );
-    expect(integrity).toEqual({ missing: ["[MRN_1]", "[PHONE_1]"], invented: ["[Name 2]"], altered: ["NAME_1"] });
+    expect(integrity).toEqual({ missing: ["[MRN_1]", "[PHONE_1]", "[NAME_2]"], invented: ["[Name 3]"], altered: ["NAME_1"] });
   });
 });
 

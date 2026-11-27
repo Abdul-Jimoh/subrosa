@@ -93,10 +93,23 @@ describe("redact and rehydrate", () => {
     expect(roe?.canonical).toBe("Roe");
   });
 
-  it("links a surname to the one full name it belongs to", () => {
+  it("never links a bare surname to a full name, even when only one full name has it", () => {
     const note = "Jane Roe seen today. Ms. Roe stable.";
     const s = detectSync(note, [{ text: "Jane Roe", type: "NAME" }]);
-    expect(redact(note, s).text).toBe("[NAME_1] seen today. Ms. [NAME_1] stable.");
+    expect(redact(note, s).text).toBe("[NAME_1] seen today. Ms. [NAME_2] stable.");
+  });
+
+  it("keeps a patient known only by title apart from a relative who shares the surname", () => {
+    const note = "Ms. Roe seen today. Her daughter Mira Roe is the contact. Ms. Roe was admitted.";
+    const r = redact(note, detectSync(note, [{ text: "Roe", type: "NAME" }, { text: "Mira Roe", type: "NAME" }]));
+    expect(r.text).toBe("Ms. [NAME_1] seen today. Her daughter [NAME_2] is the contact. Ms. [NAME_1] was admitted.");
+    expect(rehydrate("[NAME_1], 78, was admitted.", r.entities).text).toBe("Roe, 78, was admitted.");
+  });
+
+  it("still links a two-word name to the one longer name it belongs to", () => {
+    const note = "Jane A. Roe seen today. Jane Roe stable.";
+    const s = detectSync(note, [{ text: "Jane A. Roe", type: "NAME" }, { text: "Jane Roe", type: "NAME" }]);
+    expect(redact(note, s).text).toBe("[NAME_1] seen today. [NAME_1] stable.");
   });
 
   it("leaves no detected identifier in the redacted text", () => {

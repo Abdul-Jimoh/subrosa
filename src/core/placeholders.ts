@@ -37,9 +37,11 @@ interface Group {
 }
 
 /**
- * Groups spans into entities: same type plus same normalised text. A shorter name joins a longer one when its
- * words are a subset of exactly one longer name ("Roe" joins "Jane Roe"). If two family members share the
- * surname, a bare "Roe" is ambiguous and becomes its own entity.
+ * Groups spans into entities: same type plus same normalised text. A shorter name of two or more words joins a
+ * longer one when its words are a subset of exactly one longer name ("Jane Roe" joins "Jane A. Roe"). A one-word
+ * name never joins: in "Ms. Roe … her daughter Mira Roe" the bare "Roe" is the patient, whose full name never
+ * appears, so linking it to "Mira Roe" would restore the wrong person. The cloud may see two placeholders for one
+ * person instead, which is the safe mistake.
  */
 function groupEntities(note: string, spans: Span[]): Map<Span, Group> {
   const byKey = new Map<string, Group>();
@@ -66,6 +68,7 @@ function groupEntities(note: string, spans: Span[]): Map<Span, Group> {
   const absorbed = new Map<Group, Group>();
   for (const short of longestFirst) {
     const st = tokensOf(short);
+    if (st.length < 2) continue;
     const parents = longestFirst.filter(
       (long) => long !== short && !absorbed.has(long) && tokensOf(long).length > st.length &&
         st.every((t) => tokensOf(long).includes(t)),
