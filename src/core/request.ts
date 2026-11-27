@@ -214,7 +214,6 @@ export function prepareRequest(input: PrepareInput): PreparedRequest {
   return { payload, entities: preview.entities, redactedNote: preview.redactedNote, redactedQuestion: preview.redactedQuestion };
 }
 
-/** Every occurrence of `text` in the note (whole words, any case) as a span the clinician chose to hide. */
 /** The placeholder type for text the clinician hides by hand: read from its shape, so "00482913" becomes [ID_1], not
  *  [NAME_1]. Words fall back to NAME, the most common thing a pattern can't see. */
 export function guessManualType(text: string): PhiType {
@@ -222,12 +221,18 @@ export function guessManualType(text: string): PhiType {
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) return "EMAIL";
   if (/^(https?:\/\/|www\.)\S+$/i.test(t)) return "URL";
   if (/^\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4}$/.test(t)) return "DATE";
+  // Postcodes (Canada, UK) and street addresses are places, not IDs.
+  if (/^[A-Z]\d[A-Z] ?\d[A-Z]\d$/i.test(t) || /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i.test(t)) return "LOCATION";
+  if (/^\d+[A-Z]?\s+[A-Za-z]/.test(t)) return "LOCATION";
+  // A phone has short digit groups split by separators: "(312) 555-0142", "+44 20 7946 0958". "20230729-0316" doesn't.
   const digits = t.replace(/\D/g, "").length;
-  if (/^\+?[\d\s().-]+$/.test(t) && digits >= 10 && /[\s().-]/.test(t)) return "PHONE";
-  if (digits >= 4 && digits / t.replace(/\s/g, "").length >= 0.6) return "ID";
+  if (/^\+?\(?\d{1,4}\)?(?:[\s.-]\(?\d{1,4}\)?){2,4}$/.test(t) && digits >= 9 && digits <= 15) return "PHONE";
+  // Anything else with a digit in it is a number or code: record numbers, "MRN-1234", "OH-25-0612".
+  if (/\d/.test(t)) return "ID";
   return "NAME";
 }
 
+/** Every occurrence of `text` in the note (whole words, any case) as a span the clinician chose to hide. */
 export function addManualSpans(note: string, spans: Span[], text: string, type: PhiType): Span[] {
   const body = text.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
   if (!body) return spans;

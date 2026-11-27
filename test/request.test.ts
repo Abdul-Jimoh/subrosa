@@ -324,5 +324,13 @@ describe("guessManualType", () => {
     expect(guessManualType("jane@example.org")).toBe("EMAIL");
     expect(guessManualType("Lakeview")).toBe("NAME");
     expect(guessManualType("Margaret A. Kowalczyk")).toBe("NAME");
+    expect(guessManualType("20230729-0316")).toBe("ID");
+    expect(guessManualType("MRN-1234")).toBe("ID");
+    expect(guessManualType("OH-25-0612")).toBe("ID");
+    expect(guessManualType("+44 20 7946 0958")).toBe("PHONE");
+    expect(guessManualType("(02) 2555-0187")).toBe("PHONE");
+    expect(guessManualType("T2N 3P9")).toBe("LOCATION");
+    expect(guessManualType("SW1A 1AA")).toBe("LOCATION");
+    expect(guessManualType("12 Oak Street")).toBe("LOCATION");
   });
 });
