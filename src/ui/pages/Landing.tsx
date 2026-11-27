@@ -85,10 +85,9 @@ export default function Landing() {
           <div className="hero-head">
             <span className="eyebrow">Hybrid AI for patient notes</span>
             <h1 className="h1">
-              <span className="line"><span>Protect your</span></span>
-              <span className="line"><span>patients' identity</span></span>
-              <span className="line"><span>before the note</span></span>
-              <span className="line"><span>reaches the cloud.</span></span>
+              <span className="line"><span>Send the note,</span></span>
+              <span className="line"><span>not the patient's</span></span>
+              <span className="line"><span>identity.</span></span>
             </h1>
           </div>
           <div className="hero-text">

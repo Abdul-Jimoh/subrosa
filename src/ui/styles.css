@@ -188,7 +188,7 @@ a.footer-v:hover { text-decoration: underline; text-decoration-color: var(--rose
 /* ---------- Landing ---------- */
 .hero { padding: clamp(36px, 6vw, 88px) 0 clamp(40px, 5vw, 72px); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-.hero .h1 { margin-top: 20px; }
+.hero .h1 { margin-top: 20px; font-size: clamp(38px, 5.6vw, 78px); }
 .hero .line { display: block; overflow: hidden; padding-bottom: 0.08em; }
 .hero .line > span { display: inline-block; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }

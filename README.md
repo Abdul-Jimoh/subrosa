@@ -1,7 +1,7 @@
 # Subrosa
 
-**Protect your patients' identity before the note reaches the cloud.** Subrosa lets clinicians use Gemini on
-patient notes without sending who the patient is: names, dates and record numbers are found and replaced on their own
+**Send the note, not the patient's identity.** Subrosa lets clinicians use Gemini on patient notes without
+sending who the patient is: names, dates and record numbers are found and replaced on their own
 device, the clinician reads exactly what will be sent, and the real details are put back only on their screen.
 
 **Try it: [subrosa.site/app?sample=tamponade](https://subrosa.site/app?sample=tamponade)**. No sign-up; a sample
