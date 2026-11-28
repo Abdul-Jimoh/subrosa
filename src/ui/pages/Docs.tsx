@@ -58,7 +58,7 @@ export default function Docs() {
           </ol>
           <div className="callout">
             <h3>Which browser?</h3>
-            <p>Desktop Chrome 148 or later can run Gemini Nano in a web page if the computer passes Chrome's check: about 22 GB free disk, and either a GPU with more than 4 GB of memory or 16 GB RAM with 4 cores (an 8 GB Apple M1 passed in our tests). If Chrome offers a download, the workspace has a button for it (about 4 GB, once). Any other browser gets safe mode, which still works end to end.</p>
+            <p>Desktop Chrome 148 or later can run Gemini Nano in a web page if the computer passes Chrome's check: about 22 GB free disk, and either a GPU with more than 4 GB of memory or 16 GB RAM with 4 cores (an 8 GB Apple M1 passed in our tests). If Chrome offers a download, the workspace has a button for it (about 4 GB, once). Guest and incognito windows don't get Gemini Nano. Any other browser gets safe mode, which still works end to end.</p>
           </div>
 
           </section>

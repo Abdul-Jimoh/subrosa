@@ -19,7 +19,8 @@ only). In desktop Chrome with Gemini Nano the same screens show the full hybrid 
 ## Try it in two minutes (judges)
 
 1. Open **[subrosa.site/app?sample=tamponade](https://subrosa.site/app?sample=tamponade)**. Desktop Chrome 148 or
-   later gives the full hybrid flow; any other browser gets safe mode, which also works end to end.
+   later in a normal window gives the full hybrid flow (Chrome doesn't offer Gemini Nano to guest or incognito
+   windows); any other browser gets safe mode, which also works end to end.
 2. Click **Find identifiers**. Gemini Nano and the pattern layer mark the names, dates, record number, places and
    phone numbers on your device.
 3. Look at the right-hand side: **Before and after** shows each identifier and its placeholder; **Exact text** shows
