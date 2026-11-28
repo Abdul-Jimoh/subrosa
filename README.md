@@ -13,8 +13,7 @@ note is already loaded. Built for #BuildHybridAI 2026 · Apache-2.0
 |---|---|
 | ![The answer with the patient's details put back, underlined in green](docs/screenshots/answer.png) | ![A ledger entry showing the exact text sent, the model and where it ran](docs/screenshots/ledger.png) |
 
-These screenshots were taken in headless Chrome, which has no on-device model, so they show safe mode (pattern layer
-only). In desktop Chrome with Gemini Nano the same screens show the full hybrid flow.
+Desktop Chrome with Gemini Nano on an 8 GB Apple M1, using the `tamponade` sample.
 
 ## Try it in two minutes (judges)
 
