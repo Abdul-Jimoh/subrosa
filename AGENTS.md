@@ -11,7 +11,7 @@ npm run check       # typecheck + all tests + pattern-layer evaluation; no netwo
 ```
 
 Expected output of `npm run check`: `tsc` prints nothing, Vitest reports `Test Files 8 passed (8)` and
-`Tests 285 passed (285)`, and the evaluation prints `Leaked to the cloud payload: 20/138 identifiers` (dev set) and
+`Tests 289 passed (289)`, and the evaluation prints `Leaked to the cloud payload: 20/138 identifiers` (dev set) and
 `37/84 identifiers` (held-out set), each followed by `same scores as the saved file, not rewritten`.
 
 Other commands:
