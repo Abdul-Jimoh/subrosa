@@ -48,11 +48,12 @@ they used AI, up from 38% in 2023, and 21% used it for charts, visit notes or bi
 ([AMA](https://www.ama-assn.org/practice-management/digital/2-3-physicians-are-using-health-ai-78-2023)).
 
 The easiest way to do that is to paste the note into a chatbot, and that sends the patient's name, date of birth and
-record number to a cloud service. In May 2023 Perth's South Metropolitan Health Service told staff at five hospitals to
-"cease immediately" using ChatGPT for patient notes, after AI-written notes were found in patient records
-([The Medical Republic](https://www.medicalrepublic.com.au/ban-on-bot-use-when-patient-data-involved/17291)). The
-service later said it was one doctor writing a discharge summary. Banning the tools doesn't remove the reason people
-use them: the time saved is real.
+record number to a cloud service. In May 2023 Perth's South Metropolitan Health Service told staff at its five hospitals
+that using AI such as ChatGPT with patient information "must cease immediately", after medical notes written with it
+were uploaded to patient record systems
+([ABC News](https://www.abc.net.au/news/2023-05-28/ama-calls-for-national-regulations-for-ai-in-health/102381314)).
+The service later said it was one doctor writing a discharge summary, with no breach of confidential information.
+Banning the tools doesn't remove the reason people use them: the time saved is real.
 
 ## Why this approach
 
