@@ -5,7 +5,8 @@ and record numbers are found and replaced on their own device, the clinician rea
 the real details are put back only on their screen.
 
 **Try it: [subrosa.site/app?sample=tamponade](https://subrosa.site/app?sample=tamponade)**. No sign-up; a sample
-note is already loaded. Built for #BuildHybridAI 2026 · Apache-2.0
+note is already loaded. **Demo video (2 min): [youtu.be/FzKNYS0hO_k](https://youtu.be/FzKNYS0hO_k)**.
+Built for #BuildHybridAI 2026 · Apache-2.0
 
 ![The workspace: identifiers found in the note on the left; on the right, the same note as Gemini would receive it, with placeholders](docs/screenshots/workspace.png)
 
