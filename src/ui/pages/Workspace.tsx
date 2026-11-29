@@ -20,7 +20,7 @@ const TASK_LABEL: Record<Task, string> = {
   "discharge-letter": "Discharge letter",
   "patient-explanation": "Explain to the patient",
   "problem-list": "Problem list",
-  question: "Ask a question",
+  question: "Your own request",
 };
 const TYPE_LABEL: Partial<Record<PhiType, string>> = {
   NAME: "Name", DATE: "Date", AGE: "Age over 89", LOCATION: "Place", PHONE: "Phone", FAX: "Fax", EMAIL: "Email", URL: "Web address",
@@ -425,9 +425,9 @@ export default function Workspace() {
             </div>
             {task === "question" && (
               <div>
-                <label className="field-label" htmlFor="q">Your question (checked on this device too)</label>
-                <input id="q" className="text-input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. What follow-up does she need?" />
-                {checkingQ && <p className="muted" style={{ fontSize: 13.5, margin: "6px 0 0" }}>Checking your question for identifiers…</p>}
+                <label className="field-label" htmlFor="q">Your request (checked on this device too)</label>
+                <input id="q" className="text-input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. Write a referral to cardiology, or: what follow-up does she need?" />
+                {checkingQ && <p className="muted" style={{ fontSize: 13.5, margin: "6px 0 0" }}>Checking your request for identifiers…</p>}
               </div>
             )}
 
@@ -438,7 +438,7 @@ export default function Workspace() {
                 <button className="btn btn-sm mobile-only" onClick={() => setTab("local")}>Go to the note</button>
               </div>
             ) : !preview ? (
-              <div className="empty"><div className="empty-title">Almost ready</div><p>{task === "question" ? "Type your question above." : "Loading settings…"}</p></div>
+              <div className="empty"><div className="empty-title">Almost ready</div><p>{task === "question" ? "Type your request above." : "Loading settings…"}</p></div>
             ) : (
               <>
                 {preview.leaks.length > 0 ? (
@@ -511,7 +511,7 @@ export default function Workspace() {
                   </label>
                 ) : (
                   <div className="consent consent-pending">
-                    <span>Before and after shows the note only. To confirm, read the exact text, with the instructions and your question.</span>
+                    <span>Before and after shows the note only. To confirm, read the exact text, with the instructions and your request.</span>
                     <button className="btn btn-sm" onClick={() => setView("exact")}>Read the exact text</button>
                   </div>
                 ))}

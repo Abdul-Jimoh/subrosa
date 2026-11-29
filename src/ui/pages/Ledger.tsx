@@ -10,7 +10,7 @@ const TASK: Record<string, string> = {
   "discharge-letter": "Discharge letter",
   "patient-explanation": "Patient explanation",
   "problem-list": "Problem list",
-  question: "Question",
+  question: "Own request",
 };
 
 export default function Ledger() {

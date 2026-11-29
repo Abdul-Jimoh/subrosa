@@ -72,7 +72,7 @@ A web app with three screens:
 
 - **Workspace:** paste a note (or load a sample) and find the identifiers on the device. Check what would be sent and
   hide anything that was missed. Then pick a task: summary, discharge letter, explanation for the patient, problem
-  list, or your own question. The answer comes back with placeholders and is restored on your screen.
+  list, or your own request. The answer comes back with placeholders and is restored on your screen.
 - **Ledger:** every request, written before it is sent: the exact text, the model, where it ran and when. Blocked
   requests are listed too. Real values and restored answers are never stored.
 - **Docs:** how it works, what leaves the device, and its limits, for judges and developers.

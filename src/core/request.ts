@@ -29,7 +29,7 @@ export const DEFAULT_TASK_INSTRUCTIONS: Record<Task, string> = {
     "\"you\", explain any medical terms, and end with what happens next.",
   "problem-list":
     "Write a problem list from this note: one active problem per line, each with its status and current management.",
-  question: "Answer the clinician's question using only this note. If the note doesn't say, say so.",
+  question: "Do what the clinician asks, using only this note. If the note doesn't have what's needed, say so.",
 };
 
 /** Fixed in code: these keep rehydration working and must not be configurable remotely. */
@@ -140,7 +140,7 @@ export function previewRequest(input: PrepareInput): Preview {
   const { task, note } = input;
   if (!note.trim()) throw new RequestBlockedError("empty", "The note is empty.");
   const question = task === "question" ? (input.question ?? "").trim() : "";
-  if (task === "question" && !question) throw new RequestBlockedError("no-question", "Type a question first.");
+  if (task === "question" && !question) throw new RequestBlockedError("no-question", "Type your request first.");
 
   // One redaction over note + question, so "Roe" in the question gets the same placeholder as in the note.
   const SEP = "\n\n";
@@ -154,7 +154,7 @@ export function previewRequest(input: PrepareInput): Preview {
   const instruction = (input.instruction ?? DEFAULT_TASK_INSTRUCTIONS[task]).trim();
   const prompt = [
     instruction,
-    redactedQuestion !== undefined ? `\nQuestion:\n"""\n${fence(redactedQuestion)}\n"""` : "",
+    redactedQuestion !== undefined ? `\nRequest:\n"""\n${fence(redactedQuestion)}\n"""` : "",
     `\nNote:\n"""\n${fence(redactedNote)}\n"""`,
   ].join("\n");
 
