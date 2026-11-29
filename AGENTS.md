@@ -11,8 +11,8 @@ npm run check       # typecheck + all tests + pattern-layer evaluation; no netwo
 ```
 
 Expected output of `npm run check`: `tsc` prints nothing, Vitest reports `Test Files 8 passed (8)` and
-`Tests 289 passed (289)`, and the evaluation prints `Leaked to the cloud payload: 20/138 identifiers` (dev set) and
-`37/84 identifiers` (held-out set), each followed by `same scores as the saved file, not rewritten`.
+`Tests 290 passed (290)`, and the evaluation prints `Leaked to the cloud payload: 20/138 identifiers` (dev set) and
+`37/84 identifiers` (held-out set), each preceded by `same scores as the saved file, not rewritten`.
 
 Other commands:
 
@@ -50,7 +50,7 @@ Node 24.12 or later. Never read or print `.env.local`; `.env.example` lists the 
 
 | Claim | Evidence | Expected |
 |---|---|---|
-| Detection runs only on the device; a cloud-served reply is rejected | `src/ai/ondevice.ts`; `test/ondevice.test.ts` "rejects a reply the SDK reports as served from the cloud" | passes |
+| Detection runs only on the device; a cloud-served reply is rejected | `src/ai/ondevice.ts`; `test/ondevice.test.ts` "pins the model to ONLY_ON_DEVICE, so the SDK can never fail over to the cloud", "rejects a reply the SDK reports as served from the cloud" | passes |
 | The detector is used only when `LanguageModel.availability()` reports it ready | `test/ondevice.test.ts` "on-device detector gate" | passes |
 | Cloud tasks run ONLY_IN_CLOUD and a reply from elsewhere is rejected | `src/ai/cloud.ts`; `test/cloud.test.ts` "rejects an answer that didn't come from the cloud" | passes |
 | Only payloads sealed by `prepareRequest` reach the cloud | `test/cloud.test.ts` "refuses a payload that didn't come from prepareRequest"; `test/request.test.ts` "does not treat a look-alike object as sealed" | passes |
@@ -58,7 +58,7 @@ Node 24.12 or later. Never read or print `.env.local`; `.env.example` lists the 
 | The ledger never stores real values or the restored answer | `test/request.test.ts` "records the exact payload before sending, then the answer, and never the restored values" | passes |
 | Same identifier, same placeholder, in the note and the question | `test/core.test.ts` "gives the same entity the same placeholder"; `test/request.test.ts` "redacts the question with the same map as the note" | passes |
 | The final check catches known identifiers in any case or spacing | `src/core/verify.ts`; `test/core.test.ts` "finds every occurrence, case-insensitively and across lines", "matches findings whose whitespace differs" | passes |
-| A missed identifier blocks the request | `test/request.test.ts` "blocks when an identifier the detector missed would still be sent"; `test/properties.test.ts` "either blocks or sends a prompt that contains no detected identifier" | passes |
+| A missed identifier blocks the request | `test/request.test.ts` "blocks when an identifier the detector missed would still be sent" | passes |
 | Every send needs consent to the exact text, even after a full on-device check; changing the task voids it | `test/request.test.ts` "a complete on-device check still needs consent to the exact text", "binds consent to the exact payload the clinician saw", "consent also covers the task label" | passes |
 | Answers render as plain text, never HTML or links | `src/ui/render.tsx`; `test/render.test.ts` | passes |
 | Held-out, patterns only: 56.0% hidden, 37 of 84 would be sent | `npm run eval`; `eval/results/heldout-patterns-only.json` | `Recall (fully masked): 56.0%`, `37/84` |

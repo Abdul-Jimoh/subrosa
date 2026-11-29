@@ -3,12 +3,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const calls: string[] = [];
+const modelParams: unknown[] = [];
 let replySource = "on_device";
 
 vi.mock("firebase/ai", () => ({
   InferenceMode: { ONLY_ON_DEVICE: "only_on_device" },
   InferenceSource: { ON_DEVICE: "on_device", IN_CLOUD: "in_cloud" },
-  getGenerativeModel: () => ({
+  getGenerativeModel: (_ai: unknown, params: unknown) => (modelParams.push(params), {
     initializeDeviceModel: async () => void calls.push("init"),
     generateContent: async (prompt: string) => {
       calls.push(prompt);
@@ -26,6 +27,7 @@ const g = globalThis as { LanguageModel?: unknown };
 
 beforeEach(() => {
   calls.length = 0;
+  modelParams.length = 0;
   replySource = "on_device";
 });
 afterEach(() => {
@@ -57,6 +59,13 @@ describe("on-device detector gate", () => {
     g.LanguageModel = { availability: async () => "available" };
     expect(await createOnDeviceDetector(fakeAi).detectChunk(NOTE)).toEqual([{ text: "Mira Roe", type: "NAME" }]);
     expect(calls).toHaveLength(1);
+  });
+
+  it("pins the model to ONLY_ON_DEVICE, so the SDK can never fail over to the cloud", async () => {
+    g.LanguageModel = { availability: async () => "available" };
+    await createOnDeviceDetector(fakeAi).detectChunk(NOTE);
+    expect(modelParams).toHaveLength(1);
+    expect(modelParams[0]).toMatchObject({ mode: "only_on_device" });
   });
 
   it("rejects a reply the SDK reports as served from the cloud", async () => {
