@@ -31,7 +31,7 @@ The held-out rows are the honest estimate; the dev rows after tuning are optimis
 
 What the held-out run still leaked:
 
-- an Australian phone number, "(02) 2555-0187"
+- a Taiwanese phone number, "(02) 2555-0187"
 - a first name on its own, "Priya"
 - a hospital number with a dash, "20230729-0316" (partly masked)
 - a residence permit code, "OH-25-0612"

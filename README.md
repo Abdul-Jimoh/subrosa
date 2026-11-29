@@ -134,8 +134,11 @@ tuned on the first; the held-out set was written afterwards and committed before
 
 The on-device model adds 38 points over patterns alone. Five identifiers still got past it, in 4 of the 8 notes. The
 last check is unlikely to catch misses like these, because it only knows what detection found plus the same
-patterns. That is why every send, in every mode, waits until the clinician has read the exact text. Method, every miss, and the
-changes made after each run: [`eval/README.md`](eval/README.md).
+patterns. That is why every send, in every mode, waits until the clinician has read the exact text.
+
+The on-device row was measured on 2026-11-23, before three later detector changes: two fixes so the false-positive
+filter keeps real names such as "Ana", and a stricter date rule. The patterns-only row is from the current code.
+Method, every miss, and the changes made after each run: [`eval/README.md`](eval/README.md).
 
 ## Limits
 
